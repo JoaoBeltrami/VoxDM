@@ -98,6 +98,22 @@ candidato local elimina esse risco.
 ### Embeddings
 - Nada a trocar sem ganho medido: o e5-large já perdeu para o MiniLM no corpus do
   projeto. Se `sentence-transformers` for para 6.x, reindexar e rodar a régua antes.
+- **Régua em memória (20/12/2026, `benchmark/compara_embeddings.py`, 146 chunks,
+  16 perguntas de `voxdm_modules`, RTX 2060 Super):**
+
+  | Modelo | Recall@5 | MRR | VRAM pico |
+  |---|---|---|---|
+  | MiniLM-L12-v2 (atual) | 87,5% | 0,813 | 0,55 GB |
+  | multilingual-mpnet-base-v2 | 75,0% | 0,703 | 1,26 GB |
+  | multilingual-e5-small | 87,5% | 0,833 | 1,12 GB |
+  | multilingual-e5-base | 81,3% | 0,721 | 1,51 GB |
+  | BAAI/bge-m3 | 93,8% | 0,875 | 2,80 GB |
+
+  Leitura: o bge-m3 é o único que ganha — mas por UMA pergunta de 16, a 5× a VRAM,
+  na mesma placa do faster-whisper. Decisão: não trocar ainda. Antes de reindexar,
+  (1) dobrar o gabarito com perguntas no estilo real de jogo (as que todos erram são
+  perguntas de motivação/relação — "quem trocou de lado e carrega culpa?") e
+  (2) medir o bge-m3 convivendo com o Whisper carregado, ou rodando a CONSULTA em CPU.
 
 ## 4. Ordem sugerida (do mais barato ao mais caro)
 1. `checar_modelos.py` com rede + listar a conta Groq inteira → confirma/derruba os
