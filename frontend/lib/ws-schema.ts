@@ -9,7 +9,7 @@
  * de áudio base64; inválido → `null`, o caller descarta com `console.warn` e
  * NUNCA crasha.
  *
- * Permissivo de propósito (`.passthrough()`): o objetivo é barrar o
+ * Permissivo de propósito (`z.looseObject`): o objetivo é barrar o
  * catastrófico, não rejeitar campos novos do backend — schema estrito acoplaria
  * o cliente a cada feature nova do servidor (o oposto de anti-drift). A migração
  * completa para tipos INFERIDOS do zod (substituindo `MensagemWS` em api.ts, o
@@ -55,11 +55,13 @@ const TIPOS_WS = [
 
 /**
  * Schema da fronteira. Valida o discriminador e os campos cuja MÁ formação
- * causa dano real (crash de UI, OOM da aba); o resto passa por `.passthrough()`
+ * causa dano real (crash de UI, OOM da aba); o resto passa por `z.looseObject`
  * e segue tipado por `MensagemWS` (api.ts) até a migração F2.
  */
 export const MensagemWSSchema = z
-  .object({
+  // zod 4 (20/12): looseObject = o antigo object().passthrough() — campos
+  // fora do schema passam intactos.
+  .looseObject({
     tipo: z.enum(TIPOS_WS),
     conteudo: z.string().optional(),
     // Teto ANTES do decode — a defesa real contra OOM/freeze da aba.
@@ -67,8 +69,7 @@ export const MensagemWSSchema = z
     sequencia: z.number().optional(),
     narrativo: z.boolean().optional(),
     latencia_ms: z.number().optional(),
-  })
-  .passthrough();
+  });
 
 /**
  * Faz parse + validação de um frame WS bruto (string JSON ou objeto já parseado).
