@@ -45,3 +45,4 @@ skills-lock.json
 
 # Cache de retratos baixados do Pollinations (engine/image/retrato_cache.py)
 cache/retratos/
+frontend/public/retratos/download.log
