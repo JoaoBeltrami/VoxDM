@@ -49,6 +49,12 @@ class PlayerCharacter:
     player_subclass: str = ""
     player_background: str = ""
     player_description: str = ""
+    # RETRATO-POR-DADOS (20/12): o retrato do jogador considera gênero, idade e
+    # a aparência física (extraída da descrição e traduzida pro inglês na
+    # criação). Vazio/None = o prompt simplesmente omite.
+    player_gender: str = ""
+    player_age: int | None = None
+    player_appearance_en: str = ""
     player_level: int = 1
 
     # HP e condições

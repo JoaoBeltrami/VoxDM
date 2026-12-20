@@ -36,6 +36,8 @@ import {
 } from "@/components/ui";
 import { CombatTracker } from "@/components/CombatTracker";
 import { DadoAnimado } from "@/components/DadoAnimado";
+import { FichaViva } from "@/components/FichaViva";
+import { RolagemOverlay, type RolagemJogador } from "@/components/palco/RolagemOverlay";
 import { NpcsPresentes } from "@/components/NpcsPresentes";
 import { RolagemBanner } from "@/components/RolagemBanner";
 import { VoxOrb, type OrbState, type OrbMood } from "@/components/VoxOrb";
@@ -145,9 +147,45 @@ export default function PreviewPage() {
     setDado({ tipo, valor, key: Date.now() });
   };
 
+  // RolagemOverlay (20/12): d20 no centro + conta da engine chegando ~0,9s
+  // depois (latência típica do check_resolvido). Sem backend.
+  const [rolagemDemo, setRolagemDemo] = useState<RolagemJogador | null>(null);
+  const [checkOverlayDemo, setCheckOverlayDemo] = useState<import("@/lib/api").CheckResolvido | null>(null);
+  const [fichaV2, setFichaV2] = useState(true);
+  const rolarOverlay = (natural: number, comCheck: boolean) => {
+    setRolagemDemo({ tipo: "d20", resultado: natural, id: Date.now() });
+    if (!comCheck) return;
+    const bonus = 5;
+    const total = natural + bonus;
+    setTimeout(() => setCheckOverlayDemo({
+      pericia: "Furtividade", d20: natural, bonus, detalhe: "DES +3, prof +2", total,
+      critico: natural === 20, falha_critica: natural === 1, cd: 14,
+      sucesso: total >= 14, margem: total - 14,
+    }), 900);
+  };
+
   return (
     <>
       {checkDemo && <CheckResultado key={checkDemo.d20} check={checkDemo} />}
+      <RolagemOverlay rolagem={rolagemDemo} pericia="Furtividade" checkResolvido={checkOverlayDemo} />
+      {fichaV2 && (
+        <div className="fixed right-4 top-20 z-30 max-h-[85vh] w-[300px] overflow-y-auto rounded-xl bg-vox-bg-panel p-4 frame-ornate texture-stone">
+          <button onClick={() => setFichaV2(false)} className="absolute right-2 top-1 text-xs text-vox-text-muted">✕</button>
+          <FichaViva
+            personagem={{
+              player_name: "Vex Cinzarrubra", player_race: "Tiefling", player_class: "Bruxo",
+              player_subclass: "O Grande Antigo", player_level: 3, player_hp: 17, player_hp_max: 24,
+              player_gender: "feminino", player_age: 27,
+              player_appearance_en: "scar across left eye, long white braided hair, dark red skin, small curved horns, hooded black cloak",
+              str_score: 8, dex_score: 14, con_score: 13, int_score: 12, wis_score: 10, cha_score: 17,
+              skill_profs: ["Enganação", "Arcanismo", "Furtividade", "Intimidação"],
+            }}
+            spellSlots={{ 1: { max: 2, current: 1 }, 2: { max: 2, current: 2 } }}
+            xp={1450}
+            conditions={["Envenenado"]}
+          />
+        </div>
+      )}
       {asiAberto && (
         <AsiPicker
           escolha={{
@@ -421,6 +459,10 @@ export default function PreviewPage() {
             <Button variant="secondary" size="sm" onClick={() => rolar("d20", 1 + Math.floor(Math.random() * 20))}>d20</Button>
             <Button variant="primary" size="sm" onClick={() => rolar("d20", 20)} title="Forçar crítico">20!</Button>
             <Button variant="danger" size="sm" onClick={() => rolar("d20", 1)} title="Forçar falha">1!</Button>
+            <Button variant="primary" size="sm" onClick={() => rolarOverlay(1 + Math.floor(Math.random() * 20), true)} title="RolagemOverlay com check da engine">d20 + check</Button>
+            <Button variant="secondary" size="sm" onClick={() => rolarOverlay(20, true)}>check crít</Button>
+            <Button variant="secondary" size="sm" onClick={() => rolarOverlay(1, false)}>livre 1</Button>
+            <Button variant="secondary" size="sm" onClick={() => setFichaV2((v) => !v)}>ficha v2</Button>
           </div>
         </div>
       }

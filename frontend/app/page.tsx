@@ -7,6 +7,7 @@ import { useWarmupStatus } from "@/hooks/useWarmupStatus";
 import { useAmbientAudio } from "@/hooks/useAmbientAudio";
 import { useEventSounds } from "@/hooks/useEventSounds";
 import { useSceneMood } from "@/hooks/useSceneMood";
+import { useImagemViaCache } from "@/hooks/useImagemViaCache";
 import { AsiPicker } from "@/components/AsiPicker";
 import { CheckResultado } from "@/components/CheckResultado";
 import { DadoAnimado } from "@/components/DadoAnimado";
@@ -31,12 +32,14 @@ import { EspinhaDaCampanha, DesfechoOverlay } from "@/components/ArcoDaCampanha"
 import { NpcsPresentes } from "@/components/NpcsPresentes";
 import { InitiativeBar } from "@/components/InitiativeBar";
 import { RolagemBanner } from "@/components/RolagemBanner";
+import { RolagemOverlay } from "@/components/palco/RolagemOverlay";
+import { definirRetratosFixos } from "@/lib/retrato";
 import { AppShell } from "@/components/AppShell";
 import { useCombatSounds, lerSomCriticoAtivo, salvarSomCritico } from "@/hooks/useCombatSounds";
 import { useSyncTextoVoz } from "@/hooks/useSyncTextoVoz";
 import { VolumeControl } from "@/components/VolumeControl";
-import type { PersonagemConfig, SessaoListaItem, PersonagemSalvoItem } from "@/lib/api";
-import { trocarLlmBackend, obterIdentidade, checkpointSessao, listarPersonagensSalvos, urlAmostraVoz, iniciarDeSave } from "@/lib/api";
+import type { CheckResolvido, PersonagemConfig, SessaoListaItem, PersonagemSalvoItem } from "@/lib/api";
+import { buscarRetratosFixos, trocarLlmBackend, obterIdentidade, checkpointSessao, listarPersonagensSalvos, urlAmostraVoz, iniciarDeSave } from "@/lib/api";
 
 // Vozes do Mestre — curada manualmente (ADR-004, 20/07).
 // O Edge TTS só tem TRÊS vozes pt-BR nativas, e são de geração antiga — é daí
@@ -661,6 +664,26 @@ export default function Home() {
   useEffect(() => {
     if (!isProcessing && respostaAtual) setDadoJogadorAtivo(null);
   }, [isProcessing, respostaAtual]);
+
+  // RolagemOverlay (20/12): o check que o overlay JÁ mostrou — o chip
+  // CheckResultado não repete a mesma conta logo abaixo.
+  const [checkNoOverlay, setCheckNoOverlay] = useState<CheckResolvido | null>(null);
+
+  // Retratos FIXOS de NPC de módulo (20/12) — buscados 1× e guardados no
+  // módulo lib/retrato. O bump de versão força o re-render que troca o rosto
+  // genérico pelo fixo nos chips que já estavam na tela.
+  const [, setRetratosVersao] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    void buscarRetratosFixos().then((mapa) => {
+      if (!vivo) return;
+      definirRetratosFixos(mapa);
+      setRetratosVersao((v) => v + 1);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   // Revela o texto do mestre em sincronia com o áudio (karaokê reverso).
   // textoSincronizado é usado onde antes exibiríamos respostaAtual diretamente.
@@ -1474,17 +1497,22 @@ export default function Home() {
   // Turno do inimigo → vinheta vermelha mais intensa (mestre veterano: o jogador sente perigo)
   const ehTurnoInimigo = emCombate && iniciativaOrdem.some(t => t.turno_atual && t.tipo === "inimigo");
 
-  // Reveal de cena: quando sceneImageUrl troca, imagem sobe pra 55% por 1.8s com blur limpo
+  // RETRATO-FILA (20/12): o fundo vem do cache do backend e só troca quando a
+  // imagem nova EXISTE — a URL crua do Pollinations mostrava a tela de "limite
+  // atingido" no fundo inteiro. O reveal reage à imagem PRONTA, não ao WS.
+  const fundoCena = useImagemViaCache(sceneImageUrl);
+
+  // Reveal de cena: quando o fundo troca, imagem sobe pra 55% por 1.8s com blur limpo
   const [revealCena, setRevealCena] = useState(false);
   const sceneUrlAnterior = useRef<string | null>(null);
   useEffect(() => {
-    if (sceneImageUrl && sceneImageUrl !== sceneUrlAnterior.current) {
-      sceneUrlAnterior.current = sceneImageUrl;
+    if (fundoCena && fundoCena !== sceneUrlAnterior.current) {
+      sceneUrlAnterior.current = fundoCena;
       setRevealCena(true);
       const t = setTimeout(() => setRevealCena(false), 1800);
       return () => clearTimeout(t);
     }
-  }, [sceneImageUrl]);
+  }, [fundoCena]);
 
   // ── Tela de jogo ─────────────────────────────────────────────────────────
   if (conectado) {
@@ -1662,27 +1690,17 @@ export default function Home() {
           </div>
         )}
 
-        {/* Fase 5.7 — Dado do jogador rolando (canto inferior esquerdo) */}
-        {dadoJogadorAtivo && (
-          <div className="fixed bottom-24 left-6 z-50">
-            <DadoAnimado
-              tipo={dadoJogadorAtivo.tipo}
-              resultado={dadoJogadorAtivo.resultado}
-              visivel
-              // DADO-SEM-ANIMACAO-1 (playtest 11/08): *"poderíamos usar até pra
-              // ganhar tempo de latência no sentido de percepção do jogador"*.
-              // O dado sumia no próprio timer (~1,5s) e sobravam ~2,5s de tela
-              // parada até o primeiro token — que é quando o jogo PARECE ter
-              // travado. Segurar o resultado enquanto a resposta não começa não
-              // economiza um milissegundo e muda a percepção inteira: o número
-              // fica na tela sendo lido, em vez de o jogador encarar o nada.
-              // Some assim que o Mestre começa a falar.
-              onTerminou={() => { if (!isProcessing) setDadoJogadorAtivo(null); }}
-              descartado={dadoJogadorAtivo.descartado}
-              modo={dadoJogadorAtivo.modo}
-            />
-          </div>
-        )}
+        {/* RolagemOverlay (20/12) — o d20 do jogador rola no centro do Palco e
+            a conta da engine (check_resolvido) pousa em cima. Substitui o dado
+            de 64px do canto. Tempo de vida próprio: o null que o efeito
+            DADO-SEM-ANIMACAO-1 manda quando o Mestre começa a falar não corta
+            a cena no meio do veredito. */}
+        <RolagemOverlay
+          rolagem={dadoJogadorAtivo}
+          pericia={checkPedido}
+          checkResolvido={checkResolvido}
+          onConsumiuCheck={setCheckNoOverlay}
+        />
       </>
     );
 
@@ -1809,6 +1827,7 @@ export default function Home() {
               spellSlots={spellSlots}
               conditions={playerConditions}
               cicatrizes={cicatrizes}
+              xp={xp}
             />
           </div>
         )}
@@ -1915,7 +1934,11 @@ export default function Home() {
           historico={historico}
           respostaAtual={textoSincronizado}
           playerName={playerName}
-          playerDescriptor={[personagem.player_race, personagem.player_class].filter(Boolean).join(" ")}
+          playerDados={{
+            raca: personagem.player_race, classe: personagem.player_class,
+            genero: personagem.player_gender, idade: personagem.player_age,
+            aparenciaEn: personagem.player_appearance_en,
+          }}
           mestrePensando={isProcessing}
           modoRoteiro={modoRoteiro}
         />
@@ -2208,7 +2231,7 @@ export default function Home() {
         data-tone={sceneMood.ambientTone}
       >
         <AppShell
-          backgroundUrl={sceneImageUrl}
+          backgroundUrl={fundoCena}
           topBar={topBarSlot}
           railLeft={mostrarLauncher ? (
             <PanelLauncher paineis={paineisLauncher} ativo={painelAberto} onSelect={setPainelAberto} />
@@ -2443,7 +2466,7 @@ export default function Home() {
 
         {/* CHECK-INVISIVEL-1: a conta do teste. `key` remonta a cada rolagem
             pra reiniciar o timer — duas rolagens seguidas mostram duas vezes. */}
-        {checkResolvido && (
+        {checkResolvido && checkResolvido !== checkNoOverlay && (
           <CheckResultado
             key={`${checkResolvido.pericia}-${checkResolvido.d20}-${checkResolvido.total}`}
             check={checkResolvido}

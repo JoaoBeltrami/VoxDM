@@ -770,9 +770,7 @@ async def _enviar_retratos_npcs(websocket: WebSocket, sessao: SessaoAtiva) -> No
     Armadilha: nunca lançar — jogo segue sem retrato se Pollinations falhar.
     """
     try:
-        import hashlib
-        from urllib.parse import quote
-
+        from engine.image.retratos import url_retrato_npc
         from engine.memory.working_memory import _id_para_nome
         from engine.npc.identity import npcs_visiveis
 
@@ -791,15 +789,10 @@ async def _enviar_retratos_npcs(websocket: WebSocket, sessao: SessaoAtiva) -> No
             entrada = wm.scene.npc_registro.get(npc_id, {})
             nome = str(entrada.get("nome") or _id_para_nome(npc_id))
             seed_id = retrato_seed(wm, npc_id)
-            seed = int(hashlib.sha1(seed_id.encode()).hexdigest()[:8], 16) % 100_000
-            prompt = (
-                f"fantasy RPG character portrait of {nome}, medieval, close-up face, "
-                "dark fantasy oil painting, detailed, no text, no watermark"
-            )
-            url = (
-                f"https://image.pollinations.ai/prompt/{quote(prompt)}"
-                f"?width=256&height=256&model=flux&nologo=true&seed={seed}"
-            )
+            # RETRATO-POR-DADOS (20/12): fixo do módulo quando houver (manifesto
+            # em modules/retratos/), senão prompt no estilo travado. Fonte
+            # única em engine/image/retratos.py — o frontend espelha.
+            url = url_retrato_npc(npc_id, nome, seed_id)
             await _send_json_seguro(websocket,
                 {"tipo": "npc_retrato", "npc_id": npc_id, "conteudo": url}
             )

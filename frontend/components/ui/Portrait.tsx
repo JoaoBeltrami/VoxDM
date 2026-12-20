@@ -22,21 +22,25 @@
  *   <Portrait id="lyssa" name="Lyssa" descriptor="hired warrior" size="md" />
  */
 
-import { useState } from "react";
-import { urlRetratoPersonagem } from "@/lib/retrato";
+import { useEffect, useState } from "react";
+import { urlRetratoViaCache } from "@/lib/api";
+import { urlRetratoPersonagem, type DadosRetrato } from "@/lib/retrato";
 import { cn } from "./cn";
 
 interface PortraitProps {
   /** Semente do rosto — mesmo id = mesmo rosto sempre. */
   id: string;
   name: string;
-  /** Enriquecimento do prompt (ex: "Draconato Feiticeiro", "loyal wolf companion"). */
+  /** Texto livre EM INGLÊS que vira aparência no prompt (ex: "loyal wolf companion"). */
   descriptor?: string;
+  /** Dados estruturados (raça/classe/idade/gênero) — traduzidos pro inglês em
+      lib/retrato. Personagem do jogador usa isto, não o descriptor. */
+  dados?: DadosRetrato;
   /** URL pronta (ex: retrato de NPC enviado pelo backend) — pula a geração
       local. `null` EXPLÍCITO = só silhueta, NUNCA gera. */
   src?: string | null;
-  /** xs=28px (chat), sm=40px, md=56px, lg=72px, xl=96px de largura. */
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  /** xs=28px (chat), sm=40px, md=56px, lg=72px, xl=96px; hero = largura toda (ficha). */
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | "hero";
   /** portrait = 3:4 vertical (BG1 clássico); square pra chips compactos. */
   aspect?: "portrait" | "square";
   /** Morto — dessatura e apaga. */
@@ -44,12 +48,16 @@ interface PortraitProps {
   className?: string;
 }
 
+const MAX_TENTATIVAS = 15;
+const ESPERA_MS = 25_000;
+
 const SIZE_PORTRAIT = {
   xs: "w-7 h-9",
   sm: "w-10 h-[52px]",
   md: "w-14 h-[74px]",
   lg: "w-[72px] h-24",
   xl: "w-24 h-32",
+  hero: "w-full aspect-[3/4]",
 } as const;
 
 const SIZE_SQUARE = {
@@ -58,6 +66,7 @@ const SIZE_SQUARE = {
   md: "w-14 h-14",
   lg: "w-[72px] h-[72px]",
   xl: "w-24 h-24",
+  hero: "w-full aspect-square",
 } as const;
 
 /** Silhueta encapuzada — "uma pessoa ainda não revelada". Sem letras. */
@@ -86,6 +95,7 @@ export function Portrait({
   id,
   name,
   descriptor,
+  dados,
   src,
   size = "md",
   aspect = "portrait",
@@ -94,8 +104,28 @@ export function Portrait({
 }: PortraitProps) {
   const [carregou, setCarregou] = useState(false);
   const [erro, setErro] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
 
-  const url = src === null ? null : src ?? urlRetratoPersonagem(id, name, descriptor);
+  const urlBase = src === null ? null : src ?? urlRetratoPersonagem(id, name, descriptor, dados);
+  const url = urlBase ? urlRetratoViaCache(urlBase, tentativa) : null;
+
+  // Rosto novo (outro NPC no mesmo slot, retrato fixo chegou) = recomeça.
+  useEffect(() => {
+    setCarregou(false);
+    setErro(false);
+    setTentativa(0);
+  }, [urlBase]);
+
+  // RETRATO-FILA (20/12): 503 = o retrato está na fila do backend (cota do
+  // Pollinations). Fica na silhueta e pede de novo; desiste depois de ~6 min.
+  useEffect(() => {
+    if (!erro || tentativa >= MAX_TENTATIVAS) return;
+    const t = setTimeout(() => {
+      setErro(false);
+      setTentativa((n) => n + 1);
+    }, ESPERA_MS);
+    return () => clearTimeout(t);
+  }, [erro, tentativa]);
   const tamanho = aspect === "portrait" ? SIZE_PORTRAIT[size] : SIZE_SQUARE[size];
 
   return (
@@ -124,7 +154,10 @@ export function Portrait({
             onLoad={() => setCarregou(true)}
             onError={() => setErro(true)}
             className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+              // h-[109%] ancorado no topo: o plano gratuito do Pollinations
+              // carimba "pollinations.ai" no canto inferior (ignora nologo) —
+              // a faixa de baixo fica fora do quadro, o rosto não é afetado.
+              "absolute inset-x-0 top-0 h-[109%] w-full object-cover object-top transition-opacity duration-700",
               carregou ? "opacity-100" : "opacity-0",
             )}
           />

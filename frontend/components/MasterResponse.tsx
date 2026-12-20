@@ -14,6 +14,7 @@
 import type { TurnoHistorico } from "@/hooks/useGameSession";
 import { TurnoResumo } from "@/components/TurnoResumo";
 import { Card, OrbIcon, Portrait } from "@/components/ui";
+import type { DadosRetrato } from "@/lib/retrato";
 
 interface Props {
   historico: TurnoHistorico[];
@@ -22,6 +23,8 @@ interface Props {
   /** Raça+classe do personagem — mantém a URL do retrato IDÊNTICA à da
       FichaViva (mesmo prompt/seed → browser reusa do cache). */
   playerDescriptor?: string;
+  /** Raça/classe do jogador — mesmo retrato da FichaViva (mesma URL = cache). */
+  playerDados?: DadosRetrato;
   /** True quando o jogador enviou um comando mas o LLM ainda não emitiu o primeiro
    *  token. Mascara o gap silencioso com uma bolha de 3 pontinhos pulsantes. */
   mestrePensando?: boolean;
@@ -87,6 +90,7 @@ export function MasterResponse({
   respostaAtual,
   playerName,
   playerDescriptor,
+  playerDados,
   mestrePensando = false,
   modoRoteiro = true,
 }: Props) {
@@ -163,6 +167,7 @@ export function MasterResponse({
                       id={playerName}
                       name={playerName}
                       descriptor={playerDescriptor}
+                      dados={playerDados}
                       size="xs"
                       aspect="square"
                     />

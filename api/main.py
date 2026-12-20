@@ -33,6 +33,7 @@ from api.rate_limit import limiter
 from api.routes import campanha as campanha_router
 from api.routes import debug as debug_router
 from api.routes import health as health_router
+from api.routes import retratos as retratos_router
 from api.routes import session as session_router
 from api.websocket import handle_game_ws
 from config import settings
@@ -307,6 +308,7 @@ app.include_router(campanha_router.router_admin)
 
 # Health check profundo — pinga dependências externas em paralelo
 app.include_router(health_router.router)
+app.include_router(retratos_router.router)
 
 # Rotas de debug — apenas em modo desenvolvimento
 if settings.DEBUG:

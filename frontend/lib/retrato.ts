@@ -1,19 +1,20 @@
 /**
- * Retratos Pollinations — paridade EXATA com o backend (abolição das letras, 03/07).
+ * Retratos — paridade EXATA com o backend (engine/image/retratos.py).
  *
- * Por que existe: o backend gera retrato de NPC com seed sha1(npc_id) em
- *   `_enviar_retratos_npcs` (api/websocket.py) — mas só 1× por NPC APRESENTADO.
- *   NPCs presentes-mas-não-apresentados ficavam de monograma. Replicando o
- *   SHA-1 aqui, o frontend monta a MESMA URL que o backend mandaria: rosto
- *   real imediato, idêntico agora e depois (mesmo seed = mesmo rosto).
+ * Por que existe: o backend manda `npc_retrato` só 1× por NPC APRESENTADO.
+ *   NPC presente-mas-não-apresentado ficava de silhueta; replicando prompt e
+ *   seed aqui, o frontend monta a MESMA URL — rosto real imediato, idêntico
+ *   agora e depois. Desde 20/12 o prompt nasce dos DADOS (raça, classe, idade,
+ *   aparência) num estilo travado, e NPC de módulo pode ter retrato FIXO
+ *   (`modules/retratos/*.json`), que o app busca 1× em `/retratos/fixos`.
  * Dependências: lib/falante (idParaNome — espelho do _id_para_nome do backend).
- * Armadilha: mudar QUALQUER pedaço do prompt ou do seed quebra a paridade e o
- *   rosto do NPC troca quando o npc_retrato oficial chegar. Espelhar sempre
- *   api/websocket.py:_enviar_retratos_npcs.
+ * Armadilha: mudar ESTILO_RETRATO, as dimensões ou a montagem do prompt aqui
+ *   SEM mudar lá troca o rosto do NPC quando o npc_retrato oficial chega.
+ *   `tests/test_retratos.py::test_paridade_com_frontend` trava o estilo.
  *
  * Exemplo:
  *   urlRetratoNpc("aldric-drevasson")
- *   // → mesma URL (mesmo seed/rosto) que o backend emite no WS npc_retrato
+ *   // → "/retratos/os-filhos-de-valdrek/aldric-drevasson.jpg" (fixo baixado)
  */
 
 import { idParaNome } from "@/lib/falante";
@@ -59,29 +60,138 @@ export function seedRetrato(id: string): number {
   return parseInt(sha1Hex(id).slice(0, 8), 16) % 100_000;
 }
 
-const SUFIXO = "?width=256&height=256&model=flux&nologo=true&seed=";
+const LARGURA_RETRATO = 384;
+const ALTURA_RETRATO = 512;
+
+// Espelho literal de ESTILO_RETRATO do backend — o teste de paridade lê as
+// strings entre aspas daqui até o ponto-e-vírgula.
+const ESTILO_RETRATO =
+  "head and shoulders portrait, classic 1990s CRPG character portrait, " +
+  "dark fantasy oil painting, painterly brushwork, dramatic side lighting, " +
+  "muted earthy palette, dark background, detailed face, looking at viewer, " +
+  "no text, no watermark, no frame";
+
+const RACAS_EN: Record<string, string> = {
+  humano: "human", humana: "human", anao: "dwarf", ana: "dwarf",
+  elfo: "elf", elfa: "elf", "meio-elfo": "half-elf", "meio-elfa": "half-elf",
+  "half-elf": "half-elf", "meio-orc": "half-orc", "half-orc": "half-orc",
+  halfling: "halfling", pequenino: "halfling", gnomo: "gnome", gnoma: "gnome",
+  draconato: "dragonborn", draconata: "dragonborn", tiferino: "tiefling",
+  tiferina: "tiefling", tiefling: "tiefling", goliath: "goliath", golias: "goliath", orc: "orc",
+  "gigante das colinas": "hill giant",
+};
+
+// Espelho de RACA_VISUAL (engine/image/retratos.py) — o que torna a raça visível.
+const RACA_VISUAL: Record<string, string> = {
+  dwarf: "short stout dwarf with a broad build",
+  elf: "elf with long pointed ears and fine angular features",
+  "half-elf": "half-elf with subtly pointed ears",
+  "half-orc": "half-orc with greenish-grey skin and small lower tusks",
+  halfling: "small halfling with a youthful round face",
+  gnome: "tiny gnome with a large nose and bright eyes",
+  dragonborn: "dragonborn, dragon-headed humanoid covered in scales, no hair",
+  tiefling: "tiefling with curved horns and solid-colored eyes",
+  goliath: "goliath, towering giant-kin with grey stone-like skin and dark tribal markings",
+  "hill giant": "hill giant, enormous brutish giant with coarse features",
+  orc: "orc with grey-green skin and prominent tusks",
+};
+
+const CLASSES_EN: Record<string, string> = {
+  barbaro: "barbarian", bardo: "bard", bruxo: "warlock", clerigo: "cleric",
+  druida: "druid", feiticeiro: "sorcerer", guerreiro: "fighter", ladino: "rogue",
+  mago: "wizard", monge: "monk", paladino: "paladin", ranger: "ranger",
+  patrulheiro: "ranger",
+};
+
+function norm(s: string): string {
+  return s.trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+}
+
+export interface DadosRetrato {
+  raca?: string;
+  classe?: string;
+  genero?: string;
+  idade?: number;
+  /** Aparência em INGLÊS — o FLUX ignora metade do português. */
+  aparenciaEn?: string;
+}
+
+function faixaIdade(idade?: number): string {
+  if (idade === undefined) return "";
+  if (idade < 14) return "child";
+  if (idade < 20) return "teenage";
+  if (idade < 32) return "young";
+  if (idade < 50) return "middle-aged";
+  if (idade < 68) return "aging";
+  return "elderly";
+}
+
+function generoEn(g?: string): string {
+  const n = norm(g ?? "");
+  if (["male", "masculino", "m", "homem"].includes(n)) return "man";
+  if (["female", "feminino", "f", "mulher"].includes(n)) return "woman";
+  return "";
+}
+
+/** Espelho de `montar_prompt_retrato` — mesma ordem, mesmas vírgulas. */
+export function montarPromptRetrato(nome: string, d: DadosRetrato = {}): string {
+  const racaEn = RACAS_EN[norm(d.raca ?? "")] ?? (d.raca ?? "").trim();
+  const classeEn = CLASSES_EN[norm(d.classe ?? "")] ?? (d.classe ?? "").trim();
+  let quem = [faixaIdade(d.idade), racaEn, generoEn(d.genero)].filter(Boolean).join(" ");
+  if (classeEn) quem = `${quem} ${classeEn}`.trim();
+  let sujeito = `fantasy RPG portrait of ${nome}`;
+  if (quem) sujeito += `, ${quem}`;
+  const partes = [sujeito];
+  if (RACA_VISUAL[racaEn]) partes.push(RACA_VISUAL[racaEn]);
+  if (d.aparenciaEn) partes.push(d.aparenciaEn.trim().replace(/\.$/, ""));
+  partes.push(ESTILO_RETRATO);
+  return partes.join(", ");
+}
+
+/** Espelho de `url_pollinations` (quote com safe="" ≡ encodeURIComponent
+ *  exceto em `!'()*`, que não aparecem nos prompts gerados). */
+export function urlPollinations(prompt: string, seed: number): string {
+  return (
+    `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
+    `?width=${LARGURA_RETRATO}&height=${ALTURA_RETRATO}&model=flux&nologo=true&seed=${seed}`
+  );
+}
+
+// ── Retratos fixos de módulo ────────────────────────────────────────────────
+// Preenchido 1× por `definirRetratosFixos` (page.tsx busca /retratos/fixos na
+// carga). Módulo-level de propósito: Portrait/NpcsPresentes leem sem prop
+// drilling, e o page re-renderiza o tempo todo, então a troca aparece sozinha.
+let fixos: Record<string, string> = {};
+
+export function definirRetratosFixos(mapa: Record<string, string>): void {
+  fixos = { ...mapa };
+}
+
+export function retratoFixo(id: string): string | undefined {
+  return fixos[id];
+}
 
 /** URL idêntica à do `npc_retrato` do backend — rosto igual, agora e depois. */
 export function urlRetratoNpc(npcId: string): string {
-  const prompt =
-    `fantasy RPG character portrait of ${idParaNome(npcId)}, medieval, close-up face, ` +
-    "dark fantasy oil painting, detailed, no text, no watermark";
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}${SUFIXO}${seedRetrato(npcId)}`;
+  return fixos[npcId] ?? urlPollinations(montarPromptRetrato(idParaNome(npcId)), seedRetrato(npcId));
 }
 
 /** Miniatura de criatura/inimigo (CombatTracker) — mesmo estilo, prompt de monstro. */
 export function urlRetratoCriatura(id: string, nome: string): string {
-  const prompt =
-    `fantasy RPG monster portrait of ${nome}, medieval, close-up, ` +
-    "dark fantasy oil painting, detailed, no text, no watermark";
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}${SUFIXO}${seedRetrato(id)}`;
+  return fixos[id] ?? urlPollinations(`fantasy RPG monster portrait of ${nome}, ${ESTILO_RETRATO}`, seedRetrato(id));
 }
 
-/** Retrato de personagem/companion gerado client-side (backend não gera esses). */
-export function urlRetratoPersonagem(id: string, nome: string, descritor?: string): string {
-  const detalhe = descritor ? `${descritor}, ` : "";
-  const prompt =
-    `fantasy RPG character portrait of ${nome}, ${detalhe}medieval, close-up face, ` +
-    "dark fantasy oil painting, detailed, no text, no watermark";
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}${SUFIXO}${seedRetrato(id)}`;
+/** Retrato de personagem/companion gerado client-side. Companion de módulo
+ *  (Soren, Gharen, Fael) cai no fixo pelo id. `descritor` é texto livre em
+ *  inglês (ex: "loyal wolf companion") e vai como aparência. */
+export function urlRetratoPersonagem(
+  id: string,
+  nome: string,
+  descritor?: string,
+  dados: DadosRetrato = {},
+): string {
+  const fixo = fixos[id];
+  if (fixo) return fixo;
+  const d: DadosRetrato = { ...dados, aparenciaEn: dados.aparenciaEn ?? descritor };
+  return urlPollinations(montarPromptRetrato(nome, d), seedRetrato(id));
 }

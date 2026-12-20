@@ -251,6 +251,9 @@ async def iniciar_sessao(
         modo_episodio=config.modo_episodio,
         session_zero=config.session_zero,
     )
+    working_mem.character.player_gender = config.player_gender
+    working_mem.character.player_age = config.player_age
+    working_mem.character.player_appearance_en = config.player_appearance_en
 
     # P18 frente A: o que o jogador ESCOLHEU na ficha entra por cima do
     # equipamento fixo que a engine já deu. Adiciona (não substitui): as duas
@@ -440,6 +443,12 @@ async def iniciar_sessao(
                     if pc.get("alinhamento_eixos"):
                         working_mem.character.alinhamento_eixos = dict(pc["alinhamento_eixos"])
                     if pc.get("player_description"): working_mem.player_description = pc["player_description"]
+                    if pc.get("player_gender"):
+                        working_mem.character.player_gender = str(pc["player_gender"])
+                    if pc.get("player_age"):
+                        working_mem.character.player_age = int(pc["player_age"])
+                    if pc.get("player_appearance_en"):
+                        working_mem.character.player_appearance_en = str(pc["player_appearance_en"])
                     if pc.get("tts_voice"):     working_mem.tts_voice          = pc["tts_voice"]
                     if pc.get("dm_profile"):    working_mem.dm_profile         = pc["dm_profile"]
                     working_mem.str_score = int(pc.get("str_score", 10))
@@ -1050,6 +1059,9 @@ def _wm_para_personagem_config(wm: WorkingMemory) -> dict:
         "player_alignment":   wm.character.alinhamento_declarado,
         "alinhamento_eixos":  dict(wm.character.alinhamento_eixos or {}),
         "player_description": wm.player_description,
+        "player_gender":      wm.character.player_gender,
+        "player_age":         wm.character.player_age,
+        "player_appearance_en": wm.character.player_appearance_en,
         "tts_voice":          wm.tts_voice,
         "dm_profile":         wm.dm_profile,
         "str_score":          wm.str_score,
