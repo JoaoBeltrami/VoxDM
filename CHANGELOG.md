@@ -28,7 +28,8 @@ projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/) (0.x = ea
   `TypedDict`: com `dict` solto, o crash de 12/08 passaria batido pelo checador.
 - **Ledger de playtest** (`.internal/playtest_ledger/`, uma linha por turno, sem texto
   do jogador) e `make resumo`: latência, cache, dano da engine × do modelo e o tempo
-  de decisão com HP alto × baixo, que é o sinal da Camada 2.
+  de decisão com HP alto × baixo, que é o sinal da Camada 2. O tempo de decisão também
+  sai por contexto (combate, social, exploração), tomado no início do turno.
 
 Validação ao vivo do pacote 0.1.0 em andamento. As mudanças abaixo saíram de dois
 playtests (58 e 36 turnos, 01/08 e 07/08) e seguem a mesma tese: **tirar decisão de

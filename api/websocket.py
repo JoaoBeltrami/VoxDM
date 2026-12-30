@@ -2112,6 +2112,12 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                 _hp_inicio = sessao.working_mem.player_hp
                 # O texto como o jogador mandou: mais abaixo ele pode virar instrução.
                 _texto_original = texto_jogador
+                # Contexto em que ele DECIDIU (ledger): o turno pode abrir ou encerrar
+                # combate e trocar os NPCs em cena, e aí já não é o mesmo.
+                _contexto_inicio = classificar_contexto(
+                    em_combate=bool(sessao.working_mem.em_combate),
+                    cena_social=_cena_social(sessao.working_mem, texto_jogador),
+                )
                 sessao.working_mem.combat.dano_engine_turno = 0
                 sessao.working_mem.combat.dano_modelo_turno = 0
 
@@ -3775,6 +3781,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             int((t_primeiro_audio[0] - t0) * 1000) if t_primeiro_audio else 0
                         ),
                         decisao_ms=_decisao_ms,
+                        contexto=_contexto_inicio,
                         prompt_chars=sum(len(str(m.get("content", ""))) for m in mensagens),
                         prompt_tokens=_usage_turno.get("prompt_tokens", 0),
                         cached_tokens=_usage_turno.get("cached_tokens", 0),

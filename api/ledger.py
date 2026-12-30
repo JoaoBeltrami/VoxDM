@@ -47,6 +47,9 @@ _MS_POR_CHAR: Final[int] = 67
 # Abaixo disto o personagem está "em perigo" para o corte da Camada 2.
 _FRACAO_HP_BAIXO: Final[float] = 0.5
 
+# Os rótulos de `classificar_contexto` (engine/authority/consequencia.py).
+_CONTEXTOS: Final[tuple[str, ...]] = ("combate", "social", "exploracao")
+
 _RE_SO_ROLAGEM: re.Pattern[str] = re.compile(r"^\s*(?:\[Rolagem[^\]]*\]\s*)+$", re.IGNORECASE)
 
 
@@ -139,6 +142,11 @@ def resumir(linhas: list[dict[str, Any]]) -> dict[str, Any]:
     decisoes = [li for li in reais if li.get("decisao_ms") is not None and not li.get("so_rolagem")]
     baixo = [int(li["decisao_ms"]) for li in decisoes if em_perigo(li)]
     alto = [int(li["decisao_ms"]) for li in decisoes if not em_perigo(li)]
+    # Hesitar numa conversa não é hesitar com inimigo na frente. Linha sem
+    # `contexto` (ledger anterior ao campo) fica fora, em vez de chutar um.
+    por_contexto = {
+        c: [int(li["decisao_ms"]) for li in decisoes if li.get("contexto") == c] for c in _CONTEXTOS
+    }
     return {
         "turnos": len(reais),
         "turnos_em_combate": sum(1 for li in reais if li.get("em_combate")),
@@ -157,6 +165,8 @@ def resumir(linhas: list[dict[str, Any]]) -> dict[str, Any]:
         "decisao_ms_hp_baixo": _mediana(baixo),
         "amostras_hp_alto": len(alto),
         "amostras_hp_baixo": len(baixo),
+        **{f"decisao_ms_{c}": _mediana(v) for c, v in por_contexto.items()},
+        **{f"amostras_{c}": len(v) for c, v in por_contexto.items()},
         "recuos": sum(1 for li in reais if li.get("recuou")),
         "consultas_de_estado": sum(1 for li in reais if li.get("consultou_estado")),
         "gastos_defensivos": sum(1 for li in reais if li.get("gasto_defensivo")),
