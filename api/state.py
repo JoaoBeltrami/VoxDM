@@ -16,8 +16,9 @@ Exemplo:
 
 import asyncio
 import time
+from collections import deque
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 import structlog
 
@@ -29,11 +30,30 @@ from engine.memory.context_builder import ContextBuilder
 from engine.memory.working_memory import WorkingMemory
 from engine.voice.voice_manager import VoiceManager
 
+# Turnos (e aberturas) por sessão numa janela de 60s. Jogando por voz não se passa
+# de ~10; 30 só pega loop. O slowapi não alcança o WebSocket, que é onde mora o custo.
+MAX_TURNOS_POR_MINUTO: int = 30
+
 # Limite de sessões simultâneas — evita vazamento de memória em demos
 MAX_SESSOES: int = 50
 
 # TTL de inatividade: sessões idle por mais deste tempo são removidas automaticamente
 SESSION_TTL_SECONDS: int = 4 * 3600  # 4 horas
+
+
+class CheckPendente(TypedDict):
+    """Teste de perícia pedido (pelo jogador ou pelo Mestre), aguardando o d20.
+
+    Por que é TypedDict e não `dict`: CHECK-BONUS-TUPLA-1 (playtest 12/08). `bonus`
+    guarda a TUPLA `(valor, explicação)` de `bonus_de_check`, e alguém fez
+    `int(pendencia["bonus"])`: o turno morreu ao vivo. Com `dict[str, Any]` o
+    checador de tipos não enxerga nada disso — o `Any` engole. Assim ele acusa.
+    """
+
+    pericia: str
+    bonus: tuple[int, str] | None
+    turnos: int
+    origem: NotRequired[str]
 
 
 @dataclass
@@ -110,6 +130,24 @@ class SessaoAtiva:
     # Lock ficaria preso ao loop errado. Por isso é lazy, na property abaixo.
     _lock_turno: Any = None
 
+    # Instantes (monotonic) dos últimos turnos — janela de `permitir_turno`.
+    _turnos_recentes: deque[float] = field(default_factory=deque)
+
+    # Ledger (api/ledger.py): quando o Mestre começou a falar (perf_counter) e
+    # quanto falou. É daí que sai o tempo de decisão do turno seguinte.
+    inicio_ultima_fala: float = 0.0
+    chars_ultima_fala: int = 0
+
+    def permitir_turno(self) -> bool:
+        """True se cabe mais um turno na janela de 60s — e já o contabiliza."""
+        agora = time.monotonic()
+        while self._turnos_recentes and agora - self._turnos_recentes[0] > 60:
+            self._turnos_recentes.popleft()
+        if len(self._turnos_recentes) >= MAX_TURNOS_POR_MINUTO:
+            return False
+        self._turnos_recentes.append(agora)
+        return True
+
     @property
     def owner(self) -> Owner:
         """Dono da sessão como `Owner`, para as camadas de memória de jogo.
@@ -147,7 +185,7 @@ class SessaoAtiva:
     # Consumido quando o [Rolagem:] chega — e serve de fallback pro bônus, que
     # antes dependia do Mestre ter NOMEADO a perícia na fala anterior ("alguns não
     # aplicaram o bônus").
-    check_pendente: dict | None = None
+    check_pendente: CheckPendente | None = None
 
     # CHECK-INVISIVEL-1 (29/07): os números do teste resolvido neste turno, pro
     # JOGADOR ver — {pericia, d20, bonus, detalhe, total, critico, falha_critica}.

@@ -106,7 +106,7 @@ async def gerar_e_enviar_imagem(
         from api.models.schemas import MensagemWS  # import lazy — evita ciclo
 
         await websocket.send_text(
-            MensagemWS(tipo="scene_image", conteudo=url).model_dump_json()
+            MensagemWS(tipo="scene_image", conteudo=url).frame()
         )
     except Exception as exc:
         log.warning("scene_image_send_falhou", erro=str(exc)[:80])

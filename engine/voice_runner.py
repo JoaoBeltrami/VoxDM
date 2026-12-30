@@ -24,6 +24,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 # Suprime "Hello from the pygame community" antes de qualquer import pygame
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
@@ -141,7 +142,7 @@ class VoiceRunner:
     async def processar_utterance(
         self,
         texto: str,
-        stt: object | None = None,
+        stt: Any = None,
     ) -> tuple[str, int, int]:
         """
         Processa utterance completo: contexto → Groq stream → TTS → reprodução.
@@ -186,7 +187,7 @@ class VoiceRunner:
                 return
             # Silencia o microfone antes do primeiro áudio
             if not stt_silenciado and stt is not None:
-                stt.silenciar()  # type: ignore[union-attr]
+                stt.silenciar()
                 stt_silenciado = True
             audio = await self._tts.sintetizar(sentenca, idioma)
             if primeiro_audio_ms < 0:
@@ -227,7 +228,7 @@ class VoiceRunner:
             await _flush(resposta_total)
 
         if stt_silenciado and stt is not None:
-            stt.reativar()  # type: ignore[union-attr]
+            stt.reativar()
 
         self._working_mem.registrar_fala("mestre", resposta_total)
 

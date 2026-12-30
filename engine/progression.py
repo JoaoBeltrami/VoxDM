@@ -24,7 +24,7 @@ Exemplo:
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import structlog
 
@@ -250,7 +250,7 @@ def escolhas_do_nivel(player_class: str, nivel: int) -> list[dict[str, object]]:
     return escolhas
 
 
-def escolhas_pendentes_ate(player_class: str, de_nivel: int, ate_nivel: int) -> list[dict[str, object]]:
+def escolhas_pendentes_ate(player_class: str, de_nivel: int, ate_nivel: int) -> list[dict[str, Any]]:
     """Escolhas acumuladas ao subir vários níveis de uma vez.
 
     XP em bloco pode pular mais de um nível (`calcular_novo_nivel` já suporta), e
@@ -265,7 +265,7 @@ def escolhas_pendentes_ate(player_class: str, de_nivel: int, ate_nivel: int) -> 
     return pendentes
 
 
-def aplicar_level_up(wm: WorkingMemory, novo_nivel: int) -> dict[str, int | list[str]]:
+def aplicar_level_up(wm: WorkingMemory, novo_nivel: int) -> dict[str, Any]:
     """Aplica os efeitos mecânicos de subir de nível.
 
     Mutaciona a WorkingMemory:

@@ -1056,4 +1056,5 @@ def aplicar_estado_extraido(wm: Any, estado: dict[str, Any]) -> None:
     if dano > 0:
         antes = wm.player_hp
         depois = wm.character.aplicar_dano(dano)
+        wm.combat.dano_modelo_turno += dano
         log.info("extractor_dano_aplicado", dano=dano, hp=f"{antes}->{depois}")

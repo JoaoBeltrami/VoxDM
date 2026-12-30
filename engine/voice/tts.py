@@ -523,7 +523,7 @@ class KokoroTTSEngine:
         # Pipeline por lang_code — carregado sob demanda
         self._pipelines: dict[str, object] = {}
 
-    def _carregar_pipeline(self, lang_code: str) -> object:
+    def _carregar_pipeline(self, lang_code: str) -> Any:
         """Carrega pipeline Kokoro para o idioma (lazy, sync)."""
         if lang_code in self._pipelines:
             return self._pipelines[lang_code]

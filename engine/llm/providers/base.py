@@ -72,8 +72,11 @@ class BaseLLMProvider(ABC):
     ) -> str:
         """Geração síncrona — retorna o texto completo."""
 
+    # `def` e não `async def`: quem implementa é async generator (tem `yield`), e
+    # chamar um devolve o iterador DIRETO, sem await. Com `async def` sem yield aqui
+    # o contrato prometia uma corrotina que ninguém entrega.
     @abstractmethod
-    async def completar_stream(
+    def completar_stream(
         self,
         mensagens: list[dict[str, str]],
         temperatura: float,

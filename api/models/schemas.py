@@ -202,6 +202,15 @@ class TokenIniciativaPayload(BaseModel):
 class MensagemWS(BaseModel):
     """Envelope JSON para mensagens no canal WebSocket."""
 
+    def frame(self) -> str:
+        """JSON só com o que foi passado no construtor.
+
+        Um token viajava com os 60+ campos do `fim` zerados: ~1,2 KB pra carregar
+        uma palavra. ⚠️ NÃO usar no `fim`: ele é snapshot, e o frontend precisa
+        receber o zero ("acabou o ouro") tanto quanto o valor.
+        """
+        return self.model_dump_json(exclude_unset=True)
+
     tipo: str  # "token" | "fim" | "erro" | "metricas" | "audio_chunk" | "recap" | "lampejo" | "dado_rolado" | "scene_image" | "cascade" | "relacao"
     conteudo: str = ""
     # Autoridade social (02/07): toast de mudança de relação decidida pela

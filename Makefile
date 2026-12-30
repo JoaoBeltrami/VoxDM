@@ -1,4 +1,4 @@
-.PHONY: run run-api test ingest ingest-rules debug backup docs-sync
+.PHONY: run run-api play resumo tipos test ingest ingest-rules debug backup docs-sync
 
 # Usa uv run — sem ativar venv manualmente
 PYTHON := uv run python
@@ -8,6 +8,17 @@ run: run-api
 
 run-api:
 	$(PYTHON) -m uvicorn api.main:app --reload --reload-dir api --reload-dir engine --host 0.0.0.0 --port 8000
+
+# Pra JOGAR: sem --reload. A sessão vive em memória — com reload, salvar um .py
+# no meio do playtest reinicia a API e mata a partida.
+play:
+	$(PYTHON) -m uvicorn api.main:app --host 0.0.0.0 --port 8000
+
+resumo:
+	$(PYTHON) scripts/resumo_playtest.py
+
+tipos:
+	uvx mypy@1.18.2
 
 test:
 	$(PYTEST) tests/ -v

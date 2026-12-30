@@ -97,9 +97,8 @@ def test_cobranca_leva_o_bonus_ja_calculado():
     """
     i = _WS.index("check_pendente_cobrado")
     bloco = _WS[max(0, i - 2200):i]
-    assert "isinstance(_bruto, (tuple, list))" in bloco, (
-        "a pendência guarda a tupla de `bonus_de_check` — desempacotar, não converter"
-    )
+    # Que a cobrança SOBREVIVE à tupla é comportamento, e está provado rodando o
+    # turno: test_ws_cobranca_de_check_pendente_nao_derruba_o_turno.
     assert "{_b:+d}" in bloco, "o sinal explícito (+3/-1) evita o Mestre inverter"
 
 

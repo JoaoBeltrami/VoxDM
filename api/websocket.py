@@ -33,6 +33,7 @@ import structlog
 from fastapi import WebSocket, WebSocketDisconnect
 from starlette.websockets import WebSocketState
 
+from api.ledger import estimar_decisao_ms, montar_linha, registrar_turno
 from api.models.schemas import MensagemWS
 from api.state import SessaoAtiva, sessions
 from config import settings
@@ -218,6 +219,9 @@ def _sanitizar_texto_beat(texto: str) -> str:
 
 # Limites de validação para sync_* — protegem contra payloads malformados ou
 # manipulação direta do WebSocket (campo numérico gigante poluindo a UI).
+# Teto do frame de entrada. O maior legítimo é o sync de inventário (50 × 80 chars);
+# 64 mil sobra com folga e barra payload que só serviria pra travar o parse.
+_MAX_FRAME_CHARS: int = 65_536
 _MAX_GOLD     = 1_000_000          # 1 milhão de PO já é roleplay
 _MAX_XP       = 1_000_000_000      # 1 bilhão de XP cobre nível 20+ com margem
 _MAX_INVENT   = 50                 # ficha do CharacterSheet tem MAX_ITENS=20, dobramos por segurança
@@ -299,7 +303,12 @@ from api.turn_pipeline import (
     sincronizar_inimigos_combate as _sincronizar_inimigos_combate,  # noqa: F401 — reexport p/ tests
 )
 from engine.auth.permissoes import pode_ver_conteudo
-from engine.authority.checks import bonus_de_check, detalhar_check, resolver_check
+from engine.authority.checks import (
+    bonus_de_check,
+    detalhar_check,
+    resolver_check,
+    valor_do_bonus,
+)
 from engine.authority.consequencia import (
     classificar_contexto,
     resolver_consequencia,
@@ -382,7 +391,7 @@ async def _emitir_eventos_relacao(websocket: WebSocket, sessao: Any) -> None:
                         "npc_id": ev.npc_id, "nome": ev.nome,
                         "direcao": ev.direcao, "motivo": ev.motivo,
                     },
-                ).model_dump_json())
+                ).frame())
                 log.info("relacao_toast_enviado", npc_id=ev.npc_id, direcao=ev.direcao)
             except Exception as e:
                 log.warning("relacao_toast_falhou", erro=str(e)[:120])
@@ -604,7 +613,7 @@ async def _enviar_lampejo(
         return
     try:
         await _send_text_seguro(websocket,
-            MensagemWS(tipo="lampejo", conteudo=texto).model_dump_json()
+            MensagemWS(tipo="lampejo", conteudo=texto).frame()
         )
         audio = await _sintetizar_com_timeout(
             tts, texto, 15.0,
@@ -618,7 +627,7 @@ async def _enviar_lampejo(
                     conteudo_b64=base64.b64encode(audio).decode("ascii"),
                     sequencia=999,
                     narrativo=False,  # rate=-25% — não calibra karaokê do TTS principal
-                ).model_dump_json()
+                ).frame()
             )
         log.info("lampejo_emitido", chars=len(texto))
     except Exception as e:
@@ -688,7 +697,7 @@ def _criar_task_thinking(
                     conteudo_b64=base64.b64encode(audio_bytes).decode("ascii"),
                     sequencia=0,
                     narrativo=False,  # CRIT-2: não calibra o karaokê reverso
-                ).model_dump_json()
+                ).frame()
             )
             log.info("thinking_audio_disparado", frase=frase)
         except Exception as e:
@@ -1011,7 +1020,7 @@ async def _sintetizar_e_enviar(
                     tipo="audio_chunk",
                     conteudo_b64=audio_b64,
                     sequencia=0,
-                ).model_dump_json()
+                ).frame()
             )
     except Exception as e:
         log.warning("tts_falhou", preview=texto[:40], erro=str(e))
@@ -1098,7 +1107,7 @@ async def _enviar_recap_sessao_anterior(
 
         # Envia texto antes do áudio para o frontend exibir a bolha
         await _send_text_seguro(websocket,
-            MensagemWS(tipo="recap", conteudo=texto_recap).model_dump_json()
+            MensagemWS(tipo="recap", conteudo=texto_recap).frame()
         )
         log.info("recap_enviado", session_id=sessao.session_id, chars=len(texto_recap))
 
@@ -1119,7 +1128,7 @@ async def _enviar_recap_sessao_anterior(
                         conteudo_b64=base64.b64encode(audio).decode("ascii"),
                         sequencia=0,
                         narrativo=False,  # rate=-15% — não calibra karaokê do TTS principal
-                    ).model_dump_json()
+                    ).frame()
                 )
                 log.info("recap_tts_enviado", session_id=sessao.session_id, bytes=len(audio))
 
@@ -1283,11 +1292,12 @@ async def _beat_turno_inimigo(
         texto_limpo = _sanitizar_texto_beat(strip_marcadores(texto_beat)).strip()
         if not texto_limpo:
             return
+        sessao.chars_ultima_fala = int(getattr(sessao, "chars_ultima_fala", 0)) + len(texto_limpo)
         # Pseudo-stream por sentença — frontend/karaokê tratam como turno normal
         for sent in re.split(r"(?<=[.!?…])\s+", texto_limpo):
             if sent.strip():
                 await _send_text_seguro(websocket,
-                    MensagemWS(tipo="token", conteudo=sent + " ").model_dump_json()
+                    MensagemWS(tipo="token", conteudo=sent + " ").frame()
                 )
         tts = _obter_tts()
         await _sintetizar_e_enviar(
@@ -1600,7 +1610,7 @@ async def _enviar_abertura(websocket: WebSocket, sessao: SessaoAtiva) -> None:
                 primeiro_token_intro.set()
             resposta_intro += token
             await _send_text_seguro(websocket,
-                MensagemWS(tipo="token", conteudo=token).model_dump_json()
+                MensagemWS(tipo="token", conteudo=token).frame()
             )
     except Exception as e:
         log.error("ws_abertura_falhou", session_id=sessao.session_id, erro=str(e))
@@ -1610,7 +1620,7 @@ async def _enviar_abertura(websocket: WebSocket, sessao: SessaoAtiva) -> None:
         msg_fallback = _carregar_intro_fallback()
         resposta_intro = msg_fallback
         await _send_text_seguro(websocket,
-            MensagemWS(tipo="token", conteudo=msg_fallback).model_dump_json()
+            MensagemWS(tipo="token", conteudo=msg_fallback).frame()
         )
     finally:
         # Garante que a task thinking não fique pendurada após falha precoce
@@ -1653,7 +1663,7 @@ async def _enviar_abertura(websocket: WebSocket, sessao: SessaoAtiva) -> None:
                         tipo="audio_chunk",
                         conteudo_b64=base64.b64encode(_audio).decode("ascii"),
                         sequencia=_seq,
-                    ).model_dump_json()
+                    ).frame()
                 )
                 _seq += 1
 
@@ -1764,7 +1774,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
             MensagemWS(
                 tipo="erro",
                 conteudo=f"Sessão '{session_id}' não encontrada. Crie via POST /session/start.",
-            ).model_dump_json()
+            ).frame()
         )
         await websocket.close(code=1008)
         return
@@ -1813,10 +1823,20 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
             # release manual vazaria o lock em pelo menos uma delas.
             # `receive_text` FORA do lock: ocioso, ele travava salvar/restaurar save.
             dados_raw = await websocket.receive_text()
+            if len(dados_raw) > _MAX_FRAME_CHARS:
+                log.warning("ws_frame_grande_descartado", session_id=session_id, chars=len(dados_raw))
+                await _send_text_seguro(
+                    websocket, MensagemWS(tipo="erro", conteudo="Mensagem grande demais").frame()
+                )
+                continue
             async with sessao.lock_turno:
 
                 try:
                     dados: dict[str, Any] = json.loads(dados_raw)
+                    if not isinstance(dados, dict):
+                        # `[]` ou `42` é JSON válido, e o `.get` abaixo derrubava a
+                        # conexão com AttributeError. Cai no erro de formato.
+                        raise TypeError("mensagem não é um objeto JSON")
                     texto_jogador: str = str(dados.get("texto", "")).strip()
                     # ENGINE-COMO-PERSONAGEM-1 (playtest 07/08): fatos resolvidos
                     # pela engine NESTE turno. Antes eram enfiados no texto do
@@ -1860,7 +1880,19 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         MensagemWS(
                             tipo="erro",
                             conteudo='Formato inválido — enviar JSON com chave "texto"',
-                        ).model_dump_json()
+                        ).frame()
+                    )
+                    continue
+
+                # Só o que chama LLM conta: turno e abertura. Os syncs da ficha são
+                # baratos e chegam em rajada legítima. Sem isto, um useEffect em
+                # loop no frontend queima a cota DIÁRIA do Groq em minutos.
+                if (tipo_msg == "init" or texto_jogador) and not sessao.permitir_turno():
+                    log.warning("ws_turnos_em_excesso", session_id=session_id)
+                    await _send_text_seguro(
+                        websocket,
+                        # "rate limit" é o gatilho de narrarErro() no frontend.
+                        MensagemWS(tipo="erro", conteudo="rate limit: turnos em excesso").frame(),
                     )
                     continue
 
@@ -1922,11 +1954,11 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                 # slot, recusa o que não é arma/armadura). Mandar "equipado" no
                 # sync_inventory deixaria o cliente ditar estado de regra.
                 if tipo_msg == "equipar_item":
-                    _alvo = str(dados.get("item") or "")[:80]
-                    if _alvo:
-                        _ok = sessao.working_mem.character.equipar_item(_alvo)
+                    _item = str(dados.get("item") or "")[:80]
+                    if _item:
+                        _ok = sessao.working_mem.character.equipar_item(_item)
                         log.info("equipar_item", session_id=session_id,
-                                 item=_alvo, ok=_ok,
+                                 item=_item, ok=_ok,
                                  arma=sessao.working_mem.character.arma_equipada())
                         await _send_text_seguro(websocket,
                             MensagemWS(tipo="fim", sincronizacao=True, **_snapshot_estado(
@@ -2071,12 +2103,23 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         MensagemWS(
                             tipo="erro",
                             conteudo="Texto muito longo — máximo 500 caracteres",
-                        ).model_dump_json()
+                        ).frame()
                     )
                     continue
 
                 t0 = time.perf_counter()
                 sessao.ultima_atividade = time.time()
+                _hp_inicio = sessao.working_mem.player_hp
+                # O texto como o jogador mandou: mais abaixo ele pode virar instrução.
+                _texto_original = texto_jogador
+                # Contexto em que ele DECIDIU (ledger): o turno pode abrir ou encerrar
+                # combate e trocar os NPCs em cena, e aí já não é o mesmo.
+                _contexto_inicio = classificar_contexto(
+                    em_combate=bool(sessao.working_mem.em_combate),
+                    cena_social=_cena_social(sessao.working_mem, texto_jogador),
+                )
+                sessao.working_mem.combat.dano_engine_turno = 0
+                sessao.working_mem.combat.dano_modelo_turno = 0
 
                 # Idle nudge (P4): "[IDLE]" chega do frontend após ~75s de silêncio.
                 # Vira instrução parentética — empurrão atmosférico sem avançar a
@@ -2221,13 +2264,9 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             # entrar. Latente desde 09/08: precisa do Mestre pedir
                             # o teste E do jogador não rolar no turno seguinte,
                             # que é justamente quando a cobrança dispara.
-                            _bruto = _p.get("bonus")
-                            if isinstance(_bruto, (tuple, list)):
-                                _bruto = _bruto[0] if _bruto else 0
-                            try:
-                                _b = int(_bruto or 0)
-                            except (TypeError, ValueError):
-                                _b = 0
+                            # Desde dez/26 a pendência é TypedDict (CheckPendente)
+                            # e o mypy do CI barra esse `int()`.
+                            _b = valor_do_bonus(_p["bonus"])
                             _fatos_engine.append(
                                 f"ENGINE: o teste de {_p['pericia']} que você pediu "
                                 f"continua ABERTO (bônus do personagem "
@@ -2265,7 +2304,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         # sem nomear a perícia de volta.
                         _pericia_pedida = eh_teste_pericia(
                             _ultima_fala_do_mestre(sessao.working_mem)
-                        ) or ((sessao.check_pendente or {}).get("pericia") or None)
+                        ) or (sessao.check_pendente["pericia"] if sessao.check_pendente else None)
                         sessao.check_pendente = None
                         if _pericia_pedida:
                             _linha_check = resolver_check(
@@ -2274,9 +2313,10 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             if _linha_check:
                                 _fatos_engine.append(_linha_check)
                                 # Os mesmos números, agora também pro jogador.
-                                sessao.check_resolvido = detalhar_check(
+                                _det_check: dict[str, Any] = detalhar_check(
                                     sessao.working_mem, _d20_check, _pericia_pedida
-                                )
+                                ) or {}
+                                sessao.check_resolvido = _det_check or None
                                 log.info("check_resolvido", session_id=session_id,
                                          pericia=_pericia_pedida, bruto=_d20_check)
                                 # P7: FALHA move o mundo. Até 07/08 os quatro
@@ -2285,7 +2325,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                                 # nenhum media o jogador ERRANDO. É o gatilho
                                 # que serve o gate aberto da Camada 2: falhar
                                 # deixa de doer só na cena.
-                                if sessao.check_resolvido.get("sucesso") is False:
+                                if _det_check.get("sucesso") is False:
                                     _estourados = (
                                         sessao.working_mem.narrative.tick_relogios_falha()
                                     )
@@ -2300,9 +2340,9 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                                     # combate não custa nada — a causa direta do
                                     # "não sinto muito perigo" de 01/08.
                                     _conseq = resolver_consequencia(
-                                        margem=int(sessao.check_resolvido.get("margem", 0)),
+                                        margem=int(_det_check.get("margem", 0)),
                                         falha_critica=bool(
-                                            sessao.check_resolvido.get("falha_critica")
+                                            _det_check.get("falha_critica")
                                         ),
                                         contexto=classificar_contexto(
                                             em_combate=bool(sessao.working_mem.em_combate),
@@ -2312,7 +2352,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                                         ),
                                     )
                                     _fatos_engine.append(_conseq.linha_engine())
-                                    sessao.check_resolvido["consequencia"] = {
+                                    _det_check["consequencia"] = {
                                         "classe": _conseq.classe,
                                         "intensidade": _conseq.intensidade,
                                         "complicacao": _conseq.complicacao,
@@ -2475,7 +2515,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         # tem precedência: ela é a mais específica das duas leituras.
                         if detectar_conjuracao(texto_jogador, sessao.spells_conhecidas):
                             log.info("ataque_cedido_a_magia", session_id=session_id)
-                            _alvo = ""
+                            _alvo: str | None = ""
                         else:
                             _alvo = _extrair_alvo_ataque(texto_jogador, sessao.working_mem)
                         if _alvo:
@@ -2976,7 +3016,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                                         tipo="audio_chunk",
                                         conteudo_b64=base64.b64encode(chunk).decode("ascii"),
                                         sequencia=prox,
-                                    ).model_dump_json()
+                                    ).frame()
                                 )
 
                 # Thinking audio: dispara "Hmm..." pré-sintetizado se o LLM
@@ -3039,7 +3079,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             latencia_primeiro_token = int((time.perf_counter() - t0) * 1000)
                             primeiro_token_evento.set()
                         await _send_text_seguro(websocket,
-                            MensagemWS(tipo="token", conteudo=token).model_dump_json()
+                            MensagemWS(tipo="token", conteudo=token).frame()
                         )
                         if tts:
                             buffer_sentenca += token
@@ -3082,7 +3122,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                     erros_turno.append(f"groq: {e}")
                     _emit({"tipo": "erro", "session_id": session_id, "etapa": "groq", "mensagem": str(e)})
                     await _send_text_seguro(websocket,
-                        MensagemWS(tipo="erro", conteudo=f"LLM falhou: {e}").model_dump_json()
+                        MensagemWS(tipo="erro", conteudo=f"LLM falhou: {e}").frame()
                     )
                     # CRIT-1: limpa pending para não decrementar slot em retry de outro turno
                     sessao.spell_pending = None
@@ -3121,6 +3161,9 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         tts_tasks.append(asyncio.create_task(
                             _tts_sentenca(tts_seq_prox, flush_texto)
                         ))
+                # Lido AQUI: extractor e beat reusam o mesmo provider mais adiante
+                # e sobrescreveriam o usage da narração.
+                _usage_turno = sessao.groq.ultimo_usage
                 t_tts = time.perf_counter()
                 if tts_tasks:
                     await asyncio.gather(*tts_tasks, return_exceptions=True)
@@ -3136,7 +3179,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                                 tipo="dado_rolado",
                                 dado_tipo=f"d{_m_dado.group(1)}",
                                 dado_resultado=int(_m_dado.group(2)),
-                            ).model_dump_json()
+                            ).frame()
                         )
                         log.info(
                             "dado_rolado_enviado",
@@ -3448,7 +3491,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             "wis_score": _ch.wis_score, "cha_score": _ch.cha_score,
                         }
                         await _send_text_seguro(websocket,
-                            MensagemWS(tipo="ficha_criada", ficha=ficha_payload).model_dump_json()
+                            MensagemWS(tipo="ficha_criada", ficha=ficha_payload).frame()
                         )
                         _criar_background_task(_auto_checkpoint(sessao))
                         log.info("session_zero_concluida", session_id=session_id,
@@ -3537,7 +3580,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             MensagemWS(
                                 tipo="level_up",
                                 level_up=level_up_resumo,  # dict completo do resumo
-                            ).model_dump_json()
+                            ).frame()
                         )
                         log.info(
                             "level_up_emitido",
@@ -3606,7 +3649,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                     if _prov_primario_esperado and _ultimo_prov != _prov_primario_esperado:
                         try:
                             await _send_text_seguro(websocket,
-                                MensagemWS(tipo="cascade", conteudo=_ultimo_prov).model_dump_json()
+                                MensagemWS(tipo="cascade", conteudo=_ultimo_prov).frame()
                             )
                             log.info(
                                 "cascade_notificado",
@@ -3682,8 +3725,8 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                         # check_pedido='Furtividade'). A pendência continua viva pro
                         # bônus — ver _MAX_TURNOS_CHECK.
                         check_pedido=(
-                            (sessao.check_pendente or {}).get("pericia") or ""
-                            if int((sessao.check_pendente or {}).get("turnos", 1)) == 0
+                            sessao.check_pendente["pericia"]
+                            if sessao.check_pendente and sessao.check_pendente["turnos"] == 0
                             else ""
                         ),
                         eventos_vitais=sessao.working_mem.drenar_eventos_vitais(),
@@ -3705,12 +3748,55 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                 # engine_resolveu_turno=True (resolve já rodou o turno dos inimigos)
                 # OU combate_pendente setado (aguardando o d20 do jogador) → o beat
                 # não roda (BEAT-DUPLO-1, ver docstring da função).
+                _decisao_ms = estimar_decisao_ms(
+                    agora=t0, inicio_fala=sessao.inicio_ultima_fala,
+                    chars_fala=sessao.chars_ultima_fala, idle=idle_nudge,
+                )
+                # Antes do beat, que SOMA a fala dele a esta.
+                sessao.inicio_ultima_fala = (
+                    t_primeiro_audio[0] if t_primeiro_audio else time.perf_counter()
+                )
+                sessao.chars_ultima_fala = len(resposta_limpa)
                 await _beat_turno_inimigo(
                     websocket, sessao, texto_jogador,
                     engine_resolveu_turno=_engine_resolveu_turno,
                     inimigos_adiados=bool(getattr(sessao, "inimigos_adiados", False)),
                 )
                 sessao.inimigos_adiados = False   # one-shot, por turno
+
+                # DEPOIS do beat, pra o dano dos inimigos entrar na conta do turno.
+                try:
+                    _wm_l = sessao.working_mem
+                    await registrar_turno(session_id, montar_linha(
+                        turno=sessao.iteracoes,
+                        texto_jogador=_texto_original,
+                        idle=idle_nudge,
+                        provider=_hist_entry["provider"],
+                        task_type=_task_turno.value,
+                        latencia_ms=latencia_ms,
+                        context_ms=context_ms,
+                        llm_first_token_ms=latencia_primeiro_token,
+                        tts_ms=tts_ms,
+                        primeiro_audio_ms=(
+                            int((t_primeiro_audio[0] - t0) * 1000) if t_primeiro_audio else 0
+                        ),
+                        decisao_ms=_decisao_ms,
+                        contexto=_contexto_inicio,
+                        prompt_chars=sum(len(str(m.get("content", ""))) for m in mensagens),
+                        prompt_tokens=_usage_turno.get("prompt_tokens", 0),
+                        cached_tokens=_usage_turno.get("cached_tokens", 0),
+                        em_combate=bool(_combate_antes or _wm_l.em_combate),
+                        rodada_combate=_wm_l.rodada_combate,
+                        hp_inicio=_hp_inicio,
+                        hp=_wm_l.player_hp,
+                        hp_max=_wm_l.player_hp_max,
+                        pacing=round(_wm_l.pacing_nivel, 1),
+                        dano_engine=_wm_l.combat.dano_engine_turno,
+                        dano_modelo=_wm_l.combat.dano_modelo_turno,
+                        erros=len(erros_turno),
+                    ))
+                except Exception as e:
+                    log.warning("ledger_linha_falhou", session_id=session_id, erro=str(e)[:120])
 
                 # Rolling summary (Frente A) — DEPOIS de entregar o turno ao jogador.
                 # O contador é incrementado dentro de aplicar_pos_turno (só turnos
@@ -3764,7 +3850,7 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
         log.error("ws_erro_inesperado", session_id=session_id, erro=str(e))
         try:
             await _send_text_seguro(websocket,
-                MensagemWS(tipo="erro", conteudo=f"Erro interno: {e}").model_dump_json()
+                MensagemWS(tipo="erro", conteudo=f"Erro interno: {e}").frame()
             )
         except Exception:
             pass

@@ -108,6 +108,11 @@ class GroqClient:
         return self._router
 
     @property
+    def ultimo_usage(self) -> dict[str, int]:
+        """Tokens do último stream, incluindo `cached_tokens`. Ver LLMRouter."""
+        return self._router.ultimo_usage
+
+    @property
     def ultimo_provider_stream(self) -> str | None:
         """Nome do provider que emitiu o primeiro token no último stream.
 

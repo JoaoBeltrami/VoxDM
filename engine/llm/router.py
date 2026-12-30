@@ -112,6 +112,12 @@ class LLMRouter:
         # início de cada chamada.
         self.ultima_chamada_amarelou: bool = False
 
+    @property
+    def ultimo_usage(self) -> dict[str, int]:
+        """Tokens do último stream ({} se o provider não informa, ex: Gemini)."""
+        provider = self._providers.get(self.ultimo_provider_stream or "")
+        return dict(getattr(provider, "ultimo_usage", None) or {})
+
     def set_primario(self, nome: str | None) -> None:
         """Coloca um provider como primeiro da cascata desta instância.
 

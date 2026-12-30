@@ -2253,3 +2253,140 @@ def test_detalhar_check_marca_naturais_e_recusa_entrada_invalida():
     assert detalhar_check(wm, 1, "Intuição")["falha_critica"] is True
     assert detalhar_check(wm, 21, "Intuição") is None
     assert detalhar_check(wm, 10, "perícia-que-não-existe") is None
+
+
+# ── Endurecimento do canal (dez/26) ──────────────────────────────────────────
+
+
+def _turno(ws, texto: str) -> list[dict]:
+    """Manda uma fala e devolve todos os frames até o `fim` (ou `erro`)."""
+    ws.send_json({"texto": texto})
+    frames = [ws.receive_json()]
+    while frames[-1]["tipo"] not in ("fim", "erro"):
+        frames.append(ws.receive_json())
+    return frames
+
+
+def test_ws_token_viaja_enxuto_e_fim_viaja_inteiro(client):
+    sid = _criar_sessao_ws(client)
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        frames = _turno(ws, "olho em volta")
+    token = next(f for f in frames if f["tipo"] == "token")
+    assert set(token) == {"tipo", "conteudo"}
+    # O `fim` é snapshot: zero tem que chegar como zero, não como ausência.
+    assert {"gold", "xp", "spell_slots", "em_combate"} <= set(frames[-1])
+
+
+@pytest.mark.parametrize("lixo", ["[]", "42", "null", '"oi"', "{quebrado"])
+def test_ws_json_que_nao_e_objeto_nao_derruba_a_conexao(client, lixo):
+    sid = _criar_sessao_ws(client)
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        ws.send_text(lixo)
+        assert ws.receive_json()["tipo"] == "erro"
+        assert _turno(ws, "continuo jogando")[-1]["tipo"] == "fim"
+
+
+def test_ws_frame_gigante_e_descartado_e_a_sessao_segue(client):
+    sid = _criar_sessao_ws(client)
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        ws.send_text('{"texto": "' + "a" * 70_000 + '"}')
+        assert ws.receive_json()["tipo"] == "erro"
+        assert _turno(ws, "continuo jogando")[-1]["tipo"] == "fim"
+
+
+def test_ws_loop_de_turnos_e_barrado_mas_sync_passa(client, monkeypatch):
+    from api import state
+
+    monkeypatch.setattr(state, "MAX_TURNOS_POR_MINUTO", 2)
+    sid = _criar_sessao_ws(client)
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        for _ in range(5):
+            ws.send_json({"tipo": "sync_gold", "gold": 7})  # não consome a janela
+        assert _turno(ws, "um")[-1]["tipo"] == "fim"
+        assert _turno(ws, "dois")[-1]["tipo"] == "fim"
+        barrado = _turno(ws, "três")
+    assert barrado[-1]["tipo"] == "erro"
+    assert "rate limit" in barrado[-1]["conteudo"]  # casa com narrarErro() no frontend
+    assert state.sessions[sid].working_mem.gold == 7
+
+
+def test_ws_cobranca_de_check_pendente_nao_derruba_o_turno(client):
+    """CHECK-BONUS-TUPLA-1 (12/08), agora pelo comportamento: Mestre pediu teste,
+    jogador não rolou, a cobrança dispara — e o turno tem que chegar ao fim."""
+    from api.state import sessions
+
+    sid = _criar_sessao_ws(client)
+    sessions[sid].check_pendente = {
+        "pericia": "Furtividade", "bonus": (5, "DES +5"), "turnos": 0,
+    }
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        frames = _turno(ws, "olho em volta com calma")
+    assert frames[-1]["tipo"] == "fim"
+    assert sessions[sid].check_pendente["turnos"] == 1
+
+
+def test_ws_turno_gera_linha_no_ledger(client):
+    from api.ledger import ler_ledger
+
+    sid = _criar_sessao_ws(client)
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        _turno(ws, "olho em volta")
+        _turno(ws, "recuo até a porta")
+        # O ledger é gravado depois do `fim`; o próximo frame só é lido quando o
+        # turno anterior terminou de verdade.
+        ws.send_text("[]")
+        ws.receive_json()
+    linhas = ler_ledger(sid)
+    assert [li["turno"] for li in linhas] == [1, 2]
+    assert linhas[0]["decisao_ms"] is None  # não há fala anterior do Mestre
+    assert isinstance(linhas[1]["decisao_ms"], int)
+    assert linhas[1]["recuou"] is True
+    assert linhas[1]["prompt_chars"] > 0
+    assert "porta" not in str(linhas)
+
+
+def test_ledger_grava_o_contexto_em_que_o_jogador_decidiu(client):
+    from api.ledger import ler_ledger
+    from api.state import sessions
+
+    sid = _criar_sessao_ws(client)
+    wm = sessions[sid].working_mem
+
+    def _encerra_combate(*_a: object, **_k: object) -> list:
+        wm.combat.sair()
+        return []
+
+    def _turno_ate_o_fim(ws, texto: str) -> None:
+        # O ledger é gravado depois do `fim`, e entre os dois ainda chegam frames
+        # (retrato, beat do inimigo). O erro do `[]` só vem com o turno terminado.
+        _turno(ws, texto)
+        ws.send_text("[]")
+        while ws.receive_json()["tipo"] != "erro":
+            pass
+
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        wm.npcs_presentes = []
+        _turno_ate_o_fim(ws, "olho em volta")
+        wm.npcs_presentes = ["bjorn-tharnsson"]
+        wm.scene.npcs_apresentados.add("bjorn-tharnsson")
+        _turno_ate_o_fim(ws, "Bjorn, o que você sabe da guerra?")
+        wm.combat.em_combate = True
+        with patch("api.websocket.aplicar_pos_turno", side_effect=_encerra_combate):
+            _turno_ate_o_fim(ws, "respiro fundo e espero")
+    assert wm.em_combate is False  # o turno ENCERROU a luta e ainda conta como combate
+    assert [li["contexto"] for li in ler_ledger(sid)] == ["exploracao", "social", "combate"]
+
+
+def test_dano_da_engine_e_do_modelo_contam_separados_e_fora_do_save():
+    from api.turn_pipeline import aplicar_pos_turno
+    from engine.combat import orchestrator
+    from engine.memory.working_memory import WorkingMemory
+    from engine.persistence.save_envelope import _codificar
+
+    wm = WorkingMemory.nova_sessao("v", "V", "sess-dano")
+    aplicar_pos_turno(wm, "ando", "A lâmina corta. [DANO: -4 armadilha]")
+    with patch.object(orchestrator, "resolver_turno_inimigos",
+                      return_value={"dano_total": 6, "ataques": []}):
+        orchestrator.executar_turno_inimigos(wm)
+    assert (wm.combat.dano_modelo_turno, wm.combat.dano_engine_turno) == (4, 6)
+    assert "dano_engine_turno" not in str(_codificar(wm.combat))

@@ -166,6 +166,18 @@ def resolver_check(
     )
 
 
+def valor_do_bonus(bruto: object) -> int:
+    """Só o número de um bônus guardado em pendência. NUNCA lança.
+
+    CHECK-BONUS-TUPLA-1 (12/08): a pendência guarda o `(valor, explicação)` de
+    `bonus_de_check`, e um `int()` direto nele matou o turno ao vivo. O pior caso
+    aqui é bônus 0 na frase do Mestre; a conta da rolagem não passa por esta função.
+    """
+    if isinstance(bruto, tuple | list):
+        bruto = bruto[0] if bruto else 0
+    return int(bruto) if isinstance(bruto, int) else 0
+
+
 def detalhar_check(
     wm: Any, d20_bruto: int, pericia: str, dificuldade: str | None = None
 ) -> dict[str, Any] | None:

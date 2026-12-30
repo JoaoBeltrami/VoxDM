@@ -53,8 +53,8 @@ def _codificar(valor: Any) -> Any:
     if valor is None or isinstance(valor, bool | int | float | str):
         return valor
     if isinstance(valor, Enum):
-        cls = type(valor)
-        return {_TAG: "enum", "c": f"{cls.__module__}:{cls.__qualname__}", "v": _codificar(valor.value)}
+        cls_enum = type(valor)
+        return {_TAG: "enum", "c": f"{cls_enum.__module__}:{cls_enum.__qualname__}", "v": _codificar(valor.value)}
     if dataclasses.is_dataclass(valor) and not isinstance(valor, type):
         cls = type(valor)
         return {
