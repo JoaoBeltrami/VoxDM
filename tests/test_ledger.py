@@ -81,6 +81,26 @@ def test_resumo_separa_decisao_por_hp_e_ignora_rolagem_e_idle():
     assert r["turnos"] == 5
 
 
+def test_resumo_separa_decisao_por_contexto():
+    r = resumir([
+        _l(12_000, 30, contexto="combate"), _l(14_000, 9, contexto="combate"),
+        _l(3_000, 30, contexto="social"),
+        _l(500, 9, contexto="combate", so_rolagem=True),
+        _l(None, 9, contexto="combate", idle=True),
+        _l(99_000, 30),  # ledger antigo, sem o campo: não entra em nenhum
+    ])
+    assert (r["decisao_ms_combate"], r["amostras_combate"]) == (13_000, 2)
+    assert (r["decisao_ms_social"], r["amostras_social"]) == (3_000, 1)
+    assert (r["decisao_ms_exploracao"], r["amostras_exploracao"]) == (None, 0)
+
+
+def test_contextos_do_resumo_sao_os_do_classificador():
+    # Rótulo que o resumo não conhece sumiria da conta sem erro nenhum.
+    from engine.authority.consequencia import MATRIZ_CONTEXTO
+
+    assert set(ledger._CONTEXTOS) == set(MATRIZ_CONTEXTO)
+
+
 def test_metrica_sem_amostra_e_none_e_nao_zero():
     r = resumir([_l(None, 30)])
     assert r["cache_pct"] is None

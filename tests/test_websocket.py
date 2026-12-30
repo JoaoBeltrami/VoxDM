@@ -2345,6 +2345,38 @@ def test_ws_turno_gera_linha_no_ledger(client):
     assert "porta" not in str(linhas)
 
 
+def test_ledger_grava_o_contexto_em_que_o_jogador_decidiu(client):
+    from api.ledger import ler_ledger
+    from api.state import sessions
+
+    sid = _criar_sessao_ws(client)
+    wm = sessions[sid].working_mem
+
+    def _encerra_combate(*_a: object, **_k: object) -> list:
+        wm.combat.sair()
+        return []
+
+    def _turno_ate_o_fim(ws, texto: str) -> None:
+        # O ledger é gravado depois do `fim`, e entre os dois ainda chegam frames
+        # (retrato, beat do inimigo). O erro do `[]` só vem com o turno terminado.
+        _turno(ws, texto)
+        ws.send_text("[]")
+        while ws.receive_json()["tipo"] != "erro":
+            pass
+
+    with client.websocket_connect(f"/ws/game/{sid}") as ws:
+        wm.npcs_presentes = []
+        _turno_ate_o_fim(ws, "olho em volta")
+        wm.npcs_presentes = ["bjorn-tharnsson"]
+        wm.scene.npcs_apresentados.add("bjorn-tharnsson")
+        _turno_ate_o_fim(ws, "Bjorn, o que você sabe da guerra?")
+        wm.combat.em_combate = True
+        with patch("api.websocket.aplicar_pos_turno", side_effect=_encerra_combate):
+            _turno_ate_o_fim(ws, "respiro fundo e espero")
+    assert wm.em_combate is False  # o turno ENCERROU a luta e ainda conta como combate
+    assert [li["contexto"] for li in ler_ledger(sid)] == ["exploracao", "social", "combate"]
+
+
 def test_dano_da_engine_e_do_modelo_contam_separados_e_fora_do_save():
     from api.turn_pipeline import aplicar_pos_turno
     from engine.combat import orchestrator
