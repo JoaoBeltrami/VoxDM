@@ -53,12 +53,14 @@ const SCORES: { key: ChaveScore; abrev: string; nome: string }[] = [
 ];
 
 // As 18 perícias do SRD em PT-BR, agrupadas pelo atributo que as governa.
+// NOMES IGUAIS aos de `_PERICIA_ATRIBUTO` (engine/state/character.py) — é por
+// eles que a proficiência casa com `skill_profs`.
 const PERICIAS: Record<ChaveScore, string[]> = {
   str_score: ["Atletismo"],
   dex_score: ["Acrobacia", "Furtividade", "Prestidigitação"],
   con_score: [],
   int_score: ["Arcanismo", "História", "Investigação", "Natureza", "Religião"],
-  wis_score: ["Intuição", "Medicina", "Percepção", "Sobrevivência", "Lidar com Animais"],
+  wis_score: ["Intuição", "Medicina", "Percepção", "Sobrevivência", "Adestrar Animais"],
   cha_score: ["Atuação", "Enganação", "Intimidação", "Persuasão"],
 };
 

@@ -294,6 +294,14 @@ export function RolagemOverlay({ rolagem, pericia, checkResolvido, onConsumiuChe
               <Icosaedro valor={fase === "rolando" ? girando : natural} tom={tom} />
             </motion.div>
 
+            {/* Dado que não é d20 (barra de dados: d4…d12) — o desenho é
+                sempre o icosaedro, então o TIPO tem que estar escrito. */}
+            {!ehD20 && (
+              <div className="mt-1 font-display text-xs uppercase tracking-[0.35em] text-vox-gold/80">
+                {atual.tipo}
+              </div>
+            )}
+
             {/* Vantagem/desvantagem: o dado que perdeu, riscado */}
             {fase !== "rolando" && atual.descartado !== undefined && (
               <div className="mt-1 font-display text-[11px] uppercase tracking-[0.25em] text-vox-text-muted">

@@ -44,7 +44,8 @@
     },
     "mundr": {
       "nome": "Mundr", "raca": "gigante das colinas", "genero": "male",
-      "aparencia_en": "ancient hill giant chieftain, dry clay-colored skin, thick grey hair tied with ropes, giant animal pelts, one eye half closed from an old wound"
+      "aparencia_en": "colossal ancient hill giant chieftain, huge crude brutish face, heavy brow, dry clay-colored skin, thick grey hair tied with ropes, giant animal pelts, one eye half closed from an old wound, towering over tiny wooden huts",
+      "seed": 8123
     },
     "aldric-drevasson": {
       "nome": "Aldric Drevasson", "raca": "humano", "genero": "male", "idade": 50,
@@ -64,7 +65,8 @@
     },
     "brennan-sem-vila": {
       "nome": "Brennan the Villageless", "raca": "half-elf", "genero": "male", "idade": 35,
-      "aparencia_en": "subtle elven features, slightly pointed ears, almond-shaped eyes, fine features, tanned skin, long loose light brown hair, traveler's clothes without any insignia"
+      "aparencia_en": "rugged masculine man with short stubble beard, subtle elven features, slightly pointed ears, almond-shaped eyes, tanned skin, long loose light brown hair, traveler's clothes without any insignia",
+      "seed": 4711
     },
     "halgrim-sem-marca": {
       "nome": "Halgrim the Unmarked", "raca": "humano", "genero": "male", "idade": 44,

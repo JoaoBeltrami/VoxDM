@@ -8,7 +8,11 @@ import pytest
 
 from engine.image import retrato_cache as rc
 
-URL = rc.PREFIXO_PERMITIDO + "rosto?seed=1"
+URL = rc.PREFIXO_PERMITIDO + "rosto?width=384&height=512&model=flux&nologo=true&seed=1"
+
+
+def _url(n: int) -> str:
+    return URL.replace("seed=1", f"seed={n}")
 
 
 @pytest.mark.asyncio
@@ -51,7 +55,7 @@ async def test_ordem_da_fila(tmp_path: Path) -> None:
         return b"x" * rc.MIN_BYTES
 
     fila = rc.FilaRetratos(diretorio=tmp_path, baixar=lento, intervalo=0)
-    a, b = URL + "a", URL + "b"
+    a, b = _url(2), _url(3)
     fila.pedir(a)
     fila.pedir(b)
     assert fila.posicao(a) == 0 and fila.posicao(b) == 1
@@ -62,10 +66,42 @@ async def test_ordem_da_fila(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["http://image.pollinations.ai/prompt/x", "https://evil.example/prompt/x", "file:///etc/passwd", URL + "\nHost: x"],
+    [
+        "http://image.pollinations.ai/prompt/x?width=384&height=512&model=flux",
+        "https://evil.example/prompt/x?width=384&height=512&model=flux",
+        "file:///etc/passwd",
+        URL + "\nHost: x",
+        rc.PREFIXO_PERMITIDO + "x?width=4096&height=4096&model=flux",  # fora do formato do jogo
+        rc.PREFIXO_PERMITIDO + "x?width=384&height=512&model=turbo",
+        rc.PREFIXO_PERMITIDO + "x",
+    ],
 )
-def test_so_pollinations(url: str) -> None:
+def test_so_pollinations_no_formato_do_jogo(url: str) -> None:
     assert not rc.eh_url_permitida(url)
+
+
+def test_aceita_retrato_e_fundo_de_cena() -> None:
+    assert rc.eh_url_permitida(URL)
+    assert rc.eh_url_permitida(rc.PREFIXO_PERMITIDO + "taverna?width=1024&height=576&model=flux&nologo=true")
+
+
+def test_fila_tem_teto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(rc, "MAX_FILA", 2)
+
+    async def nunca(_url: str) -> bytes:
+        await asyncio.sleep(10)
+        return b""
+
+    async def cenario() -> None:
+        fila = rc.FilaRetratos(diretorio=tmp_path, baixar=nunca, intervalo=0)
+        fila.pedir(_url(10))
+        fila.pedir(_url(11))
+        fila.pedir(_url(12))  # acima do teto: não entra
+        assert fila.posicao(_url(12)) == -1
+        assert fila._tarefa is not None
+        fila._tarefa.cancel()
+
+    asyncio.run(cenario())
 
 
 @pytest.mark.asyncio

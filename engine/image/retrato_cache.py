@@ -22,6 +22,7 @@ import asyncio
 import hashlib
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import structlog
@@ -35,14 +36,31 @@ PREFIXO_PERMITIDO: str = "https://image.pollinations.ai/prompt/"
 INTERVALO_S: float = 46.0  # cota anônima observada: 1 imagem / 45s
 MIN_BYTES: int = 8_000  # menor que isto é página de erro, não retrato
 MAX_TENTATIVAS: int = 3
+# Teto da fila: a rota é aberta (o <img> não manda credencial). Sem teto,
+# quem alcança a API enfileira URL infinita e enche o disco. 60 × 46s ≈ 46 min
+# de fila — muito acima de qualquer sessão real.
+MAX_FILA: int = 60
+# Só os formatos que o próprio jogo pede: retrato 384×512 e fundo de cena 1024×576.
+_DIMENSOES_PERMITIDAS: frozenset[tuple[str, str]] = frozenset({("384", "512"), ("1024", "576")})
 _TIMEOUT_S: float = 90.0
 
 BaixarFn = Callable[[str], Awaitable[bytes]]
 
 
 def eh_url_permitida(url: str) -> bool:
-    """Só retrato do Pollinations — nunca outro host, nunca outro esquema."""
-    return url.startswith(PREFIXO_PERMITIDO) and "\n" not in url and len(url) < 4_000
+    """Só imagem do Pollinations NO FORMATO DO JOGO — nunca outro host/esquema.
+
+    O prefixo barra SSRF (outro host); as dimensões + modelo barram usar a rota
+    como cache genérico de qualquer imagem que alguém queira gerar.
+    """
+    if not url.startswith(PREFIXO_PERMITIDO) or "\n" in url or "\r" in url or len(url) >= 4_000:
+        return False
+    partes = urlsplit(url)
+    if partes.netloc != "image.pollinations.ai":
+        return False
+    q = parse_qs(partes.query)
+    dims = (q.get("width", [""])[0], q.get("height", [""])[0])
+    return dims in _DIMENSOES_PERMITIDAS and q.get("model", [""])[0] == "flux"
 
 
 def nome_em_cache(url: str) -> str:
@@ -85,10 +103,13 @@ class FilaRetratos:
         return -1
 
     def pedir(self, url: str) -> Path | None:
-        """Path se já está em disco. Senão enfileira (sem duplicar) e devolve None."""
+        """Path se já está em disco. Senão enfileira (sem duplicar, até MAX_FILA) e devolve None."""
         arquivo = self.caminho(url)
         if arquivo.is_file():
             return arquivo
+        if url not in self._pendentes and len(self._pendentes) >= MAX_FILA:
+            log.warning("retrato_cache_fila_cheia", na_fila=len(self._pendentes))
+            return None
         self._pendentes.setdefault(url, 0)
         if self._tarefa is None or self._tarefa.done():
             self._tarefa = asyncio.create_task(self._trabalhar())
