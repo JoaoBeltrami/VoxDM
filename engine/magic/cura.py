@@ -13,8 +13,8 @@ Armadilha: `[CURA:]` NÃO morre. Ele sobrevive para cura NÃO-mecânica — uma 
     Mestre. Quem cuida de não somar duas vezes é o caller.
 
 Exemplo:
-    r = resolver_cura_de_magia(wm, "Curar Ferimentos", nome_en="Cure Wounds")
-    r["contexto"]   # → "ENGINE: Curar Ferimentos restaura 7 PV..."
+    r = resolver_cura_de_magia(wm, "Cure Wounds")
+    r["contexto"]   # → "ENGINE: Cure Wounds restaura 7 HP..."
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import re
 from typing import Any
 
 from engine.combat.enemy_turn import rolar_dado
+from engine.magic.nomes_magia import canonizar_magia
 from engine.magic.resolucao import mecanica_da_magia
 from engine.magic.salvaguarda import atributo_de_conjuracao
 
@@ -86,27 +87,28 @@ def resolver_cura_de_magia(
     total = rolado + (mod if "MOD" in formula.upper() else 0)
     total = max(0, total)
 
+    magia = canonizar_magia(nome_en or nome_pt)
     antes = int(wm.player_hp)
     depois = wm.character.aplicar_cura(total)
     curado = max(0, int(depois) - antes)
     wm.character.registrar_evento_vital(
-        "cura", curado, nome_pt, int(depois), int(wm.player_hp_max)
+        "cura", curado, magia, int(depois), int(wm.player_hp_max)
     )
 
     if curado <= 0:
         contexto = (
-            f"ENGINE: {nome_pt} é conjurada, mas o alvo já está com PV cheio. "
+            f"ENGINE: {magia} é conjurada, mas o alvo já está com HP cheio. "
             "Narre o gesto sem inventar efeito."
         )
     else:
         contexto = (
-            f"ENGINE: {nome_pt} restaura {curado} PV. "
+            f"ENGINE: {magia} restaura {curado} HP. "
             "Narre o alívio, não o número."
         )
 
     return {
         "valido": True,
-        "magia": nome_pt,
+        "magia": magia,
         "rolado": rolado,
         "modificador": mod if "MOD" in formula.upper() else 0,
         "curado": curado,

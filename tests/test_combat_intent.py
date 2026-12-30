@@ -14,26 +14,26 @@ from engine.combat.intent import eh_teste_pericia
 
 def test_detecta_furtividade_com_parenteses():
     texto = "A guarda está distraída, mas a distância é grande (Furtividade)."
-    assert eh_teste_pericia(texto) == "Furtividade"
+    assert eh_teste_pericia(texto) == "Stealth"
 
 
 def test_detecta_persuasao():
     texto = "Valdrek te olha de lado, esperando (Persuasão)."
-    assert eh_teste_pericia(texto) == "Persuasão"
+    assert eh_teste_pericia(texto) == "Persuasion"
 
 
 def test_detecta_percepcao():
     texto = "A escuridão é densa, seus olhos correm pelas sombras (Percepção)."
-    assert eh_teste_pericia(texto) == "Percepção"
+    assert eh_teste_pericia(texto) == "Perception"
 
 
 def test_detecta_sem_parenteses_caixa_alta():
-    assert eh_teste_pericia("A GUARDA ESTÁ DISTRAÍDA, TENTE FURTIVIDADE") == "Furtividade"
+    assert eh_teste_pericia("A GUARDA ESTÁ DISTRAÍDA, TENTE FURTIVIDADE") == "Stealth"
 
 
 def test_detecta_engano_como_enganacao():
     # "engano" e "enganacao" mapeiam pro mesmo nome de exibição (mirror frontend).
-    assert eh_teste_pericia("Isso parece um bom momento pro Engano.") == "Enganação"
+    assert eh_teste_pericia("Isso parece um bom momento pro Engano.") == "Deception"
 
 
 def test_detecta_iniciativa():
@@ -47,12 +47,12 @@ def test_detecta_iniciativa():
 
 def test_detecta_salvaguarda_de_constituicao():
     texto = "Role uma salvaguarda de Constituição contra o veneno."
-    assert eh_teste_pericia(texto) == "Constituição"
+    assert eh_teste_pericia(texto) == "Constitution"
 
 
 def test_detecta_salvaguarda_de_destreza():
     texto = "A explosão se aproxima — salvaguarda de Destreza!"
-    assert eh_teste_pericia(texto) == "Destreza"
+    assert eh_teste_pericia(texto) == "Dexterity"
 
 
 # ── Guard contra falso-positivo — atributo sem "salvaguarda" não conta ────────
@@ -108,7 +108,7 @@ def test_pericia_apos_narracao_de_ataque_segue_sendo_teste():
     # Regressão da precedência LEGÍTIMA: ataque só na NARRAÇÃO (sem colocação
     # rolagem+ataque) e a perícia é o pedido real.
     texto = "O goblin desvia do seu ataque e some nas sombras. Role Percepção."
-    assert eh_teste_pericia(texto) == "Percepção"
+    assert eh_teste_pericia(texto) == "Perception"
 
 
 def test_string_so_pontuacao():
@@ -151,7 +151,7 @@ def test_precedencia_pericia_vence_pedido_ataque():
     """Fala com vocab de ataque E perícia nomeada: o caller checa
     eh_teste_pericia PRIMEIRO — este teste documenta o contrato de precedência."""
     fala = "O goblin desvia do seu ataque. Role Percepção para notar a emboscada."
-    assert eh_teste_pericia(fala) == "Percepção"   # perícia vence
+    assert eh_teste_pericia(fala) == "Perception"   # perícia vence
     assert eh_pedido_ataque(fala) is True          # por isso a ordem importa
 
 
@@ -161,13 +161,13 @@ def test_magia_ofensiva_conhecida_citada():
     nome = menciona_magia_ofensiva(
         "vou usar a explosão eldritch", ["Explosão Eldritch", "Mão Mágica"]
     )
-    assert nome == "Explosão Eldritch"
+    assert nome == "Eldritch Blast"
 
 
 def test_magia_ofensiva_sem_acento_no_texto():
     # STT costuma transcrever sem acento — o match é normalizado dos dois lados.
     nome = menciona_magia_ofensiva("uso explosao eldritch nele", ["Explosão Eldritch"])
-    assert nome == "Explosão Eldritch"
+    assert nome == "Eldritch Blast"
 
 
 def test_magia_utilitaria_conhecida_nao_e_ataque():
@@ -207,17 +207,17 @@ def test_pericia_em_ingles_e_reconhecida():
 
     for frase in ("quero rolar insight", "posso testar insight",
                   "quero um teste de Insight", "deixa eu rolar insight nisso"):
-        assert eh_teste_pericia(frase) == "Intuição", frase
-    assert eh_teste_pericia("vou tentar stealth") == "Furtividade"
-    assert eh_teste_pericia("rolar perception") == "Percepção"
+        assert eh_teste_pericia(frase) == "Insight", frase
+    assert eh_teste_pericia("vou tentar stealth") == "Stealth"
+    assert eh_teste_pericia("rolar perception") == "Perception"
 
 
 def test_adestrar_animais_existe_nos_dois_idiomas():
     """Perícia SRD que não existia na tabela em idioma nenhum."""
     from engine.combat.intent import eh_teste_pericia
 
-    assert eh_teste_pericia("quero rolar animal handling") == "Adestrar Animais"
-    assert eh_teste_pericia("quero rolar adestrar animais") == "Adestrar Animais"
+    assert eh_teste_pericia("quero rolar animal handling") == "Animal Handling"
+    assert eh_teste_pericia("quero rolar adestrar animais") == "Animal Handling"
 
 
 def test_alias_ingles_nao_cria_falso_positivo():

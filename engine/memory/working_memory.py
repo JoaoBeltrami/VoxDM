@@ -29,11 +29,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from engine.state.character import _PERICIA_ATRIBUTO, PlayerCharacter
+from engine.magic.nomes_magia import canonizar_magias
+from engine.pericias import canonizar_pericias
+from engine.state.character import PlayerCharacter
 from engine.state.combat import CombatState
 from engine.state.narrative import NarrativeState
 from engine.state.party import PartyState
 from engine.state.scene import MAX_DIALOGOS, DialogueTurn, SceneState
+from engine.termos import em_ingles
 
 # Re-export para compat com testes legados e dashboard
 __all__ = [
@@ -41,7 +44,6 @@ __all__ = [
     "MAX_DIALOGOS",
     "WorkingMemory",
     "_id_para_nome",
-    "_PERICIA_ATRIBUTO",
 ]
 
 
@@ -445,17 +447,17 @@ class WorkingMemory:
     @property
     def prof_bonus(self) -> int: return self.character.prof_bonus
     @property
-    def mod_for(self) -> int: return self.character.mod_for
+    def mod_str(self) -> int: return self.character.mod_str
     @property
-    def mod_des(self) -> int: return self.character.mod_des
+    def mod_dex(self) -> int: return self.character.mod_dex
     @property
     def mod_con(self) -> int: return self.character.mod_con
     @property
     def mod_int(self) -> int: return self.character.mod_int
     @property
-    def mod_sab(self) -> int: return self.character.mod_sab
+    def mod_wis(self) -> int: return self.character.mod_wis
     @property
-    def mod_car(self) -> int: return self.character.mod_car
+    def mod_cha(self) -> int: return self.character.mod_cha
     @property
     def ca(self) -> int: return self.character.ca
     @property
@@ -577,12 +579,9 @@ class WorkingMemory:
         session_zero: bool = False,
     ) -> "WorkingMemory":
         """Cria WorkingMemory com substates inicializados."""
-        _HIT_DICE_TIPO: dict[str, int] = {
-            "Bárbaro": 12, "Guerreiro": 10, "Paladino": 10, "Ranger": 10,
-            "Bardo": 8, "Clérigo": 8, "Druida": 8, "Monge": 8, "Ladino": 8,
-            "Feiticeiro": 6, "Bruxo": 6, "Mago": 6,
-        }
-        hd_tipo = hit_dice_type if hit_dice_type is not None else _HIT_DICE_TIPO.get(player_class, 8)
+        from engine.chargen import hit_die
+
+        hd_tipo = hit_dice_type if hit_dice_type is not None else hit_die(player_class)
         hd_atual = hit_dice_current if hit_dice_current is not None else player_level
 
         # Inicializa spell_slots pela tabela SRD se conjurador
@@ -630,7 +629,7 @@ class WorkingMemory:
             hp_max=player_hp_max,
             str_score=str_score, dex_score=dex_score, con_score=con_score,
             int_score=int_score, wis_score=wis_score, cha_score=cha_score,
-            skill_profs=skill_profs or [],
+            skill_profs=canonizar_pericias(skill_profs),
             save_profs=save_profs or [],
             spell_slots=spell_slots or {},
             hit_dice_current=hd_atual,
@@ -643,7 +642,7 @@ class WorkingMemory:
         if player_class:
             character.inicializar_features_classe(player_class, player_subclass)
         if player_spells:
-            character.spells_conhecidas = list(player_spells)
+            character.spells_conhecidas = canonizar_magias(player_spells, player_class)
         # INVENTARIO-VAZIO-1: só preenche o que nasceu vazio — inventário do
         # cliente ou de sessão restaurada tem precedência sobre o padrão do SRD.
         if _inventario_inicial and not character.inventario:
@@ -724,25 +723,25 @@ class WorkingMemory:
         isto ao d20 do jogador (resolver_ataque), não o LLM.
         """
         c = self.character
-        return max(c.mod_for, c.mod_des, c.mod_int, c.mod_sab, c.mod_car) + c.prof_bonus
+        return max(c.mod_str, c.mod_dex, c.mod_int, c.mod_wis, c.mod_cha) + c.prof_bonus
 
     def mod_dano(self) -> int:
         """Mod de dano: melhor modificador relevante (sem proficiência no dano)."""
         c = self.character
-        return max(c.mod_for, c.mod_des, c.mod_int, c.mod_sab, c.mod_car)
+        return max(c.mod_str, c.mod_dex, c.mod_int, c.mod_wis, c.mod_cha)
 
     def mod_atributo(self, attr: str) -> int:
-        """Modificador de um atributo por código (FOR/DES/CON/INT/SAB/CAR). 0 se inválido.
+        """Modificador de um atributo por código (STR/DEX/CON/INT/WIS/CHA). 0 se inválido.
 
-        Aceita código OU nome PT-BR (Força→FOR, Destreza→DES, …) — os 3 primeiros
-        caracteres maiúsculos coincidem com o código nos seis atributos.
+        Aceita código ou nome, em PT ou EN: os 3 primeiros caracteres coincidem
+        com a sigla nos seis atributos, nos dois idiomas.
         """
         c = self.character
         mapa = {
-            "FOR": c.mod_for, "DES": c.mod_des, "CON": c.mod_con,
-            "INT": c.mod_int, "SAB": c.mod_sab, "CAR": c.mod_car,
+            "STR": c.mod_str, "DEX": c.mod_dex, "CON": c.mod_con,
+            "INT": c.mod_int, "WIS": c.mod_wis, "CHA": c.mod_cha,
         }
-        return mapa.get(str(attr).strip().upper()[:3], 0)
+        return mapa.get(em_ingles(str(attr).strip()[:3]).upper(), 0)
 
     def mod_salvaguarda(self, attr: str) -> int:
         """Mod de salvaguarda: atributo + proficiência se o PJ for proficiente nele.
@@ -750,9 +749,9 @@ class WorkingMemory:
         Robusto ao formato de `save_profs` (código ou nome PT-BR) via a mesma
         normalização [:3] do atributo.
         """
-        code = str(attr).strip().upper()[:3]
+        code = em_ingles(str(attr).strip()[:3]).upper()
         base = self.mod_atributo(code)
-        profs = {str(p).strip().upper()[:3] for p in (self.character.save_profs or [])}
+        profs = {em_ingles(str(p).strip()[:3]).upper() for p in (self.character.save_profs or [])}
         return base + (self.character.prof_bonus if code in profs else 0)
 
     def registrar_inimigo(
@@ -832,8 +831,8 @@ class WorkingMemory:
         proposta_llm: dict[str, int] | None = None,
         rng: "random.Random | None" = None,
     ) -> None:
-        """Rola iniciativa usando mod_des do personagem. Idempotente."""
-        self.combat.popular_iniciativa(self.character.mod_des, proposta_llm, rng)
+        """Rola iniciativa usando mod_dex do personagem. Idempotente."""
+        self.combat.popular_iniciativa(self.character.mod_dex, proposta_llm, rng)
 
     def avancar_turno_iniciativa(self) -> bool:
         """Avança turno na ordem (pula mortos). True quando a ordem DEU A VOLTA.
@@ -856,7 +855,7 @@ class WorkingMemory:
 
         tokens: list[TokenIniciativa] = []
 
-        ini_jogador = self.combat.iniciativa_cache.get("jogador", 10 + self.character.mod_des)
+        ini_jogador = self.combat.iniciativa_cache.get("jogador", 10 + self.character.mod_dex)
         tokens.append(TokenIniciativa(
             id="jogador",
             nome=self.character.player_name or "Jogador",

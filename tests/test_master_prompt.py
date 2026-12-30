@@ -301,7 +301,7 @@ def test_combat_md_tem_conteudo_minimo():
 
 def test_combat_md_menciona_lente_de_classe():
     conteudo = _COMBAT_PATH.read_text(encoding="utf-8")
-    assert "guerreiro" in conteudo.lower() or "ladino" in conteudo.lower()
+    assert "fighter" in conteudo.lower() and "rogue" in conteudo.lower()
 
 
 def test_combat_md_menciona_critico():
@@ -486,7 +486,7 @@ def test_saves_md_tem_conteudo_minimo():
 
 def test_saves_md_cobre_seis_atributos():
     conteudo = _SAVES_PATH.read_text(encoding="utf-8").lower()
-    for atrib in ["força", "destreza", "constituição", "inteligência", "sabedoria", "carisma"]:
+    for atrib in ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]:
         assert atrib in conteudo, f"saves.md não menciona '{atrib}'"
 
 
@@ -532,7 +532,7 @@ def test_montar_mensagens_em_combate_ativo_injeta_saves():
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
     # saves.md contém "salvaguarda" ou pelo menos um dos atributos com contexto de saves
-    assert "salvaguarda" in system.lower() or "constituição" in system.lower()
+    assert "os seis saves" in system.lower()
 
 
 def test_montar_mensagens_acao_combate_injeta_saves():
@@ -540,7 +540,7 @@ def test_montar_mensagens_acao_combate_injeta_saves():
     contexto = _contexto_minimo("ataco o goblin com minha espada")
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
-    assert "salvaguarda" in system.lower() or "constituição" in system.lower()
+    assert "os seis saves" in system.lower()
 
 
 def test_montar_mensagens_fora_combate_nao_injeta_saves():
@@ -549,7 +549,7 @@ def test_montar_mensagens_fora_combate_nao_injeta_saves():
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
     # saves.md não deve aparecer em contexto puramente social
-    assert "salvaguarda" not in system.lower()
+    assert "os seis saves" not in system.lower()
 
 
 # ── Testes de budget de tokens ────────────────────────────────────────────────

@@ -40,17 +40,17 @@ _FICHA_QDRANT = (
 
 def test_le_os_modificadores_da_ficha():
     mods = parse_atributos(_FICHA_QDRANT)
-    assert mods == {"for": 8, "des": 0, "con": 7, "int": 3, "sab": 1, "car": 5}
+    assert mods == {"str": 8, "dex": 0, "con": 7, "int": 3, "wis": 1, "cha": 5}
 
 
 def test_le_modificador_negativo():
-    assert parse_atributos("Ogro — CA 11 | PV 59. DES 8 (-1) INT 5 (-3).")["des"] == -1
+    assert parse_atributos("Ogro — CA 11 | PV 59. DES 8 (-1) INT 5 (-3).")["dex"] == -1
 
 
 def test_ficha_sem_atributos_devolve_vazio():
     """Não é erro — é criatura improvisada. Somar zero é honesto."""
     assert parse_atributos("Vulto — CA 12 | PV 9. Ataques: golpe +3 (1d6+1)") == {}
-    assert stats_inimigo(ficha="Vulto — CA 12 | PV 9.").mod("des") == 0
+    assert stats_inimigo(ficha="Vulto — CA 12 | PV 9.").mod("dex") == 0
 
 
 def test_atributo_desconhecido_e_zero():
@@ -66,7 +66,7 @@ def test_round_trip_da_ficha_estatica():
     ficha = ancorar_no_srd(srd_index="adult-red-dragon")
     st = stats_inimigo(ficha=ficha)
     assert st.ca == 19 and st.hp_max == 256
-    assert st.mod("for") == 8
+    assert st.mod("str") == 8
     assert st.mod("con") == 7
 
 

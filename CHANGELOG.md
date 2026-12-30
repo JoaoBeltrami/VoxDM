@@ -11,6 +11,31 @@ Validação ao vivo do pacote 0.1.0 em andamento. As mudanças abaixo saíram de
 playtests (58 e 36 turnos, 01/08 e 07/08) e seguem a mesma tese: **tirar decisão de
 consequência das mãos do modelo**.
 
+### Mudado — a engine trabalha em inglês (30/12/2026)
+
+- **Todo termo de regra é inglês dentro da engine e na tela**: magia, perícia, feature,
+  atributo (STR/DEX/WIS), classe, subclasse, raça, background, alinhamento, condição, tipo
+  de dano, escola de magia, AC, DC, advantage. O Mestre continua narrando em português.
+- **O português entra só pela borda.** O jogador fala nos dois idiomas, e ficha, save e
+  bestiário antigos em português são convertidos ao carregar.
+- Nome de equipamento segue em português: ele é a identidade do item no inventário.
+
+### Corrigido — nomes de magia (30/12/2026)
+
+- **37 das 124 magias da tela de criação não funcionavam.** A tela e a engine tinham listas
+  de nomes PT diferentes: 35 a engine não reconhecia (Zombaria Viciosa, Maldição Hex) e
+  viravam só narração, e 2 resolviam como outra magia (Palavra de Cura, Crescimento de
+  Espinhos). Um teste cobra a paridade agora.
+- **O dicionário de voz trocava pedaço de palavra**: "coragem" saía "coFúriam" e "bardo",
+  "Bardoo". Passou a respeitar limite de palavra e a preferir o nome mais longo.
+- Pronúncia pros 107 nomes de magia que faltavam e pras 18 perícias.
+- **"Short rest", "long rest" e "save de Destreza" eram ignorados** pela engine, que só
+  conhecia a forma em português.
+- A voz traduzia o que estava escrito em inglês ("Rage" saía "Fúria").
+- Sleight of Hand não era reconhecida como perícia em inglês.
+- **Proficiência em save nunca somava no botão de rolagem**: a tela comparava "for" com
+  "forca".
+
 ### Segurança — varredura de vitrine (07/10/2026)
 
 - **Retomar sessão alheia**: `session_anterior_id` restaurava ficha e histórico de

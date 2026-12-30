@@ -63,7 +63,7 @@ def test_combate_injeta_porte_e_nao_os_numeros_da_ficha():
         "Ogro — CR 2. CA 11 | PV 59. Ataques: clava +6 (2d8+4)"
     )
     s = _system(wm, "Ataco o ogro")
-    assert "CA 11" not in s and "2d8+4" not in s
+    assert "AC 11" not in s and "2d8+4" not in s
     assert "Porte: Ogro —" in s
     assert "coriáceo" in s          # PV 59 → aguenta pancada
 

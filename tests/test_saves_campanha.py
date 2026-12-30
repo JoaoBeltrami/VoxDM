@@ -86,7 +86,7 @@ async def test_round_trip_pelo_store_e_pelo_disco(store: CampanhaStore) -> None:
     info = await store.salvar(ALICE, camp.id, "antes do dragão", _envelope(wm, camp.id))
     volta = restaurar_working_memory(await store.carregar(ALICE, camp.id, info.id))
     assert volta == wm
-    assert info.manifest["personagens"] == [{"nome": "Kaëla", "classe": "Clérigo", "nivel": wm.player_level}]
+    assert info.manifest["personagens"] == [{"nome": "Kaëla", "classe": "Cleric", "nivel": wm.player_level}]
 
 
 def test_envelope_guarda_ponteiro_da_memoria_e_nao_o_conteudo() -> None:

@@ -53,7 +53,7 @@ def test_statblock_paga_xp_correto(analogo: str):
 def test_bjorn_resolve_berserker():
     ficha = resolver_ficha_npc("bjorn-tharnsson")
     assert ficha is not None
-    assert "Berserker" in ficha and "CA 13" in ficha and "450 XP" in ficha
+    assert "Berserker" in ficha and "AC 13" in ficha and "450 XP" in ficha
 
 
 def test_mundr_resolve_hill_giant():

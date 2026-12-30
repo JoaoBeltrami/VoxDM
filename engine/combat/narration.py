@@ -3,7 +3,7 @@ Formata o resultado da engine de combate em linhas de CONTEXTO pro LLM narrar.
 
 Por que existe: na arquitetura engine-autoritativa (19/06, [[roadmap_combate_engine]]),
     a engine decide e rola; o Mestre só NARRA o que ela decidiu. Pra isso o prompt
-    recebe linhas curtas e factuais — "ENGINE: seu ataque ACERTOU Goblin (19 vs CA
+    recebe linhas curtas e factuais — "ENGINE: seu ataque ACERTOU Goblin (19 vs AC
     15)" — que o Mestre veste de prosa SEM inventar número, CA ou HP. Estas funções
     são PURAS (sem estado/IO): recebem os resultados do orchestrator e devolvem a
     linha. Ficam separadas do orchestrator (que MUTA a WorkingMemory) pra serem
@@ -18,7 +18,7 @@ Armadilha: estas linhas são CONTEXTO pro LLM, não texto pro jogador — o pref
 
 Exemplo:
     linha_ataque_jogador("Goblin", ResultadoAtaque(True, 19, 15, False, False))
-    # → "ENGINE: seu ataque ACERTOU Goblin (19 vs CA 15)."
+    # → "ENGINE: seu ataque ACERTOU Goblin (19 vs AC 15)."
 """
 
 from typing import Any
@@ -45,8 +45,8 @@ def linha_ataque_jogador(alvo_nome: str, r: ResultadoAtaque) -> str:
     if r.falha_critica:
         return f"{_PREFIXO} FALHA CRÍTICA — seu ataque em {alvo} erra feio (natural 1)."
     if r.acertou:
-        return f"{_PREFIXO} seu ataque ACERTOU {alvo} ({r.total} vs CA {r.ca_alvo})."
-    return f"{_PREFIXO} seu ataque ERROU {alvo} ({r.total} vs CA {r.ca_alvo})."
+        return f"{_PREFIXO} seu ataque ACERTOU {alvo} ({r.total} vs AC {r.ca_alvo})."
+    return f"{_PREFIXO} seu ataque ERROU {alvo} ({r.total} vs AC {r.ca_alvo})."
 
 
 def linha_dano_jogador(alvo_nome: str, dano: int, estado: str) -> str:

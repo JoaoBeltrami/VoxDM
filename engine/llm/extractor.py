@@ -27,6 +27,7 @@ from typing import Any
 import structlog
 
 from config import settings
+from engine.chargen import formas_em_portugues
 from engine.llm.tasks import TaskType
 
 log = structlog.get_logger()
@@ -42,7 +43,7 @@ _SYSTEM_EXTRACTOR = (
     '{"inimigos": [{"id": "kebab-case", "nome": "Nome", "estado": '
     '"intacto|ferido|grave|morto"}], "dano_ao_jogador": 0}\n'
     "Regras: liste TODOS os inimigos ativos na cena (inclua os já conhecidos, "
-    "com estado atualizado). dano_ao_jogador = PV que o PERSONAGEM DO JOGADOR "
+    "com estado atualizado). dano_ao_jogador = HP que o PERSONAGEM DO JOGADOR "
     "perdeu NESTA narração (0 se nenhum). NPCs aliados e espectadores NÃO são "
     "inimigos. Se não há combate na narração, devolva inimigos como lista vazia."
 )
@@ -649,6 +650,9 @@ def _espelhos_do_jogador(wm: Any) -> set[str]:
         canon = _canonico(str(getattr(wm, attr, "") or ""))
         if canon:
             espelhos.add(canon)
+    # A ficha guarda "Monk" e o Mestre narra "o monge": o eco vem em português.
+    ficha = (getattr(wm, "player_class", ""), getattr(wm, "player_race", ""))
+    espelhos |= {_canonico(f) for termo in ficha for f in formas_em_portugues(termo)}
     return espelhos
 
 
@@ -792,7 +796,7 @@ _SYSTEM_QUEST_EXTRACTOR = (
     "responder alguém, abordar/acalmar/cumprimentar um NPC, decidir o próximo passo "
     "do turno NÃO são missões. PROIBIDO criar missão a partir de PEDIDO DE ROLAGEM "
     "ou teste de atributo (rolar um dado, jogar o dado, teste de Constituição, "
-    "salvaguarda) nem de AÇÃO FÍSICA MOMENTÂNEA (conseguir se levantar, resistir a "
+    "save) nem de AÇÃO FÍSICA MOMENTÂNEA (conseguir se levantar, resistir a "
     "um golpe) — são mecânica do turno, não objetivo. Na dúvida, devolva 'novas' vazia. 'concluidas' = ids "
     "(escolhidos da lista de abertas) que a narração mostra como cumpridos. id em "
     "kebab-case derivado do título. Se nada novo nem concluído, devolva ambas as listas vazias."

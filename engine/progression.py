@@ -28,6 +28,8 @@ from typing import TYPE_CHECKING
 
 import structlog
 
+from engine.chargen import normalizar_classe
+
 if TYPE_CHECKING:
     from engine.memory.working_memory import WorkingMemory
 
@@ -217,14 +219,14 @@ def _media_hit_die(tipo: int) -> int:
 # ganha 6 e 14 a mais; Ladino ganha 10. É a única tabela que varia por classe.
 _ASI_TODAS: frozenset[int] = frozenset({4, 8, 12, 16, 19})
 _ASI_EXTRA_POR_CLASSE: dict[str, frozenset[int]] = {
-    "guerreiro": frozenset({6, 14}),
-    "ladino": frozenset({10}),
+    "fighter": frozenset({6, 14}),
+    "rogue": frozenset({10}),
 }
 
 
 def niveis_de_asi(player_class: str) -> frozenset[int]:
     """Níveis em que ESTA classe ganha Incremento de Atributo."""
-    chave = (player_class or "").strip().lower()
+    chave = normalizar_classe(player_class or "").lower()
     return _ASI_TODAS | _ASI_EXTRA_POR_CLASSE.get(chave, frozenset())
 
 

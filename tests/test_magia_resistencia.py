@@ -40,14 +40,14 @@ def _wm(classe: str = "clérigo", hp_alvo: int = 60) -> WorkingMemory:
 
 def test_atributo_de_conjuracao_por_classe():
     assert atributo_de_conjuracao("mago") == "int"
-    assert atributo_de_conjuracao("clérigo") == "sab"
-    assert atributo_de_conjuracao("clerigo") == "sab"
-    assert atributo_de_conjuracao("bruxo") == "car"
-    assert atributo_de_conjuracao("paladino") == "car"
+    assert atributo_de_conjuracao("clérigo") == "wis"
+    assert atributo_de_conjuracao("clerigo") == "wis"
+    assert atributo_de_conjuracao("bruxo") == "cha"
+    assert atributo_de_conjuracao("paladino") == "cha"
 
 
 def test_classe_desconhecida_cai_no_padrao_e_nao_inventa():
-    assert atributo_de_conjuracao("necromante-do-caos") == "sab"
+    assert atributo_de_conjuracao("necromante-do-caos") == "wis"
 
 
 def test_cd_e_oito_mais_proficiencia_mais_atributo():

@@ -23,6 +23,8 @@ from pathlib import Path
 import aiosqlite
 import structlog
 
+from engine.termos import em_ingles
+
 log = structlog.get_logger()
 
 DB_PATH = Path(__file__).parent.parent.parent / "voxdm.db"
@@ -351,7 +353,7 @@ class CharacterStore:
             resultado.append({
                 "session_id": row["session_id"],
                 "player_name": nome,
-                "player_class": pc.get("player_class", ""),
+                "player_class": em_ingles(pc.get("player_class", "")),
                 "player_level": int(row["player_level"] or 3),
                 "hp_atual": int(row["hp_current"] or 0),
                 "hp_max": int(row["hp_max"] or 1),

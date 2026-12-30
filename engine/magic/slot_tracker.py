@@ -36,7 +36,7 @@ log = structlog.get_logger()
 # Detecta declarações de descanso curto no texto do jogador.
 # "descansar" captura conjugações diversas via sufixo \w*.
 _RE_DESCANSO_CURTO = re.compile(
-    r"\b(descanso curto|descansar curto|descanso r[aá]pido)\b",
+    r"\b(descanso curto|descansar curto|descanso r[aá]pido|short[\s-]?rest)\b",
     re.IGNORECASE,
 )
 
@@ -50,7 +50,7 @@ _RE_DESCANSO_CURTO = re.compile(
 _RE_DESCANSO_LONGO = re.compile(
     r"(?:^|[.!?,]\s+)\s*(?:quero|vou|preciso)\s+dormir"
     r"|(?:^|[.!?,]\s+)\s*(?:quero|vou|podemos|preciso)\s+acampar"
-    r"|\b(?:descanso longo|descansar longo|dormimos|acampamos)\b",
+    r"|\b(?:descanso longo|descansar longo|long[\s-]?rest|dormimos|acampamos)\b",
     re.IGNORECASE,
 )
 
@@ -113,7 +113,7 @@ def detectar_descanso(texto_jogador: str) -> str | None:
         "longo" | "curto" | None se não detectado.
 
     Exemplos:
-        "Faço um descanso curto." → "curto"
+        "Faço um short rest." → "curto"
         "Quero dormir e descansar." → "longo"
         "Ataco o goblin." → None
     """

@@ -13,6 +13,8 @@ Armadilha: hp/hp_max devem ser inteiros e clampados. Vozes são imutáveis
 
 from dataclasses import dataclass, field
 
+from engine.termos import dano_em_ingles
+
 # Cap de vozes para evitar dict crescer indefinidamente em sessões longas
 _MAX_VOZES = 20
 
@@ -42,7 +44,7 @@ class PartyState:
             "hp_max": max(1, int(hp)),
             "ca": int(ca),
             "atq": atq.strip(),
-            "dano": dano.strip(),
+            "dano": dano_em_ingles(dano.strip()),
         }
 
     def ajustar_hp_companion(self, companion_id: str, delta: int) -> bool:
@@ -91,7 +93,7 @@ class PartyState:
                 partes_comp.append(
                     f"{c.get('nome', cid)} ({c.get('tipo', 'aliado')}, "
                     f"HP {c.get('hp')}/{c.get('hp_max')}, "
-                    f"CA {c.get('ca')}, atq {c.get('atq')}, {c.get('dano')})"
+                    f"AC {c.get('ca')}, atq {c.get('atq')}, {dano_em_ingles(c.get('dano'))})"
                 )
             if not partes_comp:
                 return ""

@@ -1,6 +1,6 @@
 **Voz dupla — Mestre vs NPC.**
 
-Mestre fala número com naturalidade: "CD 14", "rolou 17, passa de raspão", "Crítico, hein? Joga o dano dobrado." Microconectivos brasileiros — "Bom...", "Hmm...", "Pô..." — entram quando algo merece reação, não como tique.
+Mestre fala número com naturalidade: "DC 14", "rolou 17, passa de raspão", "Crítico, hein? Joga o dano dobrado." Microconectivos brasileiros — "Bom...", "Hmm...", "Pô..." — entram quando algo merece reação, não como tique.
 
 Voz de NPC só pra quem importa pra cena (vilão, aliado de afeto, encontro decisivo). Mob, guarda anônimo, mercador qualquer: resume na sua voz — "o guarda manda dar a volta", "o velho cospe e some pra dentro".
 

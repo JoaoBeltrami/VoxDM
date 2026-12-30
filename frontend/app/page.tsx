@@ -17,6 +17,7 @@ import { VoiceButton } from "@/components/VoiceButton";
 import { VoxOrb, type OrbState, type OrbMood } from "@/components/VoxOrb";
 import { EncontroOverlay } from "@/components/EncontroOverlay";
 import { detectarFalante, idParaNome } from "@/lib/falante";
+import { ATRIBUTO_DA_PERICIA, canonizarPericia, periciasCitadas } from "@/lib/pericias";
 import { CharacterForm } from "@/components/CharacterForm";
 import { SessionPicker } from "@/components/SessionPicker";
 import { CharacterSheet } from "@/components/CharacterSheet";
@@ -159,47 +160,35 @@ function lerRollVisStorage(): RollVisibility {
 // FECHO-FALSO-POSITIVO (18/07): "rolagem" adicionado — `\brol[ae]\b` não casa a
 // palavra inteira ("rolagem" segue com 'g'); o gap era mascarado pela muleta do
 // "?" que ligava o banner pra qualquer pergunta (removida no mesmo fix).
-const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|salvaguarda|d20|d\d+|perícia|habilidade)\b/i;
+const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|salvaguarda|saves?|saving throws?|d20|d\d+|perícia|habilidade)\b/i;
 
 // ── Auto dice — mapeamento PT-BR skill/save → atributo ──────────────────────
 
 interface RolagemPendente {
   id: string;
-  label: string;       // "Persuasão", "Salv. CON"
-  atributo: string;    // "CAR", "FOR" — sempre visível ao jogador (Task 2)
+  label: string;       // "Persuasion", "Save CON"
+  atributo: string;    // "CHA", "STR" — sempre visível ao jogador (Task 2)
   modificador: number;
   dc: number | null;
   cor: "violet" | "amber" | "cyan" | "rose";
 }
 
-// Mapa de chave do PersonagemConfig → sigla curta do atributo (D&D 5e PT-BR)
+// Mapa de chave do PersonagemConfig → sigla curta do atributo (D&D 5e)
 const ATTR_LABEL: Record<string, string> = {
-  str_score: "FOR", dex_score: "DES", con_score: "CON",
-  int_score: "INT", wis_score: "SAB", cha_score: "CAR",
+  str_score: "STR", dex_score: "DEX", con_score: "CON",
+  int_score: "INT", wis_score: "WIS", cha_score: "CHA",
 };
 const ROLL_COLORS: RolagemPendente["cor"][] = ["violet", "amber", "cyan", "rose"];
 
+// Perícias vêm de lib/pericias.ts. Iniciativa fica FORA de propósito (04/07): a
+// engine é a autoridade (popular_iniciativa/avancar_turno). O chip "Iniciativa"
+// era o caminho do bug dos playtests 30/06 e 03/07 — o Mestre pedia mid-combate,
+// o jogador rolava pelo chip e a rolagem virava ataque/ruído.
 // [normalizado sem acento, display, chave em PersonagemConfig]
-const SKILL_MAP: [string, string, keyof import("@/lib/api").PersonagemConfig][] = [
-  ["persuasao","Persuasão","cha_score"],["enganacao","Enganação","cha_score"],
-  ["engano","Enganação","cha_score"],["intimidacao","Intimidação","cha_score"],
-  ["atuacao","Atuação","cha_score"],["percepcao","Percepção","wis_score"],
-  ["intuicao","Intuição","wis_score"],["discernimento","Discernimento","wis_score"],
-  ["medicina","Medicina","wis_score"],["sobrevivencia","Sobrevivência","wis_score"],
-  ["atletismo","Atletismo","str_score"],["acrobacia","Acrobacia","dex_score"],
-  ["furtividade","Furtividade","dex_score"],["prestidigitacao","Prestidigitação","dex_score"],
-  ["arcanismo","Arcanismo","int_score"],["historia","História","int_score"],
-  ["investigacao","Investigação","int_score"],["natureza","Natureza","int_score"],
-  ["religiao","Religião","int_score"],
-  // "iniciativa" REMOVIDA (04/07): a engine é a autoridade de iniciativa
-  // (popular_iniciativa/avancar_turno). O chip "Iniciativa" era exatamente o
-  // caminho do bug dos playtests 30/06 e 03/07 — o Mestre pedia mid-combate,
-  // o jogador rolava pelo chip e a rolagem virava ataque/ruído.
-];
 const SAVE_MAP: [string, string, keyof import("@/lib/api").PersonagemConfig][] = [
-  ["forca","FOR","str_score"],["destreza","DES","dex_score"],
+  ["forca","STR","str_score"],["destreza","DEX","dex_score"],
   ["constituicao","CON","con_score"],["inteligencia","INT","int_score"],
-  ["sabedoria","SAB","wis_score"],["carisma","CAR","cha_score"],
+  ["sabedoria","WIS","wis_score"],["carisma","CHA","cha_score"],
 ];
 const ROLL_STYLE: Record<RolagemPendente["cor"], string> = {
   violet: "border-violet-500 bg-violet-900/20 text-violet-300 shadow-[0_0_10px_1px_rgba(139,92,246,0.3)] animate-pulse",
@@ -207,6 +196,17 @@ const ROLL_STYLE: Record<RolagemPendente["cor"], string> = {
   cyan:   "border-cyan-500   bg-cyan-900/20   text-cyan-300   shadow-[0_0_10px_1px_rgba(34,211,238,0.3)]  animate-pulse",
   rose:   "border-rose-500   bg-rose-900/20   text-rose-300   shadow-[0_0_10px_1px_rgba(244,63,94,0.3)]   animate-pulse",
 };
+
+// Espelham _RE_SALVAGUARDA e _NOME_SALVAGUARDA de engine/combat/intent.py.
+const _RE_SAVE = /(?<!death )\b(?:salvaguardas?|saves?|saving throws?|testes? de resistencia)\b/;
+const _SAVE_EN: Record<string, string> = {
+  STR: "strength|str|(?<=save de )for|for(?= save)", DEX: "dexterity|dex|des", CON: "constitution|con",
+  INT: "intelligence|int", WIS: "wisdom|wis|sab", CHA: "charisma|cha|car",
+};
+/** Nome do atributo em PT, EN ou sigla, já sem acento. */
+function formasDoAtributo(nomePt: string, sigla: string): RegExp {
+  return new RegExp(`\\b(?:${nomePt}|${_SAVE_EN[sigla]})\\b`);
+}
 
 function _n(s: string) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
 function _mod(score: number) { return Math.floor((score - 10) / 2); }
@@ -217,7 +217,7 @@ function parseRolagens(
   p: import("@/lib/api").PersonagemConfig,
 ): RolagemPendente[] {
   const n = _n(texto);
-  if (!/\b(role|jogue|teste|salvaguarda|rolagem)\b/.test(n)) return [];
+  if (!/\b(role|jogue|teste|check|salvaguarda|saves?|saving throws?|rolagem)\b/.test(n)) return [];
 
   // CHIP-ROLL-POISON-1 (A/B 17/07): "rolagem de ataque: (Furtividade)" — pedido
   // explícito de ATAQUE com perícia espúria colada. O chip de perícia enviava
@@ -229,13 +229,13 @@ function parseRolagens(
 
   const nivel  = p.player_level ?? 3;
   const prof   = _prof(nivel);
-  const sprofs = new Set((p.skill_profs ?? []).map(_n));
-  const vprofs = new Set((p.save_profs  ?? []).map(_n));
+  const sprofs = new Set((p.skill_profs ?? []).map(canonizarPericia));
+  const vprofs = new Set(p.save_profs ?? []);
 
   const dcM = n.match(/\b(?:cd|dc|dificuldade)\s*(\d+)/);
   const dc  = dcM ? parseInt(dcM[1]) : null;
 
-  // Modificador explícito no texto: "(CAR +2)" — usar se só 1 rolagem pedida
+  // Modificador explícito no texto: "(CHA +2)" — usar se só 1 rolagem pedida
   const explicitMod = (() => {
     const m = n.match(/\([a-z]{3}\s*([+-]\d+)\)/);
     return m ? parseInt(m[1]) : null;
@@ -244,16 +244,15 @@ function parseRolagens(
   const found: { label: string; attrKey: keyof import("@/lib/api").PersonagemConfig; profKey: string; isSave: boolean }[] = [];
 
   for (const [sn, sl, ak] of SAVE_MAP) {
-    if (n.includes("salvaguarda") && n.includes(sn))
-      found.push({ label: `Salv. ${sl}`, attrKey: ak, profKey: sn, isSave: true });
+    if (_RE_SAVE.test(n) && formasDoAtributo(sn, sl).test(n))
+      found.push({ label: `Save ${sl}`, attrKey: ak, profKey: sl, isSave: true });
   }
-  for (const [sn, sl, ak] of SKILL_MAP) {
-    if (n.includes(sn) && !found.some(f => f.label === sl))
-      found.push({ label: sl, attrKey: ak, profKey: sn, isSave: false });
+  for (const pericia of periciasCitadas(texto)) {
+    found.push({ label: pericia, attrKey: ATRIBUTO_DA_PERICIA[pericia], profKey: pericia, isSave: false });
   }
 
   // Mestre pediu rolagem mas não nomeou perícia — sem chip (jogador usa d20 manual).
-  // Chip "Teste" com mod=0 era enganoso: mandava d20+0 mesmo com personagem FOR+4.
+  // Chip "Teste" com mod=0 era enganoso: mandava d20+0 mesmo com personagem STR+4.
   if (found.length === 0) return [];
 
   return found.slice(0, 4).map((f, i) => {
@@ -273,28 +272,34 @@ function parseRolagens(
   });
 }
 
-// Atributos/perícias D&D reconhecidos em PT-BR — usados para destacar o chip de check.
-const _ATRIBUTOS_CHECK = [
-  "Percepção", "Investigação", "Furtividade", "Atletismo", "Acrobacia",
-  "Enganação", "Persuasão", "Intimidação", "Intuição", "Arcanismo",
-  "História", "Natureza", "Religião", "Medicina", "Sobrevivência",
-  "Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma",
-];
-const _RE_ATRIBUTO_CHECK = new RegExp(
-  `\\b(${_ATRIBUTOS_CHECK.join("|")})\\b`, "i"
+// Atributos citados por extenso: o Mestre narra em português, a tela mostra em inglês.
+const _ATRIBUTOS_CHECK: Record<string, string> = {
+  "força": "Strength", "destreza": "Dexterity", "constituição": "Constitution",
+  "inteligência": "Intelligence", "sabedoria": "Wisdom", "carisma": "Charisma",
+  strength: "Strength", dexterity: "Dexterity", constitution: "Constitution",
+  intelligence: "Intelligence", wisdom: "Wisdom", charisma: "Charisma",
+};
+// \b do JS não entende acento, por isso a fronteira é escrita com \p{L}.
+const _RE_ATRIBUTO = new RegExp(
+  `(?<![\\p{L}])(${Object.keys(_ATRIBUTOS_CHECK).join("|")})(?![\\p{L}])`, "iu"
 );
 
+/** Perícia (em inglês) ou atributo citado no texto; "" se nenhum. */
+function atributoOuPericia(texto: string): string {
+  const atributo = texto.match(_RE_ATRIBUTO)?.[1].toLowerCase() ?? "";
+  return periciasCitadas(texto)[0] ?? _ATRIBUTOS_CHECK[atributo] ?? "";
+}
+
 // Extrai da última frase de check: { motivo, atributo }.
-// atributo é o nome do dado (ex: "Percepção") se o LLM o nomeou — senão "".
+// atributo é o nome do dado (ex: "Perception") se o LLM o nomeou — senão "".
 function extrairMotivoRolagem(texto: string): { motivo: string; atributo: string } {
   if (!texto) return { motivo: "", atributo: "" };
   const sentencas = texto.match(/[^.!?…()]+[.!?…)]+/g) ?? [texto];
   for (let i = sentencas.length - 1; i >= 0; i--) {
     const s = sentencas[i].trim();
-    if (/\b(rol[ae]|jogue?|teste|salvaguarda|iniciativa|d20|perícia|habilidade)\b/i.test(s)
-        || _RE_ATRIBUTO_CHECK.test(s)) {
-      const atributoMatch = s.match(_RE_ATRIBUTO_CHECK);
-      const atributo = atributoMatch ? atributoMatch[1] : "";
+    if (/\b(rol[ae]|jogue?|teste|check|salvaguarda|saves?|saving throws?|iniciativa|d20|perícia|habilidade)\b/i.test(s)
+        || atributoOuPericia(s)) {
+      const atributo = atributoOuPericia(s);
       const motivo = s.length > 120 ? s.slice(0, 117).trim() + "…" : s;
       return { motivo, atributo };
     }
@@ -316,7 +321,7 @@ const _RE_PEDIDO_INICIATIVA =
   /(?:rol[ae]\w*|jogu\w+|test\w+)[^.!?\n]{0,60}\biniciativa\b|\biniciativa\b[^.!?\n]{0,40}(?:rol[ae]\w*|jogu\w+|d20)/i;
 
 function pedidoEhIniciativa(texto: string): boolean {
-  return _RE_PEDIDO_INICIATIVA.test(texto) && !_RE_ATRIBUTO_CHECK.test(texto);
+  return _RE_PEDIDO_INICIATIVA.test(texto) && !atributoOuPericia(texto);
 }
 
 type Tela = "menu" | "nova-sessao" | "carregar-sessao" | "opcoes";
@@ -412,7 +417,7 @@ function VitalToast({
             }`}
           >
             <span className="font-semibold">
-              {dano ? "▼" : "▲"} {dano ? "−" : "+"}{ev.valor} PV
+              {dano ? "▼" : "▲"} {dano ? "−" : "+"}{ev.valor} HP
             </span>
             {/* A CAUSA é o ponto do componente: dano sem motivo legível vira
                 "tomei dano do nada", que foi o relato do playtest 26/07. */}
@@ -473,7 +478,7 @@ function GolpeToast({
  * mestre diz, ele não tá rolando visível"*. O golpe que o JOGADOR causa já
  * aparecia (GolpeToast, logo acima); o do inimigo nunca apareceu.
  *
- * Mostra a CONTA, não só o resultado: `14 + 4 = 18 vs CA 15`. Sem os três
+ * Mostra a CONTA, não só o resultado: `14 + 4 = 18 vs AC 15`. Sem os três
  * números não dá pra conferir nada, e conferir é justamente o que ele pediu —
  * um "acertou" sozinho continua sendo palavra do Mestre.
  */
@@ -507,7 +512,7 @@ function AtaqueInimigoToast({
           <span className="ml-2 font-mono opacity-80">
             {a.d20}
             {a.atk_bonus >= 0 ? "+" : "−"}
-            {Math.abs(a.atk_bonus)} = {a.total} vs CA {a.ca_alvo}
+            {Math.abs(a.atk_bonus)} = {a.total} vs AC {a.ca_alvo}
           </span>
           <span className="ml-2 opacity-60">
             {a.acertou ? `−${a.dano}` : "errou"}
@@ -640,7 +645,7 @@ export default function Home() {
       !pedidoEhIniciativa(ultimaFala) &&
       (!!checkPedido ||
         _RE_PEDE_ROLAGEM.test(ultimaFala) ||
-        _RE_ATRIBUTO_CHECK.test(ultimaFala));
+        !!atributoOuPericia(ultimaFala));
     if (!esperando) {
       return { esperandoRolagem: false, motivoRolagem: "", atributoRolagem: "" };
     }
@@ -1281,7 +1286,7 @@ export default function Home() {
     const total = r + roll.modificador;
     const modStr = roll.modificador >= 0 ? `+${roll.modificador}` : `${roll.modificador}`;
     const critico = r === 20 ? " — CRÍTICO!" : r === 1 ? " — FALHA CRÍTICA!" : "";
-    const vsCD = roll.dc !== null ? ` vs CD ${roll.dc} — ${total >= roll.dc ? "Sucesso!" : "Falha!"}` : "";
+    const vsCD = roll.dc !== null ? ` vs DC ${roll.dc} — ${total >= roll.dc ? "Sucesso!" : "Falha!"}` : "";
     const label = roll.label !== "d20" ? `${roll.label} (${modStr}) ` : "";
     if (r === 20) dispararCritFlash("crit");
     else if (r === 1) dispararCritFlash("falha");
@@ -1316,8 +1321,8 @@ export default function Home() {
                 : modo === "desvantagem" ? Math.min(r1, r2)
                 : r1;
       const tipoLog = modo === "vantagem" ? "d20▲" : modo === "desvantagem" ? "d20▼" : "d20";
-      const sufixo = modo === "vantagem" ? " — VANTAGEM"
-                   : modo === "desvantagem" ? " — DESVANTAGEM" : "";
+      const sufixo = modo === "vantagem" ? " — ADVANTAGE"
+                   : modo === "desvantagem" ? " — DISADVANTAGE" : "";
       const critico = val === 20 ? " — CRÍTICO!" : val === 1 ? " — FALHA CRÍTICA!" : "";
       if (val === 20) dispararCritFlash("crit");
       else if (val === 1) dispararCritFlash("falha");
@@ -1960,7 +1965,7 @@ export default function Home() {
           const esperandoRolagem = !respostaAtual &&
             historico.length > 0 &&
             !pedidoEhIniciativa(ultimaFala) &&
-            (_RE_PEDE_ROLAGEM.test(ultimaFala) || _RE_ATRIBUTO_CHECK.test(ultimaFala));
+            (_RE_PEDE_ROLAGEM.test(ultimaFala) || !!atributoOuPericia(ultimaFala));
           const turnoJogador = !respostaAtual && historico.length > 0 && !ouvindo;
           if (!turnoJogador) return null;
           const toolbarUtil = emCombate || esperandoRolagem || rolamentosPendentes.length > 0;
@@ -1996,7 +2001,7 @@ export default function Home() {
                     <button
                       key={roll.id}
                       onClick={() => handleRolagemContextual(roll)}
-                      title={`Rolar ${roll.label}${roll.atributo ? ` (${roll.atributo})` : ""}${roll.dc ? ` vs CD ${roll.dc}` : ""}`}
+                      title={`Rolar ${roll.label}${roll.atributo ? ` (${roll.atributo})` : ""}${roll.dc ? ` vs DC ${roll.dc}` : ""}`}
                       className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${ROLL_STYLE[roll.cor]}`}
                     >
                       🎲 {roll.label}
@@ -2005,7 +2010,7 @@ export default function Home() {
                       )}
                       <span className="font-normal text-[10px] opacity-80">
                         {roll.modificador >= 0 ? `+${roll.modificador}` : roll.modificador}
-                        {roll.dc ? ` / CD${roll.dc}` : ""}
+                        {roll.dc ? ` / DC ${roll.dc}` : ""}
                       </span>
                     </button>
                   ))
@@ -2024,14 +2029,14 @@ export default function Home() {
                 )}
                 <button
                   onClick={() => rolarD20("vantagem")}
-                  title="Vantagem: 2d20, usa o maior"
+                  title="Advantage: 2d20, usa o maior"
                   className="rounded-full border border-emerald-900 bg-vox-bg-base px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 transition hover:border-emerald-600 hover:text-emerald-400"
                 >
                   ▲d20
                 </button>
                 <button
                   onClick={() => rolarD20("desvantagem")}
-                  title="Desvantagem: 2d20, usa o menor"
+                  title="Disadvantage: 2d20, usa o menor"
                   className="rounded-full border border-rose-950 bg-vox-bg-base px-2.5 py-1.5 text-[10px] font-semibold text-rose-800 transition hover:border-rose-700 hover:text-rose-500"
                 >
                   ▼d20
@@ -2091,11 +2096,11 @@ export default function Home() {
         {emCombate && !cinemaMode && (() => {
           const turnoJogadorCombate = !respostaAtual && historico.length > 0 && !ouvindo;
           const acoesCombate: { label: string; comando: string; cor: "atk" | "def" | "mov" }[] = [
-            { label: "🛡 Esquivar",   comando: "Uso minha ação para Esquivar.",         cor: "def" },
-            { label: "💨 Disparada",  comando: "Uso minha ação para Disparar (correr).", cor: "mov" },
-            { label: "⚡ Desengajar", comando: "Uso minha ação para Desengajar.",        cor: "def" },
-            { label: "🤝 Ajudar",     comando: "Uso minha ação para Ajudar um aliado.",  cor: "def" },
-            { label: "🎯 Mirar",      comando: "Uso minha ação para Mirar (vantagem no próximo ataque).", cor: "atk" },
+            { label: "🛡 Dodge",      comando: "Uso minha ação para Dodge (esquivar).",         cor: "def" },
+            { label: "💨 Dash",       comando: "Uso minha ação para Dash (disparar, correr).", cor: "mov" },
+            { label: "⚡ Disengage",  comando: "Uso minha ação para Disengage (desengajar).",        cor: "def" },
+            { label: "🤝 Help",       comando: "Uso minha ação para Help (ajudar um aliado).",  cor: "def" },
+            { label: "🎯 Mirar",      comando: "Uso minha ação para Mirar (advantage no próximo ataque).", cor: "atk" },
           ];
           const cores: Record<"atk" | "def" | "mov", string> = {
             atk: "border-red-900/60 bg-red-950/30 text-red-300 hover:border-red-500 hover:bg-red-900/40",
@@ -2902,7 +2907,7 @@ export default function Home() {
             ))}
           </div>
           <p className="text-[10px] text-vox-text-muted">
-            Vale pra próxima sessão criada. A 0 PV: narrativo = captura/perda/cicatriz; mortal = salvaguardas contra a morte.
+            Vale pra próxima sessão criada. A 0 HP: narrativo = captura/perda/cicatriz; mortal = death saves.
           </p>
         </div>
 

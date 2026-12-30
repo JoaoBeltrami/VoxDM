@@ -55,7 +55,7 @@ def _zerar(wm: Any) -> None:
 def rolar_save_de_morte(
     wm: Any, d20: int | None = None, rng: random.Random | None = None
 ) -> dict[str, Any]:
-    """Um teste de resistência contra a morte. Muta o estado e devolve o fato.
+    """Um death save. Muta o estado e devolve o fato.
 
     `d20` permite usar a rolagem que o JOGADOR fez na UI — é a mesma decisão
     travada do ataque: quem rola o d20 do próprio personagem é ele. Sem d20, a
@@ -124,7 +124,7 @@ def linha_de_morte(fato: dict[str, Any], nome: str = "") -> str:
     quem = (nome or "o herói").strip()
     r = str(fato.get("resultado") or "")
     if r == "critico":
-        return f"ENGINE: {quem} volta a si com 1 PV — sucesso crítico no teste de morte."
+        return f"ENGINE: {quem} volta a si com 1 HP — sucesso crítico no death save."
     if r == "falha_por_golpe":
         extra = " (crítico: duas falhas)" if fato.get("critico") else ""
         return (
@@ -134,8 +134,8 @@ def linha_de_morte(fato: dict[str, Any], nome: str = "") -> str:
     if r in ("sucesso", "falha", "falha_dupla"):
         rotulo = {"sucesso": "SUCESSO", "falha": "FALHA", "falha_dupla": "FALHA DUPLA (nat 1)"}[r]
         base = (
-            f"ENGINE: teste de resistência contra a morte de {quem} — "
-            f"{fato.get('d20')} vs CD {fato.get('cd')}: {rotulo}. "
+            f"ENGINE: death save de {quem} — "
+            f"{fato.get('d20')} vs DC {fato.get('cd')}: {rotulo}. "
             f"Sucessos {fato.get('sucessos')}/3, falhas {fato.get('falhas')}/3."
         )
         if fato.get("estado") == "morto":

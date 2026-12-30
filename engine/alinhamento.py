@@ -17,7 +17,7 @@ Exemplo:
     e = EixosAlinhamento()
     e.aplicar("matar_rendido")
     e.aplicar("matar_rendido")
-    e.rotulo()   # → "Neutro e Mau"
+    e.rotulo()   # → "Neutral Evil"
 """
 
 from dataclasses import dataclass, field
@@ -27,7 +27,7 @@ from typing import Any
 # precisar de float minúsculo, e o rótulo sai de faixas largas.
 _LIMITE = 100.0
 
-# Faixa neutra: |valor| < isto continua "Neutro". Larga de propósito — alinhamento
+# Faixa neutra: |valor| < isto continua "Neutral". Larga de propósito — alinhamento
 # não pode oscilar de rótulo a cada turno, senão vira ruído em vez de caráter.
 #
 # 40 e não 25 porque UM ato hediondo não muda o que você é. Matar quem se rendeu
@@ -72,8 +72,8 @@ _ATOS: dict[str, dict[str, float]] = {
     "subornar":             {"moral": -5.0,  "ordem": -18.0},
 }
 
-_ROTULO_ORDEM = {1: "Leal", 0: "Neutro", -1: "Caótico"}
-_ROTULO_MORAL = {1: "Bom", 0: "Neutro", -1: "Mau"}
+_ROTULO_ORDEM = {1: "Lawful", 0: "Neutral", -1: "Chaotic"}
+_ROTULO_MORAL = {1: "Good", 0: "Neutral", -1: "Evil"}
 
 
 def atos_conhecidos() -> list[str]:
@@ -140,11 +140,11 @@ class EixosAlinhamento:
         return max(-_LIMITE, min(_LIMITE, atual + delta))
 
     def rotulo(self) -> str:
-        """O nome clássico: "Leal e Bom", "Caótico e Mau", "Neutro" puro."""
+        """O nome clássico: "Lawful Good", "Chaotic Evil", "True Neutral"."""
         o, m = _faixa(self.ordem), _faixa(self.moral)
         if o == 0 and m == 0:
-            return "Neutro"
-        return f"{_ROTULO_ORDEM[o]} e {_ROTULO_MORAL[m]}"
+            return "True Neutral"
+        return f"{_ROTULO_ORDEM[o]} {_ROTULO_MORAL[m]}"
 
     def cravado(self) -> bool:
         """True quando pelo menos um eixo passou do limiar de inércia."""
@@ -172,19 +172,29 @@ class EixosAlinhamento:
 # Onde um alinhamento DECLARADO posiciona os eixos. ±50 é meio caminho entre a
 # faixa neutra (40) e o limiar de inércia (60): o mundo já te trata como o que
 # você disse ser, mas dois ou três atos contrários ainda te movem. Declarar
-# "Leal e Bom" não pode virar álibi pra agir como monstro.
+# "Lawful Good" não pode virar álibi pra agir como monstro.
 _POSICAO_DECLARADA = 50.0
 
 _ALINHAMENTOS_VALIDOS: tuple[str, ...] = (
-    "Leal e Bom", "Neutro e Bom", "Caótico e Bom",
-    "Leal e Neutro", "Neutro", "Caótico e Neutro",
-    "Leal e Mau", "Neutro e Mau", "Caótico e Mau",
+    "Lawful Good", "Neutral Good", "Chaotic Good",
+    "Lawful Neutral", "True Neutral", "Chaotic Neutral",
+    "Lawful Evil", "Neutral Evil", "Chaotic Evil",
 )
 
 
 def alinhamentos() -> list[str]:
     """Os 9 da tabela clássica, na ordem de leitura da grade 3×3."""
     return list(_ALINHAMENTOS_VALIDOS)
+
+
+def _em_portugues(rotulo: str) -> str:
+    """Rótulo em minúsculas com as palavras em PT, que é o que os dois leitores
+    abaixo procuram. Um só dicionário pros dois idiomas da mesa."""
+    r = (rotulo or "").strip().lower()
+    for en, pt in (("lawful", "leal"), ("chaotic", "caotico"), ("good", "bom"),
+                   ("evil", "mau"), ("neutral", "neutro")):
+        r = r.replace(en, pt)
+    return r
 
 
 def rotulo_para_eixos(rotulo: str) -> tuple[float, float] | None:
@@ -194,7 +204,7 @@ def rotulo_para_eixos(rotulo: str) -> tuple[float, float] | None:
     "neutro e neutro", "leal bom", maiúsculas soltas. Na Sessão Zero isso vem de
     transcrição de voz — ser rígido aqui é jogar fora a resposta do jogador.
     """
-    r = (rotulo or "").strip().lower()
+    r = _em_portugues(rotulo)
     if not r:
         return None
     r = r.replace("ó", "o").replace("á", "a").replace("ú", "u")
@@ -218,7 +228,7 @@ def compativel(a: str, b: str) -> int:
     grupo"). Distância 2 num eixo já é motivo de atrito; nos dois é ruptura.
     """
     def eixos(rot: str) -> tuple[int, int]:
-        r = (rot or "Neutro").lower()
+        r = _em_portugues(rot or "neutro")
         o = 1 if "leal" in r else (-1 if "caótico" in r or "caotico" in r else 0)
         m = 1 if "bom" in r else (-1 if "mau" in r else 0)
         return o, m

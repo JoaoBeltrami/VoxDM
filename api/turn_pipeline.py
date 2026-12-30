@@ -49,6 +49,7 @@ from engine.memory.trust_detector import detectar_mudancas_trust
 from engine.memory.working_memory import WorkingMemory
 from engine.npc.identity import parece_nome_proprio, registrar_npc, resolver_falado
 from engine.state.inventario import buscar
+from engine.termos import em_ingles
 
 log = structlog.get_logger()
 
@@ -788,7 +789,7 @@ _RE_D20_JOGADOR = re.compile(
 # nem `]` internos (o que truncaria `_RE_QUALQUER_ROLAGEM.sub` e ligaria o
 # gating de RAG por engano).
 _RE_PAR_DADOS = re.compile(r"\(\s*(\d+)\s+vs\s+(\d+)\s*\)", re.IGNORECASE)
-_MODO_DESVANTAGEM = "desvantagem"
+_MODO_DESVANTAGEM = ("desvantagem", "disadvantage")
 
 
 def extrair_par_d20(texto_jogador: str) -> tuple[int, int] | None:
@@ -818,7 +819,9 @@ def extrair_d20_jogador(texto_jogador: str) -> int | None:
     total = int(m.group(3))
     par = extrair_par_d20(texto_jogador)
     if par is not None:
-        escolher = min if _MODO_DESVANTAGEM in texto_jogador.lower() else max
+        escolher = (
+            min if any(m in texto_jogador.lower() for m in _MODO_DESVANTAGEM) else max
+        )
         return escolher(par)
     return total - modificador
 
@@ -1058,7 +1061,7 @@ def aplicar_pos_turno(
             _lim = limite_progressao(classe, ch.player_level)
             if _lim.get("nivel_max", 0) > 0:
                 ch.spells_conhecidas = [
-                    s.nome_pt
+                    s.nome_en
                     for s in spells_da_classe(classe)
                     if s.nivel <= _lim["nivel_max"]
                 ]
@@ -1915,7 +1918,7 @@ def aplicar_pos_turno(
                              fonte="engine")
 
             if _mudou:
-                _antes = str(_ch.alinhamento_eixos.get("rotulo", "Neutro"))
+                _antes = em_ingles(_ch.alinhamento_eixos.get("rotulo", "Neutro"))
                 _ch.alinhamento_eixos = _eixos.to_dict()
                 _depois = _eixos.rotulo()
                 if _antes != _depois:

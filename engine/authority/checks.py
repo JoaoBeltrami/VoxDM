@@ -18,32 +18,24 @@ Armadilha: a perícia vem de `eh_teste_pericia()`, que só devolve nome em ALTA
     errado com cara de autoridade.
 
 Exemplo:
-    linha = resolver_check(wm, 5, "Persuasão")
-    # → "ENGINE: teste de Persuasão — 5 no dado +3 (CAR) = 8. Narre o resultado…"
+    linha = resolver_check(wm, 5, "Persuasion")
+    # → "ENGINE: teste de Persuasion — 5 no dado +3 (CAR) = 8. Narre o resultado…"
 """
 
 from typing import Any
 
 import structlog
 
-from engine.state.character import _PERICIA_ATRIBUTO
+from engine.pericias import ATRIBUTO_DA_PERICIA, canonizar_pericia, canonizar_pericias
+from engine.termos import em_ingles
 
 log = structlog.get_logger()
 
 # Salvaguardas: o nome de exibição de `eh_teste_pericia` chega por extenso
-# ("Destreza"), não como as siglas de `save_profs` ("DES").
-_SALVA_ATRIBUTO: dict[str, tuple[str, str]] = {
-    "Força":        ("for", "FOR"),
-    "Destreza":     ("des", "DES"),
-    "Constituição": ("con", "CON"),
-    "Inteligência": ("int", "INT"),
-    "Sabedoria":    ("sab", "SAB"),
-    "Carisma":      ("car", "CAR"),
-}
-
-_SIGLA: dict[str, str] = {
-    "for": "FOR", "des": "DES", "con": "CON",
-    "int": "INT", "sab": "SAB", "car": "CAR",
+# ("Dexterity"); `save_profs` guarda a sigla ("DEX").
+_SALVA_ATRIBUTO: dict[str, str] = {
+    "Strength": "str", "Dexterity": "dex", "Constitution": "con",
+    "Intelligence": "int", "Wisdom": "wis", "Charisma": "cha",
 }
 
 # ── CD (Classe de Dificuldade) ───────────────────────────────────────────────
@@ -103,12 +95,13 @@ def bonus_de_check(wm: Any, pericia: str) -> tuple[int, str] | None:
     if not pericia:
         return None
 
-    if pericia in _PERICIA_ATRIBUTO:
-        attr = _PERICIA_ATRIBUTO[pericia]
-        proficiente = pericia in (getattr(wm, "skill_profs", []) or [])
-    elif pericia in _SALVA_ATRIBUTO:
-        attr, sigla = _SALVA_ATRIBUTO[pericia]
-        proficiente = sigla in (getattr(wm, "save_profs", []) or [])
+    canonica = canonizar_pericia(pericia)
+    if canonica in ATRIBUTO_DA_PERICIA:
+        attr = ATRIBUTO_DA_PERICIA[canonica]
+        proficiente = canonica in canonizar_pericias(getattr(wm, "skill_profs", []))
+    elif em_ingles(pericia) in _SALVA_ATRIBUTO:
+        attr = _SALVA_ATRIBUTO[em_ingles(pericia)]
+        proficiente = attr.upper() in map(em_ingles, getattr(wm, "save_profs", []) or [])
     else:
         return None
 
@@ -116,7 +109,7 @@ def bonus_de_check(wm: Any, pericia: str) -> tuple[int, str] | None:
     prof = int(getattr(wm, "prof_bonus", 0) or 0) if proficiente else 0
     total = mod + prof
 
-    detalhe = f"{_SIGLA[attr]} {mod:+d}"
+    detalhe = f"{attr.upper()} {mod:+d}"
     if proficiente:
         detalhe += f", proficiência +{prof}"
     return total, detalhe
@@ -160,7 +153,7 @@ def resolver_check(
              bonus=bonus, total=total, cd=cd, sucesso=sucesso)
     return (
         f"ENGINE: teste de {pericia} — {d20_bruto} no dado {bonus:+d} ({detalhe}) "
-        f"= {total} vs CD {cd}{nota}: {veredito} {por_quanto}. Este é o resultado "
+        f"= {total} vs DC {cd}{nota}: {veredito} {por_quanto}. Este é o resultado "
         f"FINAL — narre o desfecho coerente com ele, sem recalcular, sem "
         f"reverter e sem citar os números."
     )
@@ -171,7 +164,7 @@ def detalhar_check(
 ) -> dict[str, Any] | None:
     """Os números do teste, pro JOGADOR ver. Mesma conta de `resolver_check`.
 
-    CHECK-INVISIVEL-1 (29/07): a engine já somava `14 no dado +5 (SAB +2, prof +3)
+    CHECK-INVISIVEL-1 (29/07): a engine já somava `14 no dado +5 (WIS +2, prof +3)
     = 19`, mas isso ia SÓ pro LLM — `texto_jogador` é substituído pela linha
     "ENGINE:" e o jogador continua vendo só o `[Rolagem: d20 = 14]` que ele mesmo
     mandou. Daí a queixa do playtest 26/07, "alguns não aplicaram o bônus": ele

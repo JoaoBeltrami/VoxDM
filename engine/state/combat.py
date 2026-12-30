@@ -320,7 +320,7 @@ class CombatState:
 
     def popular_iniciativa(
         self,
-        mod_des_jogador: int,
+        mod_dex_jogador: int,
         proposta_llm: dict[str, int] | None = None,
         rng: random.Random | None = None,
     ) -> None:
@@ -328,7 +328,7 @@ class CombatState:
 
         COMBATE-SEM-RODADA-1 (playtest 07/08): *"ainda não temos mecânica de
         iniciativa pra dar sentido ao combate"*. Não faltava infraestrutura —
-        faltava DADO. O jogador entrava com um "take 10" (`10 + mod_des`) e os
+        faltava DADO. O jogador entrava com um "take 10" (`10 + mod_dex`) e os
         inimigos num fallback DECRESCENTE fixo a partir de 20, então a ordem era
         sempre a mesma e o jogador era SEMPRE o último da barra.
 
@@ -345,7 +345,7 @@ class CombatState:
         rng = rng or random.Random()
         if "jogador" not in self.iniciativa_cache:
             if self.iniciativa_jogador is None:
-                self.iniciativa_jogador = rng.randint(1, 20) + mod_des_jogador
+                self.iniciativa_jogador = rng.randint(1, 20) + mod_dex_jogador
             self.iniciativa_cache["jogador"] = self.iniciativa_jogador
 
         proposta_llm = proposta_llm or {}
@@ -355,10 +355,10 @@ class CombatState:
             valor = proposta_llm.get(inimigo_id)
             if valor is None:
                 dados = self.inimigos_combate.get(inimigo_id) or {}
-                mod_des = stats_inimigo(
+                mod_dex = stats_inimigo(
                     ficha=str(dados.get("ficha", "")), nome=str(dados.get("nome", ""))
-                ).mod("des")
-                valor = rng.randint(1, 20) + mod_des
+                ).mod("dex")
+                valor = rng.randint(1, 20) + mod_dex
             self.iniciativa_cache[inimigo_id] = valor
 
     def avancar_turno_iniciativa(self, calcular_ordem) -> bool:

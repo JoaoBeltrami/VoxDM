@@ -78,7 +78,7 @@ export interface RolagemLog {
   // O comentário antigo dizia "d20+v", valor que nenhum código jamais produziu.
   tipo: string;
   resultado: number;
-  motivo?: string;    // "FOR", "Ataque", "Iniciativa" — extraído do contexto
+  motivo?: string;    // "STR", "Ataque", "Iniciativa" — extraído do contexto
 }
 
 const MAX_ROLAGENS_HISTORICO = 10;
@@ -313,22 +313,22 @@ const ESTADO_INICIAL: EstadoSessao = {
   pacingNivel: 3,
 };
 
-// Condições D&D 5e detectáveis no texto do mestre
+// Condições D&D 5e no texto do Mestre: ele narra em PT ou EN, a ficha guarda em inglês.
 const CONDICOES_DETECTAR: [string, RegExp][] = [
-  ["Envenenado",    /\benvenenad[oa]\b/i],
-  ["Atordoado",    /\batordoad[oa]\b/i],
-  ["Paralisado",   /\bparalisa(?:do|da)\b/i],
-  ["Inconsciente", /\binconsciente\b/i],
-  ["Exausto",      /\bexaust[oa]\b/i],
-  ["Amedrontado",  /\bamedrontad[oa]\b/i],
-  ["Agarrado",     /\bagarrad[oa]\b/i],
-  ["Caído",        /\bcaíd[oa]\b|\bprostrad[oa]\b/i],
-  ["Cego",         /\bceg[oa]\b/i],
-  ["Surdo",        /\bsurd[oa]\b/i],
-  ["Enfeitiçado",  /\benfeitiçad[oa]\b/i],
-  ["Petrificado",  /\bpetrificad[oa]\b/i],
-  ["Invisível",    /\binvisível\b/i],
-  ["Incapacitado", /\bincapacitad[oa]\b/i],
+  ["Poisoned", /\benvenenad[oa]\b|\bpoisoned\b/i],
+  ["Stunned", /\batordoad[oa]\b|\bstunned\b/i],
+  ["Paralyzed", /\bparalisa(?:do|da)\b|\bparalyzed\b/i],
+  ["Unconscious", /\binconsciente\b|\bunconscious\b/i],
+  ["Exhaustion", /\bexaust[oa]\b|\bexhaust(?:ed|ion)\b/i],
+  ["Frightened", /\bamedrontad[oa]\b|\bfrightened\b/i],
+  ["Grappled", /\bagarrad[oa]\b|\bgrappled\b/i],
+  ["Prone", /\bcaíd[oa]\b|\bprostrad[oa]\b|\bprone\b/i],
+  ["Blinded", /\bceg[oa]\b|\bblinded\b/i],
+  ["Deafened", /\bsurd[oa]\b|\bdeafened\b/i],
+  ["Charmed", /\benfeitiçad[oa]\b|\bcharmed\b/i],
+  ["Petrified", /\bpetrificad[oa]\b|\bpetrified\b/i],
+  ["Invisible", /\binvisível\b|\binvisible\b/i],
+  ["Incapacitated", /\bincapacitad[oa]\b|\bincapacitated\b/i],
 ];
 
 function detectarCondicoes(texto: string): string[] {
@@ -718,7 +718,7 @@ export function useGameSession() {
 
         // Detectar condições mencionadas no texto do mestre.
         // Bug UX #2: acumulávamos condições de todos os turnos sem expirar —
-        // "Envenenado" ficava na ficha mesmo após o mestre narrar a cura.
+        // "Poisoned" ficava na ficha mesmo após o mestre narrar a cura.
         // Fix: substituímos por only-this-turn detection. Condições confirmadas
         // (via sync_conditions) estão em player_conditions no backend e voltam
         // pelo payload; condicoesDetectadas são apenas "aguardando confirmação"

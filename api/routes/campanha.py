@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 from api.auth import exige_admin, get_owner
 from api.state import SessaoAtiva, sessions
 from engine.auth.identity import Owner
+from engine.magic.nomes_magia import canonizar_magias
 from engine.persistence.campanha_store import (
     Campanha,
     CampanhaStore,
@@ -41,6 +42,7 @@ from engine.persistence.save_envelope import (
     montar_envelope,
     restaurar_working_memory,
 )
+from engine.state.feature_uso import nomear_em_ingles
 
 log = structlog.get_logger()
 
@@ -273,9 +275,12 @@ async def _aplicar_save(sessao: SessaoAtiva, nova: Any, envelope: dict[str, Any]
         if campo.name == "session_id":
             continue  # a sessão ativa continua sendo ela mesma
         setattr(alvo, campo.name, getattr(nova, campo.name))
+    nomear_em_ingles(alvo.class_features)
     extras = envelope.get("extras") or {}
     if isinstance(extras.get("spells_conhecidas"), list):
-        sessao.spells_conhecidas = [str(s) for s in extras["spells_conhecidas"]]
+        sessao.spells_conhecidas = canonizar_magias(
+            extras["spells_conhecidas"], alvo.player_class
+        )
     try:
         await salvar_checkpoint_sessao(sessao)
     except Exception as e:
@@ -338,7 +343,9 @@ def _ficha_do_save(nova: Any, envelope: dict[str, Any]) -> dict[str, Any]:
     cfg = _wm_para_personagem_config(nova)
     extras = envelope.get("extras") or {}
     if isinstance(extras.get("spells_conhecidas"), list):
-        cfg["player_spells"] = [str(s) for s in extras["spells_conhecidas"]]
+        cfg["player_spells"] = canonizar_magias(
+            extras["spells_conhecidas"], nova.player_class
+        )
     conhecidos = set(SessaoConfig.model_fields)
     return {k: v for k, v in cfg.items() if k in conhecidos and v not in (None, "")}
 

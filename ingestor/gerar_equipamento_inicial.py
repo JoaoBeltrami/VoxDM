@@ -44,11 +44,11 @@ _PT: dict[str, str] = {
 }
 
 # Nome canônico da classe em PT-BR — o mesmo de `engine/chargen.py`.
-_CLASSE_PT: dict[str, str] = {
-    "barbarian": "Bárbaro", "bard": "Bardo", "cleric": "Clérigo",
-    "druid": "Druida", "fighter": "Guerreiro", "monk": "Monge",
-    "paladin": "Paladino", "ranger": "Ranger", "rogue": "Ladino",
-    "sorcerer": "Feiticeiro", "warlock": "Bruxo", "wizard": "Mago",
+_CLASSE: dict[str, str] = {
+    "barbarian": "Barbarian", "bard": "Bard", "cleric": "Cleric",
+    "druid": "Druid", "fighter": "Fighter", "monk": "Monk",
+    "paladin": "Paladin", "ranger": "Ranger", "rogue": "Rogue",
+    "sorcerer": "Sorcerer", "warlock": "Warlock", "wizard": "Wizard",
 }
 
 
@@ -58,7 +58,7 @@ def main() -> None:
     faltando: set[str] = set()
 
     for classe in dados:
-        pt = _CLASSE_PT.get(str(classe.get("index") or ""))
+        pt = _CLASSE.get(str(classe.get("index") or ""))
         if not pt:
             continue
         itens: list[dict[str, Any]] = []

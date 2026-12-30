@@ -29,7 +29,7 @@ def _sylas() -> WorkingMemory:
 def test_pericia_com_proficiencia_soma_atributo_e_bonus():
     total, detalhe = bonus_de_check(_sylas(), "Furtividade")
     assert total == 5                      # DES +3 + prof +2
-    assert "DES +3" in detalhe and "proficiência +2" in detalhe
+    assert "DEX +3" in detalhe and "proficiência +2" in detalhe
 
 
 def test_pericia_sem_proficiencia_soma_so_o_atributo():
@@ -86,7 +86,7 @@ def test_o_caminho_do_playtest_ponta_a_ponta():
 
     pericia = eh_teste_pericia(fala_mestre)
     bruto = extrair_d20_jogador(texto_jogador)
-    assert pericia == "Persuasão" and bruto == 13
+    assert pericia == "Persuasion" and bruto == 13
 
     linha = resolver_check(_sylas(), bruto, pericia)
     assert "= 16" in linha                 # 13 + 3 (CAR), sem proficiência
@@ -139,7 +139,7 @@ def test_rotulo_desconhecido_cai_no_padrao_sem_inventar():
 def test_linha_engine_da_o_VEREDITO_nao_so_o_total():
     """O coração do fix: a engine decide SE passou, não só quanto deu."""
     linha = resolver_check(_sylas(), 5, "Furtividade")      # 5+5 = 10 vs CD 15
-    assert "vs CD 15" in linha
+    assert "vs DC 15" in linha
     assert "FALHA por 5" in linha
     assert "SUCESSO" not in linha
 
@@ -181,14 +181,14 @@ def test_prompt_descreve_o_MESMO_formato_que_a_engine_emite():
     raiz = Path(__file__).resolve().parent.parent
     md = (raiz / "engine/llm/prompts/master_system.md").read_text(encoding="utf-8")
 
-    assert "vs CD" in md, "o prompt não menciona a CD que a engine passou a emitir"
+    assert "vs DC" in md, "o prompt não menciona a CD que a engine passou a emitir"
 
     # Cada linha carrega UM veredito; o prompt precisa descrever os dois.
     sucesso = resolver_check(_sylas(), 15, "Furtividade")        # 20 vs 15
     falha = resolver_check(_sylas(), 5, "Furtividade")           # 10 vs 15
     assert "SUCESSO" in sucesso and "FALHA" in falha
 
-    for token in ("vs CD", "SUCESSO", "FALHA"):
+    for token in ("vs DC", "SUCESSO", "FALHA"):
         assert token in md, (
             f"{token!r} sai da engine mas não está no master_system.md — "
             "prompt e código derivaram"

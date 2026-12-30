@@ -14,8 +14,10 @@ Armadilha: properties D&D 5e (mod_*, prof_bonus, ca, passive_perception) são
 """
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 
+from engine.chargen import normalizar_classe
+from engine.pericias import ATRIBUTO_DA_PERICIA, canonizar_pericias
 from engine.state.inventario import (
     ItemInventario,
     adicionar,
@@ -26,16 +28,7 @@ from engine.state.inventario import (
     remover,
     sincronizar,
 )
-
-# Mapa de perícia D&D 5e → atributo abreviado
-_PERICIA_ATRIBUTO: dict[str, str] = {
-    "Acrobacia": "des", "Adestrar Animais": "sab", "Arcanismo": "int",
-    "Atletismo": "for", "Enganação": "car", "História": "int",
-    "Intuição": "sab", "Intimidação": "car", "Investigação": "int",
-    "Medicina": "sab", "Natureza": "int", "Percepção": "sab",
-    "Atuação": "car", "Persuasão": "car", "Religião": "int",
-    "Prestidigitação": "des", "Furtividade": "des", "Sobrevivência": "sab",
-}
+from engine.termos import em_ingles
 
 
 @dataclass
@@ -136,33 +129,55 @@ class PlayerCharacter:
     def prof_bonus(self) -> int:
         return (self.player_level - 1) // 4 + 2
 
+    _TERMOS_SOLTOS: ClassVar[frozenset[str]] = frozenset({
+        "player_race", "player_subclass", "player_background", "alinhamento_declarado",
+    })
+    _LISTAS_DE_TERMO: ClassVar[frozenset[str]] = frozenset({
+        "save_profs", "player_conditions",
+    })
+
+    def __setattr__(self, nome: str, valor: Any) -> None:
+        """Termo de regra entra em PT ou EN e é guardado em inglês.
+
+        É aqui, e não em cada rota, porque ficha nasce de quatro lugares (tela,
+        voz, banco, save) e todos passam por este `=`. Save antigo, com "Mago" e
+        "DES", se converte sozinho ao carregar.
+        """
+        if nome == "player_class":
+            valor = normalizar_classe(valor or "") or str(valor or "").strip()
+        elif nome in self._TERMOS_SOLTOS:
+            valor = em_ingles(valor)
+        elif nome in self._LISTAS_DE_TERMO:
+            valor = list(dict.fromkeys(em_ingles(v) for v in (valor or [])))
+        super().__setattr__(nome, valor)
+
     @property
-    def mod_for(self) -> int: return (self.str_score - 10) // 2
+    def mod_str(self) -> int: return (self.str_score - 10) // 2
     @property
-    def mod_des(self) -> int: return (self.dex_score - 10) // 2
+    def mod_dex(self) -> int: return (self.dex_score - 10) // 2
     @property
     def mod_con(self) -> int: return (self.con_score - 10) // 2
     @property
     def mod_int(self) -> int: return (self.int_score - 10) // 2
     @property
-    def mod_sab(self) -> int: return (self.wis_score - 10) // 2
+    def mod_wis(self) -> int: return (self.wis_score - 10) // 2
     @property
-    def mod_car(self) -> int: return (self.cha_score - 10) // 2
+    def mod_cha(self) -> int: return (self.cha_score - 10) // 2
 
     @property
     def ca(self) -> int:
-        """CA base sem armadura. Bárbaro: +CON. Monge: +SAB."""
-        if self.player_class == "Bárbaro":
-            return 10 + self.mod_des + self.mod_con
-        if self.player_class == "Monge":
-            return 10 + self.mod_des + self.mod_sab
-        return 10 + self.mod_des
+        """CA base sem armadura. Barbarian: +CON. Monk: +WIS."""
+        if self.player_class == "Barbarian":
+            return 10 + self.mod_dex + self.mod_con
+        if self.player_class == "Monk":
+            return 10 + self.mod_dex + self.mod_wis
+        return 10 + self.mod_dex
 
     @property
     def passive_perception(self) -> int:
-        """10 + mod_SAB + prof_bonus se Percepção em skill_profs."""
-        bonus = self.prof_bonus if "Percepção" in self.skill_profs else 0
-        return 10 + self.mod_sab + bonus
+        """10 + mod_SAB + prof_bonus se Perception em skill_profs."""
+        bonus = self.prof_bonus if "Perception" in canonizar_pericias(self.skill_profs) else 0
+        return 10 + self.mod_wis + bonus
 
     # ── Operações ────────────────────────────────────────────────────────────
 
@@ -237,7 +252,7 @@ class PlayerCharacter:
 
         Meio caminho entre neutro e cravado (±50): longe o bastante pra o mundo
         já te tratar como o que você disse ser, perto o bastante pra dois ou três
-        atos contrários te moverem. Declarar "Leal e Bom" e agir como monstro
+        atos contrários te moverem. Declarar "Lawful Good" e agir como monstro
         DEVE te levar pro outro lado — senão a ficha vira álibi.
         """
         from engine.alinhamento import EixosAlinhamento, rotulo_para_eixos
@@ -246,7 +261,7 @@ class PlayerCharacter:
         if eixos is None:
             return False
         ordem, moral = eixos
-        self.alinhamento_declarado = rotulo.strip()
+        self.alinhamento_declarado = rotulo
         self.alinhamento_eixos = EixosAlinhamento(moral=moral, ordem=ordem).to_dict()
         return True
 
@@ -346,32 +361,32 @@ class PlayerCharacter:
         Sobrescreve completamente — usa restaurar_features() para repor usos gastos.
         """
         features: dict[str, dict[str, Any]] = {}
-        classe = player_class.lower()
-        sub = player_subclass.lower()
+        classe = (normalizar_classe(player_class) or player_class).lower()
+        sub = em_ingles(player_subclass).lower()
 
-        if "guerreiro" in classe or "fighter" in classe:
+        if classe == "fighter":
             features["action-surge"] = {"nome": "Action Surge", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "curto"}
             features["second-wind"] = {"nome": "Second Wind", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "curto"}
-            if "mestre de batalha" in sub:
-                features["superiority-dice"] = {"nome": "Dados de Superioridade", "disponivel": True, "usos_max": 4, "usos_atual": 4, "restaura": "curto"}
+            if sub == "battle master":
+                features["superiority-dice"] = {"nome": "Superiority Dice", "disponivel": True, "usos_max": 4, "usos_atual": 4, "restaura": "curto"}
 
-        if "barbaro" in classe or "bárbaro" in classe:
-            features["rage"] = {"nome": "Fúria", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "longo"}
-            features["reckless-attack"] = {"nome": "Ataque Imprudente", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+        if classe == "barbarian":
+            features["rage"] = {"nome": "Rage", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "longo"}
+            features["reckless-attack"] = {"nome": "Reckless Attack", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
 
-        if "ladino" in classe or "rogue" in classe:
-            features["sneak-attack"] = {"nome": "Ataque Furtivo", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
-            features["cunning-action"] = {"nome": "Ação Ardilosa", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+        if classe == "rogue":
+            features["sneak-attack"] = {"nome": "Sneak Attack", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["cunning-action"] = {"nome": "Cunning Action", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
 
-        if "paladino" in classe:
-            features["divine-smite"] = {"nome": "Investida Divina", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
-            features["lay-on-hands"] = {"nome": "Imposição de Mãos", "disponivel": True, "usos_max": 15, "usos_atual": 15, "restaura": "longo"}
+        if classe == "paladin":
+            features["divine-smite"] = {"nome": "Divine Smite", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["lay-on-hands"] = {"nome": "Lay on Hands", "disponivel": True, "usos_max": 15, "usos_atual": 15, "restaura": "longo"}
 
-        if "monge" in classe:
+        if classe == "monk":
             features["ki"] = {"nome": "Ki", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "curto"}
 
-        if "mago" in classe or "feiticeiro" in classe:
-            features["arcane-recovery"] = {"nome": "Recuperação Arcana", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "longo"}
+        if classe in ("wizard", "sorcerer"):
+            features["arcane-recovery"] = {"nome": "Arcane Recovery", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "longo"}
 
         self.class_features = features
 
@@ -414,35 +429,35 @@ class PlayerCharacter:
 
         # Subclasse
         if self.player_subclass:
-            linhas.insert(1, f"Subclasse: {self.player_subclass}")
+            linhas.insert(1, f"Subclass: {self.player_subclass}")
 
         # Atributos
         def _m(v: int) -> str:
             return f"+{v}" if v >= 0 else str(v)
         linhas.append(
-            f"FOR {self.str_score}({_m(self.mod_for)}) "
-            f"DES {self.dex_score}({_m(self.mod_des)}) "
+            f"STR {self.str_score}({_m(self.mod_str)}) "
+            f"DEX {self.dex_score}({_m(self.mod_dex)}) "
             f"CON {self.con_score}({_m(self.mod_con)}) "
             f"INT {self.int_score}({_m(self.mod_int)}) "
-            f"SAB {self.wis_score}({_m(self.mod_sab)}) "
-            f"CAR {self.cha_score}({_m(self.mod_car)})"
+            f"WIS {self.wis_score}({_m(self.mod_wis)}) "
+            f"CHA {self.cha_score}({_m(self.mod_cha)})"
         )
         linhas.append(
-            f"Proef +{self.prof_bonus} | CA {self.ca} | Percepção Passiva {self.passive_perception}"
+            f"Prof +{self.prof_bonus} | AC {self.ca} | Perception passiva {self.passive_perception}"
         )
 
         # Saves proficientes
         if self.save_profs:
-            _mods = {"FOR": self.mod_for, "DES": self.mod_des, "CON": self.mod_con,
-                     "INT": self.mod_int, "SAB": self.mod_sab, "CAR": self.mod_car}
+            _mods = {"STR": self.mod_str, "DEX": self.mod_dex, "CON": self.mod_con,
+                     "INT": self.mod_int, "WIS": self.mod_wis, "CHA": self.mod_cha}
             saves = [f"{s}({_m(_mods.get(s, 0) + self.prof_bonus)})" for s in self.save_profs]
             linhas.append(f"Saves: {', '.join(saves)}")
 
         # Perícias proficientes
         if self.skill_profs:
             skills = []
-            for sk in self.skill_profs:
-                attr = _PERICIA_ATRIBUTO.get(sk, "int")
+            for sk in canonizar_pericias(self.skill_profs):
+                attr = ATRIBUTO_DA_PERICIA.get(sk, "int")
                 total = getattr(self, f"mod_{attr}") + self.prof_bonus
                 skills.append(f"{sk}({_m(total)})")
             linhas.append(f"Perícias: {', '.join(skills)}")

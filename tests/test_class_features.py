@@ -208,4 +208,4 @@ def test_nova_sessao_com_subclasse_inicializa_features() -> None:
     )
     # Subclasse passada pelo construtor
     assert "superiority-dice" in wm.class_features
-    assert wm.player_subclass == "Mestre de Batalha"
+    assert wm.player_subclass == "Battle Master"

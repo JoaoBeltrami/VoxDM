@@ -14,7 +14,7 @@ from engine.alinhamento import EixosAlinhamento, atos_conhecidos, compativel
 
 def test_comeca_neutro_e_ato_desconhecido_nao_move():
     e = EixosAlinhamento()
-    assert e.rotulo() == "Neutro"
+    assert e.rotulo() == "True Neutral"
     assert e.aplicar("dar-de-ombros") is False
     assert (e.moral, e.ordem) == (0.0, 0.0)
     assert e.historico == [], "ato inválido não pode entrar no histórico"
@@ -28,9 +28,9 @@ def test_um_ato_hediondo_NAO_define_o_personagem():
     """
     e = EixosAlinhamento()
     e.aplicar("matar_rendido")
-    assert e.rotulo() == "Neutro"
+    assert e.rotulo() == "True Neutral"
     e.aplicar("matar_rendido")
-    assert "Mau" in e.rotulo()
+    assert "Evil" in e.rotulo()
 
 
 def test_mesquinharia_nao_e_maldade():
@@ -39,8 +39,8 @@ def test_mesquinharia_nao_e_maldade():
     e = EixosAlinhamento()
     for _ in range(4):
         e.aplicar("roubar")
-    assert "Caótico" in e.rotulo()
-    assert "Mau" not in e.rotulo()
+    assert "Chaotic" in e.rotulo()
+    assert "Evil" not in e.rotulo()
 
 
 def test_inercia_um_ato_bom_nao_apaga_a_crueldade():
@@ -53,7 +53,7 @@ def test_inercia_um_ato_bom_nao_apaga_a_crueldade():
     e.aplicar("salvar_vida")          # +30 no vocabulário
     ganho = e.moral - antes
     assert 0 < ganho <= 15.0 + 0.01, f"contra a corrente deveria valer metade, veio {ganho}"
-    assert "Mau" in e.rotulo(), "uma boa ação não pode limpar a ficha"
+    assert "Evil" in e.rotulo(), "uma boa ação não pode limpar a ficha"
 
 
 def test_eixos_sao_independentes():
@@ -61,7 +61,7 @@ def test_eixos_sao_independentes():
     e = EixosAlinhamento()
     for _ in range(3):
         e.aplicar("obedecer_autoridade")
-    assert "Leal" in e.rotulo() and "Bom" not in e.rotulo()
+    assert "Lawful" in e.rotulo() and "Good" not in e.rotulo()
 
     f = EixosAlinhamento()
     for _ in range(2):
@@ -103,15 +103,15 @@ def test_roundtrip_de_persistencia():
     volta = EixosAlinhamento.from_dict(d)
     assert (volta.moral, volta.ordem) == (e.moral, e.ordem)
     assert volta.rotulo() == e.rotulo()
-    assert EixosAlinhamento.from_dict(None).rotulo() == "Neutro"
+    assert EixosAlinhamento.from_dict(None).rotulo() == "True Neutral"
 
 
 def test_compatibilidade_para_companions():
     """Distância 4 = ruptura; 2 = atrito; 0 = igual."""
-    assert compativel("Leal e Bom", "Caótico e Mau") == 4
-    assert compativel("Leal e Bom", "Neutro") == 2
-    assert compativel("Caótico e Mau", "Caótico e Mau") == 0
-    assert compativel("Leal e Bom", "Leal e Mau") == 2
+    assert compativel("Lawful Good", "Chaotic Evil") == 4
+    assert compativel("Lawful Good", "True Neutral") == 2
+    assert compativel("Chaotic Evil", "Chaotic Evil") == 0
+    assert compativel("Lawful Good", "Lawful Evil") == 2
 
 
 def test_vocabulario_exposto_para_o_prompt():
@@ -128,10 +128,10 @@ def test_declarado_vira_posicao_inicial_dos_eixos():
     from engine.state.character import PlayerCharacter
 
     pc = PlayerCharacter()
-    assert pc.definir_alinhamento_inicial("Leal e Bom") is True
-    assert pc.alinhamento_declarado == "Leal e Bom"
+    assert pc.definir_alinhamento_inicial("Lawful Good") is True
+    assert pc.alinhamento_declarado == "Lawful Good"
     eixos = EixosAlinhamento.from_dict(pc.alinhamento_eixos)
-    assert eixos.rotulo() == "Leal e Bom"
+    assert eixos.rotulo() == "Lawful Good"
     assert eixos.cravado() is False, (
         "declarar não pode CRAVAR — senão o jogador nasce imune a mudar"
     )
@@ -146,7 +146,7 @@ def test_a_ficha_nao_vira_alibi():
     eixos = EixosAlinhamento.from_dict(pc.alinhamento_eixos)
     eixos.aplicar("matar_rendido")
     eixos.aplicar("matar_rendido")
-    assert "Bom" not in eixos.rotulo(), "declarou Bom, executou rendidos, e seguiu Bom"
+    assert "Good" not in eixos.rotulo(), "declarou Bom, executou rendidos, e seguiu Bom"
 
 
 def test_rotulo_invalido_nao_quebra_a_criacao():
@@ -156,7 +156,7 @@ def test_rotulo_invalido_nao_quebra_a_criacao():
     pc = PlayerCharacter()
     assert pc.definir_alinhamento_inicial("banana") is False
     assert pc.alinhamento_declarado == ""
-    assert EixosAlinhamento.from_dict(pc.alinhamento_eixos).rotulo() == "Neutro"
+    assert EixosAlinhamento.from_dict(pc.alinhamento_eixos).rotulo() == "True Neutral"
 
 
 def test_conversor_aceita_o_que_a_voz_produz():
@@ -165,7 +165,7 @@ def test_conversor_aceita_o_que_a_voz_produz():
 
     assert rotulo_para_eixos("caotico e mau") == (-50.0, -50.0)
     assert rotulo_para_eixos("LEAL E BOM") == (50.0, 50.0)
-    assert rotulo_para_eixos("Neutro") == (0.0, 0.0)
+    assert rotulo_para_eixos("True Neutral") == (0.0, 0.0)
     assert rotulo_para_eixos("") is None
     assert rotulo_para_eixos("qualquer coisa") is None
 
@@ -245,7 +245,7 @@ def test_declarar_bom_e_agir_mal_move_o_eixo_ate_virar():
         aplicar_pos_turno(wm, "Executo o prisioneiro.",
                           "A lâmina desce. [ALINHAMENTO: matar_rendido]")
     eixos = EixosAlinhamento.from_dict(wm.character.alinhamento_eixos)
-    assert "Mau" in eixos.rotulo(), f"declarou Leal e Bom e continua {eixos.rotulo()}"
-    assert wm.character.alinhamento_declarado == "Leal e Bom", (
+    assert "Evil" in eixos.rotulo(), f"declarou Leal e Bom e continua {eixos.rotulo()}"
+    assert wm.character.alinhamento_declarado == "Lawful Good", (
         "o DECLARADO não muda — ele é o que o jogador disse, não o que provou"
     )

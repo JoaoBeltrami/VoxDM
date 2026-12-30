@@ -34,6 +34,7 @@ from typing import Any
 import structlog
 
 from engine.memory.working_memory import WorkingMemory
+from engine.termos import em_ingles
 
 log = structlog.get_logger()
 
@@ -205,7 +206,7 @@ def resumo_manifesto(envelope: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": envelope.get("schema_version"),
         "personagens": [
-            {"nome": p.get("nome", ""), "classe": p.get("classe", ""), "nivel": p.get("nivel", 0)}
+            {"nome": p.get("nome", ""), "classe": em_ingles(p.get("classe", "")), "nivel": p.get("nivel", 0)}
             for p in envelope.get("personagens", [])
         ],
     }

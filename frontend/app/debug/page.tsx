@@ -361,7 +361,7 @@ function CompanionCard({ data }: { data: CompanionData }) {
       </div>
       <div className="flex items-center justify-between text-[10px] text-vox-text-muted">
         <span className="font-mono text-emerald-400">{hp}/{hpMax} HP</span>
-        <span>CA {data.ca}</span>
+        <span>AC {data.ca}</span>
         <span>{data.atq} · {data.dano}</span>
       </div>
     </div>
@@ -579,14 +579,14 @@ function Tab1EstadoVivo({ wm, turno, eventos, historico }: {
                 </div>
               )}
               <div className="grid grid-cols-3 gap-1.5">
-                {([ ["FOR", wm.str_score], ["DES", wm.dex_score], ["CON", wm.con_score],
-                    ["INT", wm.int_score], ["SAB", wm.wis_score], ["CAR", wm.cha_score],
+                {([ ["STR", wm.str_score], ["DEX", wm.dex_score], ["CON", wm.con_score],
+                    ["INT", wm.int_score], ["WIS", wm.wis_score], ["CHA", wm.cha_score],
                 ] as [string, number][]).map(([label, score]) => (
                   <StatBox key={label} label={label} value={score} sub={_mod(score)} />
                 ))}
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
-                {[["CA", wm.ca], ["Prof", `+${wm.prof_bonus}`], ["PP", wm.passive_perception]].map(([k, v]) => (
+                {[["AC", wm.ca], ["Prof", `+${wm.prof_bonus}`], ["PP", wm.passive_perception]].map(([k, v]) => (
                   <div key={String(k)} className="rounded-lg border border-vox-border-subtle bg-vox-bg-base p-1.5">
                     <div className="text-[10px] text-vox-text-muted">{k}</div>
                     <div className="font-bold text-vox-text-secondary">{v}</div>

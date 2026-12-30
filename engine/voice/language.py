@@ -19,6 +19,8 @@ from enum import StrEnum
 
 import structlog
 
+from engine.termos import ATRIBUTOS, CONDICOES, RACAS, TIPOS_DE_DANO
+
 log = structlog.get_logger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -55,6 +57,10 @@ _TERMOS_DND_NEUTROS: frozenset[str] = frozenset({
     "shortsword", "longsword", "rapier", "crossbow", "shield",
     # Monstros comuns
     "goblin", "orc", "troll", "dragon", "vampire", "zombie",
+    # Atributos, condições, raças e tipos de dano (fonte: engine/termos.py)
+    *(p for t in (ATRIBUTOS, CONDICOES, RACAS, TIPOS_DE_DANO) for v in t.values()
+      for p in v.lower().split()),
+    "advantage", "disadvantage", "save", "saving", "throw", "check",
 })
 
 # Palavras funcionais comuns em PT-BR (artigos, pronomes, preposições, verbos).

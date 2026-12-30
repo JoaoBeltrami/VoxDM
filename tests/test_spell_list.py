@@ -76,20 +76,20 @@ class TestSpellsDaClasse:
 
     def test_bola_de_fogo_no_mago(self):
         """Fireball é obrigatória para Mago."""
-        nomes = [s.nome_pt for s in spells_da_classe("mago")]
-        assert "Bola de Fogo" in nomes
+        nomes = [s.nome_en for s in spells_da_classe("mago")]
+        assert "Fireball" in nomes
 
     def test_missil_magico_no_mago(self):
-        nomes = [s.nome_pt for s in spells_da_classe("mago")]
-        assert "Míssil Mágico" in nomes
+        nomes = [s.nome_en for s in spells_da_classe("mago")]
+        assert "Magic Missile" in nomes
 
     def test_chama_sagrada_no_clerigo(self):
-        nomes = [s.nome_pt for s in spells_da_classe("clérigo")]
-        assert "Chama Sagrada" in nomes
+        nomes = [s.nome_en for s in spells_da_classe("clérigo")]
+        assert "Sacred Flame" in nomes
 
     def test_explosao_eldritch_no_bruxo(self):
-        nomes = [s.nome_pt for s in spells_da_classe("bruxo")]
-        assert "Explosão Eldritch" in nomes
+        nomes = [s.nome_en for s in spells_da_classe("bruxo")]
+        assert "Eldritch Blast" in nomes
 
 
 # ── Testes: spells_por_nivel ───────────────────────────────────────────────────
@@ -209,14 +209,14 @@ class TestWorkingMemorySpells:
         assert wm.spells_conhecidas == []
 
     def test_spells_conhecidas_passadas(self):
-        """WorkingMemory deve preservar spells_conhecidas passadas."""
+        """Nome PT de cliente antigo entra, e sai em inglês, na mesma ordem."""
         from engine.memory.working_memory import WorkingMemory
         spells = ["Bola de Fogo", "Míssil Mágico", "Raio de Gelo"]
         wm = WorkingMemory.nova_sessao(
             "drevamor", "Drevamor", session_id="test-002",
             player_spells=spells,
         )
-        assert wm.spells_conhecidas == spells
+        assert wm.spells_conhecidas == ["Fireball", "Magic Missile", "Ray of Frost"]
 
     def test_spells_conhecidas_none_resulta_em_vazio(self):
         """player_spells=None não deve quebrar — resulta em lista vazia."""
@@ -273,7 +273,8 @@ class TestPromptInjecao:
         contexto = self._criar_contexto(["Bola de Fogo"])
         msgs = montar_mensagens(contexto, master_system_override="System placeholder.")
         system = msgs[0]["content"]
-        assert "Bola de Fogo" in system
+        assert "Fireball" in system
+        assert "Bola de Fogo" not in system
 
     def test_prompt_sem_spells_nao_tem_secao(self):
         """Se spells_conhecidas vazio (Guerreiro), prompt NÃO deve ter a seção."""
@@ -361,9 +362,9 @@ class TestCantripsInvariantes:
 
     def test_mago_tem_danca_das_luzes_e_nao_entry_corrompido(self):
         """Regressão direta: o slot corrompido virou 'Dança das Luzes'."""
-        nomes = [s.nome_pt for s in spells_por_nivel("mago", 0)]
-        assert "Dança das Luzes" in nomes
-        assert "Taumaturgia do Mago" not in nomes
+        nomes = [s.nome_en for s in spells_por_nivel("mago", 0)]
+        assert "Dancing Lights" in nomes
+        assert len(nomes) == len(set(nomes))
 
 
 # ── spell_e_ofensiva — magia de dano detectada pela desc_curta (01/07) ─────────

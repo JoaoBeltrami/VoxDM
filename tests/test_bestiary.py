@@ -82,11 +82,11 @@ def test_fmt_cr_fracoes_e_inteiros():
 def test_normalizar_monstro_campos_essenciais():
     bloco = _normalizar_monstro(_GOBLIN)
     assert "Goblin" in bloco
-    assert "CA 15" in bloco
-    assert "PV 7" in bloco
+    assert "AC 15" in bloco
+    assert "HP 7" in bloco
     assert "CR 1/4" in bloco
     assert "50 XP" in bloco
-    assert "FOR 8 DES 14" in bloco
+    assert "STR 8 DEX 14" in bloco
     assert "Scimitar +4" in bloco
     assert "1d6+2 Slashing" in bloco
     assert "Nimble Escape" in bloco

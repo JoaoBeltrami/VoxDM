@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PersonagemConfig, SpellSlot } from "@/lib/api";
 import type { RolagemLog } from "@/hooks/useGameSession";
-import { nivelDaSpell } from "@/lib/spells";
+import { ATRIBUTO_DA_PERICIA, canonizarPericia } from "@/lib/pericias";
+import { canonizarMagia, nivelDaSpell } from "@/lib/spells";
 import { Card, HpBar } from "@/components/ui";
 
 interface Props {
@@ -67,32 +68,23 @@ type Dado = typeof DADOS_DND[number];
 const MAX_ITENS = 20;
 
 const CONDICOES_DND = [
-  "Amedrontado", "Agarrado", "Atordoado", "Cego",
-  "Envenenado", "Exausto", "Incapacitado", "Invisível",
-  "Paralisado", "Petrificado", "Prone", "Surdo",
+  "Frightened", "Grappled", "Stunned", "Blinded",
+  "Poisoned", "Exhaustion", "Incapacitated", "Invisible",
+  "Paralyzed", "Petrified", "Prone", "Deafened",
 ];
 
 const SCORES_DISPLAY = [
-  { key: "str_score" as const, abrev: "FOR" },
-  { key: "dex_score" as const, abrev: "DES" },
+  { key: "str_score" as const, abrev: "STR" },
+  { key: "dex_score" as const, abrev: "DEX" },
   { key: "con_score" as const, abrev: "CON" },
   { key: "int_score" as const, abrev: "INT" },
-  { key: "wis_score" as const, abrev: "SAB" },
-  { key: "cha_score" as const, abrev: "CAR" },
+  { key: "wis_score" as const, abrev: "WIS" },
+  { key: "cha_score" as const, abrev: "CHA" },
 ];
 
 const SCORE_KEY_TO_SAVE: Record<string, string> = {
-  str_score: "FOR", dex_score: "DES", con_score: "CON",
-  int_score: "INT", wis_score: "SAB", cha_score: "CAR",
-};
-
-const PERICIA_SCORE: Record<string, keyof PersonagemConfig> = {
-  "Acrobacia": "dex_score", "Adestrar Animais": "wis_score", "Arcanismo": "int_score",
-  "Atletismo": "str_score", "Enganação": "cha_score", "História": "int_score",
-  "Intuição": "wis_score", "Intimidação": "cha_score", "Investigação": "int_score",
-  "Medicina": "wis_score", "Natureza": "int_score", "Percepção": "wis_score",
-  "Atuação": "cha_score", "Persuasão": "cha_score", "Religião": "int_score",
-  "Prestidigitação": "dex_score", "Furtividade": "dex_score", "Sobrevivência": "wis_score",
+  str_score: "STR", dex_score: "DEX", con_score: "CON",
+  int_score: "INT", wis_score: "WIS", cha_score: "CHA",
 };
 
 const TRUST_LABEL: Record<number, string> = { 0: "Neutro", 1: "Amigável", 2: "Confiante", 3: "Aliado" };
@@ -113,12 +105,15 @@ const SLOTS_MEIO_CONJURADOR: number[][] = [
 const SLOTS_BRUXO: [number, number][] = [
   [1,1],[1,2],[2,2],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2],
 ];
-const CONJURADORES_PLENOS = new Set(["Bardo","Clérigo","Druida","Feiticeiro","Mago"]);
-const MEIO_CONJURADORES  = new Set(["Paladino","Ranger"]);
+const CONJURADORES_PLENOS = new Set(["Bard","Cleric","Druid","Sorcerer","Wizard"]);
+const MEIO_CONJURADORES  = new Set(["Paladin","Ranger"]);
+
+// Valor vem da engine em português; é chave, não texto de tela.
+const RESTAURA_EM: Record<string, string> = { curto: "short rest", longo: "long rest", turno: "todo turno" };
 
 function getSlotsPadrao(classe: string, nivel: number): Record<number, SpellSlot> {
   const idx = Math.max(0, Math.min(9, nivel - 1));
-  if (classe === "Bruxo") {
+  if (classe === "Warlock") {
     const [slotNivel, qtd] = SLOTS_BRUXO[idx];
     return { [slotNivel]: { current: qtd, max: qtd } };
   }
@@ -135,7 +130,7 @@ function getSlotsPadrao(classe: string, nivel: number): Record<number, SpellSlot
 }
 
 function ehConjurador(classe: string): boolean {
-  return CONJURADORES_PLENOS.has(classe) || MEIO_CONJURADORES.has(classe) || classe === "Bruxo";
+  return CONJURADORES_PLENOS.has(classe) || MEIO_CONJURADORES.has(classe) || classe === "Warlock";
 }
 
 // ── XP thresholds (SRD 5e) ───────────────────────────────────────────────────
@@ -357,9 +352,9 @@ export function CharacterSheet({
   // ── Hit Dice ──────────────────────────────────────────────────────────────
   const hitDiceType = (() => {
     const HD: Record<string, number> = {
-      "Bárbaro": 12, "Guerreiro": 10, "Paladino": 10, "Ranger": 10,
-      "Bardo": 8, "Clérigo": 8, "Druida": 8, "Monge": 8, "Ladino": 8, "Bruxo": 8,
-      "Feiticeiro": 6, "Mago": 6,
+      "Barbarian": 12, "Fighter": 10, "Paladin": 10, "Ranger": 10,
+      "Bard": 8, "Cleric": 8, "Druid": 8, "Monk": 8, "Rogue": 8, "Warlock": 8,
+      "Sorcerer": 6, "Wizard": 6,
     };
     return HD[player_class ?? ""] ?? 8;
   })();
@@ -377,13 +372,13 @@ export function CharacterSheet({
     const novoHD = hitDiceAtual - 1;
     setHpAtual(novoHP); onSyncHP?.(novoHP);
     setHitDiceAtual(novoHD); onSyncHitDice?.(novoHD);
-    onRolar?.(`[Descanso Curto: d${hitDiceType}+${fmodNum(con_score)} = ${cura} HP recuperados]`);
+    onRolar?.(`[Short Rest: d${hitDiceType}+${fmodNum(con_score)} = ${cura} HP recuperados]`);
   };
 
   // ── Descanso ──────────────────────────────────────────────────────────────
   const descansoCurto = () => {
     // Bruxo recupera todos os spell slots no descanso curto
-    if (player_class === "Bruxo") {
+    if (player_class === "Warlock") {
       const novosSlots: Record<number, SpellSlot> = {};
       for (const [k, v] of Object.entries(spellSlots)) {
         novosSlots[Number(k)] = { ...v, current: v.max };
@@ -409,8 +404,8 @@ export function CharacterSheet({
     // Death saves: reset
     setDeathSaves({ successes: 0, failures: 0, stable: false });
     onSyncDeathSaves?.({ successes: 0, failures: 0, stable: false });
-    // Condições: limpar "Exausto" (simplificado)
-    const semExausto = condicoes.filter(c => c !== "Exausto");
+    // Condições: limpar "Exhaustion" (simplificado)
+    const semExausto = condicoes.filter(c => c !== "Exhaustion");
     if (semExausto.length !== condicoes.length) { setCondicoes(semExausto); onSyncConditions?.(semExausto); }
   };
 
@@ -745,28 +740,28 @@ export function CharacterSheet({
           {/* Hit Dice + Descanso */}
           <div className="mb-3 border-b border-vox-border-subtle pb-3">
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-vox-text-secondary">Dados de Vida (d{hitDiceType})</span>
+              <span className="text-vox-text-secondary">Hit Dice (d{hitDiceType})</span>
               <span className="text-vox-text-muted">{hitDiceAtual}/{player_level}</span>
             </div>
             <div className="flex gap-1.5">
               <button onClick={usarHitDice}
                 disabled={hitDiceAtual <= 0 || hpAtual >= hpMax}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-violet-500 hover:text-violet-300 disabled:opacity-30"
-                title="Usa 1 HD, rola e recupera HP (Descanso Curto)"
+                title="Usa 1 HD, rola e recupera HP (Short Rest)"
               >
                 Usar HD
               </button>
               <button onClick={descansoCurto}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-amber-500 hover:text-amber-300"
-                title="Descanso Curto — recupera slots do Bruxo"
+                title="Short Rest — recupera slots do Warlock"
               >
-                Desc. Curto
+                Short Rest
               </button>
               <button onClick={descansoLongo}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-emerald-500 hover:text-emerald-300"
-                title="Descanso Longo — restaura HP, HD e todos os slots"
+                title="Long Rest — restaura HP, HD e todos os slots"
               >
-                Desc. Longo
+                Long Rest
               </button>
             </div>
           </div>
@@ -825,7 +820,7 @@ export function CharacterSheet({
                 const classeLower = (player_class ?? "").toLowerCase();
                 const porNivel: Record<number, string[]> = {};
                 const semNivel: string[] = [];
-                for (const nome of knownSpells) {
+                for (const nome of new Set(knownSpells.map(canonizarMagia))) {
                   const lv = nivelDaSpell(nome, classeLower);
                   if (lv === null) { semNivel.push(nome); continue; }
                   if (!porNivel[lv]) porNivel[lv] = [];
@@ -843,7 +838,7 @@ export function CharacterSheet({
                         <div key={lv}>
                           <div className="mb-1 flex items-center gap-2">
                             <span className="text-[10px] font-semibold text-vox-text-muted">
-                              {lv === 0 ? "Truques" : `Nível ${lv}`}
+                              {lv === 0 ? "Cantrips" : `Nível ${lv}`}
                             </span>
                             {/* Indicador de slots para magias com nível > 0 */}
                             {lv > 0 && slotNivel && (
@@ -1008,15 +1003,15 @@ export function CharacterSheet({
                   })}
                 </div>
                 <div className="flex items-center gap-3 text-xs text-vox-text-muted">
-                  <span>CA {10 + fmodNum(dex_score)}</span>
-                  <span>Proef +{profBon}</span>
+                  <span>AC {10 + fmodNum(dex_score)}</span>
+                  <span>Prof +{profBon}</span>
                 </div>
                 {skill_profs.length > 0 && (
                   <div>
                     <p className="mb-1 text-[10px] uppercase tracking-wider text-vox-text-muted">Perícias</p>
                     <div className="space-y-0.5">
-                      {skill_profs.map(sk => {
-                        const scoreKey = PERICIA_SCORE[sk] as string ?? "int_score";
+                      {Array.from(new Set(skill_profs.map(canonizarPericia))).map(sk => {
+                        const scoreKey: string = ATRIBUTO_DA_PERICIA[sk] ?? "int_score";
                         const sv = scoreMap[scoreKey] ?? 10;
                         const total = fmodNum(sv) + profBon;
                         return (
@@ -1096,7 +1091,7 @@ export function CharacterSheet({
                   return (
                     <div
                       key={fid}
-                      title={feat.restaura ? `Restaura: descanso ${feat.restaura}` : undefined}
+                      title={feat.restaura ? `Restaura: ${RESTAURA_EM[feat.restaura] ?? feat.restaura}` : undefined}
                       className={`
                         flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium
                         transition-all

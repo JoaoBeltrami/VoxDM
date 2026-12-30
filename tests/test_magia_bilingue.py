@@ -50,10 +50,10 @@ def test_os_dois_idiomas_dao_a_MESMA_mecanica():
 
 def test_deteccao_aceita_os_dois_idiomas():
     ficha = ["Armadura de Hex", "Curar Ferimentos", "Bola de Fogo"]
-    assert detectar_conjuracao("eu uso Hex no bandido", ficha) == "Armadura de Hex"
-    assert detectar_conjuracao("eu uso Armadura de Hex", ficha) == "Armadura de Hex"
-    assert detectar_conjuracao("uso Cure Wounds", ficha) == "Curar Ferimentos"
-    assert detectar_conjuracao("casto Fireball", ficha) == "Bola de Fogo"
+    assert detectar_conjuracao("eu uso Hex no bandido", ficha) == "Hex"
+    assert detectar_conjuracao("eu uso Armadura de Hex", ficha) == "Hex"
+    assert detectar_conjuracao("uso Cure Wounds", ficha) == "Cure Wounds"
+    assert detectar_conjuracao("casto Fireball", ficha) == "Fireball"
 
 
 def test_o_idioma_nao_afrouxa_a_regra_da_declaracao():

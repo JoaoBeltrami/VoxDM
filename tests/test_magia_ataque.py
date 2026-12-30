@@ -66,13 +66,13 @@ def test_a_linha_manda_narrar_o_efeito_nao_o_numero():
     assert "Narre o efeito, não o número" in r["contexto"]
 
 
-def test_tipo_de_dano_sai_em_portugues():
-    """A tabela é do SRD em inglês; a linha vai pro Mestre, que narra em PT-BR."""
+def test_tipo_de_dano_sai_em_ingles():
+    """O fato da engine é em inglês; traduzir pra prosa é trabalho do Mestre."""
     wm = _wm()
     r = resolver_ataque_de_magia(
         wm, "Raio de Fogo", "g1", d20=18, nome_en="Fire Bolt", rng=random.Random(1)
     )
-    assert "fogo" in r["contexto"] and "fire" not in r["contexto"]
+    assert "de dano fire" in r["contexto"]
 
 
 # ── O que NÃO deve resolver ──────────────────────────────────────────────────

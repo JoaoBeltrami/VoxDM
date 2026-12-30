@@ -320,6 +320,7 @@ from engine.combat.morte import (
 from engine.combat.turn_control import avaliar_acao_jogador
 from engine.magic.casting import detectar_conjuracao
 from engine.magic.economia import gastar_recurso_da_magia
+from engine.magic.nomes_magia import canonizar_magia, magia_citada
 from engine.magic.resolucao import (
     bloco_mecanico_local,
     consumir_slot_da_magia,
@@ -491,14 +492,14 @@ def _resolver_ataque_engine(
             "(O COMBATE ACABOU neste golpe — não sobrou inimigo de pé. Narre o "
             "desfecho da luta e devolva a cena ao normal: nada de próximo turno, "
             "de iniciativa, nem de inimigo agindo. NÃO invente nem repita "
-            "números crus de rolagem/CA/HP — são finais. 2-4 frases, deixe o "
+            "números crus de rolagem/AC/HP — são finais. 2-4 frases, deixe o "
             "silêncio depois da briga pesar.)\n"
             + str(_res.get("contexto", ""))
         )
     return (
         "(Narre este turno de combate dando corpo às decisões da "
         "ENGINE abaixo. NÃO invente nem repita números crus de "
-        "rolagem/CA/HP — são finais. " + _instrucao_tier + ")\n"
+        "rolagem/AC/HP — são finais. " + _instrucao_tier + ")\n"
         + str(_res.get("contexto", ""))
     )
 
@@ -1233,7 +1234,7 @@ async def _beat_turno_inimigo(
             f"fale por {nome_pj}, e NUNCA escreva 'o jogador' (refira-se sempre "
             f"a {nome_pj} pelo nome ou em 2ª pessoa).\n"
             f"{wm.para_texto()}\n"
-            f"CA de {nome_pj}: {wm.ca}. HP: {wm.player_hp}/{wm.player_hp_max}.\n"
+            f"AC de {nome_pj}: {wm.ca}. HP: {wm.player_hp}/{wm.player_hp_max}.\n"
             + (
                 "=== JÁ RESOLVIDO PELA ENGINE ===" + chr(10) + _fato_inimigos + chr(10)
                 + "Narre EXATAMENTE isto. NÃO role nada e NÃO emita [DANO:] — o dano "
@@ -2657,7 +2658,9 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             # Reforço: verbo sem nome reconhecido na ficha ainda
                             # pode ser conjuração (o jogador diz "lanço algo pra
                             # curar"). A validação contra a ficha continua abaixo.
-                            nome_magia = extrair_nome_magia(texto_jogador)
+                            nome_magia = canonizar_magia(
+                                extrair_nome_magia(texto_jogador) or ""
+                            ) or None
                         if nome_magia:
                             # Bug #5: valida ANTES de decrementar slot. Se o jogador grita
                             # "lanço bola de fogo" sem ter selecionado essa magia na criação,
@@ -2666,7 +2669,9 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                             # cadastradas) e a magia NÃO está na lista, pula tudo — busca,
                             # injeção e decremento. O LLM ainda recebe a fala via contexto
                             # geral e nega narrativamente.
-                            spells_lower = {s.lower() for s in sessao.spells_conhecidas}
+                            spells_lower = {
+                                canonizar_magia(s).lower() for s in sessao.spells_conhecidas
+                            }
                             magia_conhecida = (
                                 not spells_lower  # personagem não-conjurador / sem lista
                                 or nome_magia.lower() in spells_lower
@@ -3497,13 +3502,10 @@ async def handle_game_ws(websocket: WebSocket, session_id: str) -> None:
                 # (perder slot por falso positivo é pior que não perder por falso negativo).
                 if sessao.spell_pending:
                     nome_pending, nivel_pending = sessao.spell_pending
-                    resposta_lower = resposta_limpa.lower()
-                    primeira_palavra = nome_pending.lower().split()[0] if nome_pending else ""
-                    # Confirma cast se nome completo ou primeira palavra significativa aparece
-                    # na resposta (>3 chars evita "de", "a", "o", "um" gerando falso positivo).
-                    if (nome_pending and nome_pending.lower() in resposta_lower) or (
-                        len(primeira_palavra) > 3 and primeira_palavra in resposta_lower
-                    ):
+                    # `magia_citada` aceita o nome nos dois idiomas: o Mestre é
+                    # instruído a dizer "Fireball", mas se escorregar pro PT o
+                    # slot continua sendo cobrado.
+                    if magia_citada(nome_pending, resposta_limpa):
                         from engine.magic.slot_tracker import decrementar_slot
                         slot_ok = decrementar_slot(sessao.working_mem, nivel_pending)
                         if not slot_ok:

@@ -53,7 +53,7 @@ def test_nova_sessao_atributos_personagem():
         int_score=10, wis_score=12, cha_score=8,
     )
     assert wm.player_name == "Aldric"
-    assert wm.player_class == "Guerreiro"
+    assert wm.player_class == "Fighter"
     assert wm.player_level == 5
     assert wm.str_score == 16
 
@@ -77,7 +77,7 @@ def test_nova_sessao_hit_dice_por_classe():
 ])
 def test_modificadores_corretos(score: int, expected_mod: int):
     wm = _wm(str_score=score)
-    assert wm.mod_for == expected_mod
+    assert wm.mod_str == expected_mod
 
 
 @pytest.mark.parametrize("nivel,expected_prof", [
@@ -311,13 +311,13 @@ def test_para_texto_contem_hp():
 def test_para_texto_contem_atributos():
     wm = _wm(str_score=16, dex_score=14)
     texto = wm.para_texto()
-    assert "FOR 16" in texto
-    assert "DES 14" in texto
+    assert "STR 16" in texto
+    assert "DEX 14" in texto
 
 def test_para_texto_contem_percep_passiva():
     wm = _wm(wis_score=12)
     texto = wm.para_texto()
-    assert "Percepção Passiva" in texto
+    assert "Perception passiva" in texto
 
 def test_para_texto_combate_ativo():
     wm = _wm()
@@ -369,7 +369,7 @@ def test_para_texto_personagem_com_nome():
     wm = _wm(player_name="Lyra", player_class="Maga", player_race="Elfa")
     texto = wm.para_texto()
     assert "Lyra" in texto
-    assert "Maga" in texto
+    assert "Wizard" in texto
     assert "Elfa" in texto
 
 
@@ -518,7 +518,7 @@ def test_popular_iniciativa_rola_d20_de_verdade():
     o teste determinístico.
     """
     import random as _r
-    wm = _wm(dex_score=12)  # mod_des = +1
+    wm = _wm(dex_score=12)  # mod_dex = +1
     wm.entrar_combate()
     wm.registrar_inimigo("goblin-1", "Goblin 1")
     wm.registrar_inimigo("ogro", "Ogro")
@@ -741,7 +741,7 @@ def test_para_texto_companions_vivo():
     assert "Aliados:" in texto
     assert "Lyssa" in texto
     # fora de combate: sem stats completos
-    assert "CA 15" not in texto
+    assert "AC 15" not in texto
     assert "atq +4" not in texto
     assert "1d8" not in texto
     # estado de saúde em fração — 17/25 = 68%, acima de 60%, portanto "saudável"
@@ -759,7 +759,7 @@ def test_para_texto_companions_vivo_em_combate():
     assert "Lyssa" in texto
     assert "hireling" in texto
     assert "HP 17/25" in texto
-    assert "CA 15" in texto
+    assert "AC 15" in texto
     assert "atq +4" in texto
     assert "1d8" in texto
 
@@ -781,7 +781,7 @@ def test_para_texto_companion_morto():
     wm.entrar_combate()
     texto_combate = wm.para_texto()
     # Bloco "Aliados:" não deve aparecer — companion está morto, não há aliados ativos
-    assert "CA 15" not in texto_combate  # stats de aliado morto nunca chegam ao LLM
+    assert "AC 15" not in texto_combate  # stats de aliado morto nunca chegam ao LLM
     assert "HP 0/" not in texto_combate
 
 
@@ -813,8 +813,8 @@ def test_para_texto_multiplos_companions_em_combate():
     texto = wm.para_texto()
     assert "Lyssa" in texto
     assert "Lobo" in texto
-    assert "CA 15" in texto
-    assert "CA 13" in texto
+    assert "AC 15" in texto
+    assert "AC 13" in texto
     # em combate usa bullet-list por linha
     assert "- " in texto
 

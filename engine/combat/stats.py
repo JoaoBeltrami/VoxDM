@@ -2,37 +2,41 @@
 Stats numéricos de inimigo p/ combate autoritativo (task 3).
 
 Por que existe: o resolver (task 2) precisa de CA/HP numéricos por inimigo, mas o
-    bestiário (engine/bestiary) entrega só a FICHA em texto ("CA 16 | PV 11 ...").
+    bestiário (engine/bestiary) entrega só a FICHA em texto ("AC 16 | HP 11 ...").
     Este módulo PARSEIA a ficha SRD quando existe e cai num DEFAULT por CR baixo
     quando não — o híbrido decidido em 19/06 ([[roadmap_combate_engine]]).
-Dependências: nenhuma (regex puro, sem I/O).
+Dependências: `engine.termos` (regex puro, sem I/O).
 Armadilha: parse exige CA E PV na ficha; sem os dois, retorna None e o chamador
     usa o default — nunca um inimigo sem CA/HP (quebraria o resolver).
 
 Exemplo:
-    s = stats_inimigo(ficha="Guard — ... CA 16 | PV 11 (2d8) ... Ataques: Spear +3")
+    s = stats_inimigo(ficha="Guard — ... AC 16 | HP 11 (2d8) ... Ataques: Spear +3")
     # → StatsInimigo(ca=16, hp_max=11, atk_bonus=3, dano_dado="1d6", dano_bonus=1)
 """
 
 import re
 from dataclasses import dataclass, field
 
-_RE_CA = re.compile(r"\bCA\s*(\d+)", re.IGNORECASE)
-_RE_PV = re.compile(r"\bPV\s*(\d+)", re.IGNORECASE)
+from engine.termos import em_ingles
+
+_RE_CA = re.compile(r"\b(?:AC|CA)\s*(\d+)", re.IGNORECASE)
+_RE_PV = re.compile(r"\b(?:HP|PV)\s*(\d+)", re.IGNORECASE)
 # Primeiro bônus de ataque após "Ataques:" (ex: "Ataques: Spear +3")
 _RE_ATK = re.compile(r"Ataques?:[^.\n]*?\+(\d+)", re.IGNORECASE)
 # Dado de dano em qualquer lugar (ex: "1d6+1", "2d8"); bônus opcional
 _RE_DANO = re.compile(r"(\d+d\d+)\s*(?:\+\s*(\d+))?", re.IGNORECASE)
 
-# Atributos na ficha do bestiário: "FOR 16 (+3) DES 12 (+1) CON 17 (+3) ...".
+# Atributos na ficha do bestiário: "STR 16 (+3) DEX 12 (+1) CON 17 (+3) ...".
 # É o formato que `ingestor/rules_loader.py` escreve, então o parse casa com a
 # fonte real e não com um formato imaginado.
 _SIGLAS_ATRIBUTO: dict[str, str] = {
-    "FOR": "for", "DES": "des", "CON": "con",
-    "INT": "int", "SAB": "sab", "CAR": "car",
+    "STR": "str", "DEX": "dex", "CON": "con",
+    "INT": "int", "WIS": "wis", "CHA": "cha",
+    # Bestiário já ingerido no Qdrant e módulo antigo seguem em português.
+    "FOR": "str", "DES": "dex", "SAB": "wis", "CAR": "cha",
 }
 _RE_ATRIBUTO = re.compile(
-    r"\b(FOR|DES|CON|INT|SAB|CAR)\s+(\d+)\s*\(\s*([+-]?\d+)\s*\)",
+    r"\b(STR|DEX|CON|INT|WIS|CHA|FOR|DES|SAB|CAR)\s+(\d+)\s*\(\s*([+-]?\d+)\s*\)",
     re.IGNORECASE,
 )
 
@@ -60,7 +64,7 @@ class StatsInimigo:
     atk_bonus: int
     dano_dado: str       # ex "1d6"
     dano_bonus: int
-    # MODIFICADORES de atributo (for/des/con/int/sab/car). Vazio = desconhecido.
+    # MODIFICADORES de atributo (str/dex/con/int/wis/cha). Vazio = desconhecido.
     #
     # ATRIBUTOS-DO-INIMIGO (09/08): até aqui `StatsInimigo` não tinha nenhum, e
     # a consequência era invisível mas grande — o inimigo rolava d20 PURO na
@@ -70,13 +74,13 @@ class StatsInimigo:
     mods: dict[str, int] = field(default_factory=dict)
 
     def mod(self, atributo: str) -> int:
-        """Modificador do atributo ('des', 'con'…). 0 quando a ficha não diz.
+        """Modificador do atributo ('dex', 'con'…). 0 quando a ficha não diz.
 
         Zero é o valor honesto pra ausência: é o mesmo que a engine já usava
         implicitamente quando rolava puro, então nada regride — o que muda é que
         a ficha COM atributo passa a valer.
         """
-        return int(self.mods.get(str(atributo or "").strip().lower(), 0))
+        return int(self.mods.get(em_ingles(atributo).lower(), 0))
 
 
 # Inimigo genérico CR ~1/8 (guarda/bandido/lacaio) — usado quando a ficha SRD não

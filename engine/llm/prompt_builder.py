@@ -30,6 +30,7 @@ from engine.llm.types import (
     ContextoMontado,
     SecretVisivel,
 )
+from engine.magic.nomes_magia import canonizar_magias
 from engine.magic.spell_list import nivel_da_spell
 from engine.memory.item_authority import nota_item_ausente
 
@@ -287,7 +288,7 @@ def _carregar_combat() -> str | None:
 
 
 def _carregar_saves() -> str | None:
-    """Guia de salvaguardas — com hot reload. None se ausente."""
+    """Guia de saves — com hot reload. None se ausente."""
     return _ler_prompt(_SAVES_PATH)
 
 
@@ -1117,10 +1118,10 @@ def montar_mensagens(
     wm_texto = contexto.working_memory.para_texto(incluir_dialogo=False)
     player_subclass = getattr(contexto.working_memory, "player_subclass", "")
     if player_subclass:
-        # Insere "Subclasse: X" logo após a linha "Personagem: ..." no para_texto()
+        # Insere "Subclass: X" logo após a linha "Personagem: ..." no para_texto()
         wm_texto = wm_texto.replace(
             "\nLocal:",
-            f"\nSubclasse: {player_subclass}\nLocal:",
+            f"\nSubclass: {player_subclass}\nLocal:",
             1,
         )
     secoes.append(wm_texto)
@@ -1422,15 +1423,15 @@ def montar_mensagens(
     if getattr(contexto.working_memory, "player_hp", 1) <= 0:
         if getattr(contexto.working_memory, "death_policy", "narrativo") == "mortal":
             secoes.append(
-                "\n=== O PERSONAGEM ESTÁ A 0 PV — PROTOCOLO MORTAL ===\n"
-                "Conduza salvaguardas contra a morte: peça d20 ao jogador "
+                "\n=== O PERSONAGEM ESTÁ A 0 HP — PROTOCOLO MORTAL ===\n"
+                "Conduza os death saves: peça d20 ao jogador "
                 "(10+ = sucesso; 3 sucessos estabiliza, 3 falhas = MORTE REAL). "
                 "Narre com peso e finalidade — sem milagre barato. Inimigos podem "
                 "ignorá-lo caído ou tentar executá-lo (1 falha automática por golpe)."
             )
         else:
             secoes.append(
-                "\n=== O PERSONAGEM CAIU A 0 PV — DERROTA COM CUSTO ===\n"
+                "\n=== O PERSONAGEM CAIU A 0 HP — DERROTA COM CUSTO ===\n"
                 "NÃO o mate. Narre a derrota com custo CONCRETO: captura, perda de "
                 "item ([PERDEU: item]), resgate por aliado com dívida, ou cicatriz "
                 "permanente ([CICATRIZ: texto]). Aplique [CURA: +1] ao retomar a "
@@ -1551,7 +1552,7 @@ def montar_mensagens(
         classe_attr = getattr(contexto.working_memory, "player_class", "")
         truques: list[str] = []
         por_nivel: dict[int, list[str]] = {}
-        for nome in spells_conhecidas:
+        for nome in canonizar_magias(spells_conhecidas, classe_attr):
             nivel = nivel_da_spell(nome, classe_attr)
             if nivel == 0:
                 truques.append(nome)
@@ -1562,7 +1563,7 @@ def montar_mensagens(
                 por_nivel.setdefault(99, []).append(nome)
         linhas: list[str] = []
         if truques:
-            linhas.append(f"Truques: {', '.join(truques)}")
+            linhas.append(f"Cantrips: {', '.join(truques)}")
         for nivel_k in sorted(k for k in por_nivel if k != 99):
             linhas.append(f"Nível {nivel_k}: {', '.join(por_nivel[nivel_k])}")
         if 99 in por_nivel:
@@ -1571,6 +1572,7 @@ def montar_mensagens(
             "\n=== MAGIAS CONHECIDAS DO PERSONAGEM ===\n"
             + "\n".join(linhas)
             + "\nO personagem SOMENTE conhece as magias acima. "
+            "Diga o nome em inglês, exatamente como está na lista; nunca traduza. "
             "Se tentar conjurar outra, narre educadamente que não a domina."
         )
         log.info("spells_conhecidas_injetadas", total=len(spells_conhecidas))

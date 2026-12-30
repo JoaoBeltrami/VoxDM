@@ -151,7 +151,7 @@ def test_a_lista_da_autoridade_mantem_as_formas_acentuadas():
 # ══ QDRANT-NO-CAMINHO-DA-MAGIA-1 ═════════════════════════════════════════════
 
 
-def test_o_bloco_mecanico_sai_da_tabela_local_e_em_portugues():
+def test_o_bloco_mecanico_sai_da_tabela_local_e_em_ingles():
     from engine.magic.resolucao import bloco_mecanico_local
 
     wm = WorkingMemory.nova_sessao(
@@ -161,12 +161,12 @@ def test_o_bloco_mecanico_sai_da_tabela_local_e_em_portugues():
     wm.character.int_score = 18
     d = bloco_mecanico_local("Bola de Fogo", wm)
     assert d["nivel"] == 3
-    assert d["escola"] == "Evocação"
+    assert d["escola"] == "Evocation"
     assert "pés" in d["alcance"], d["alcance"]
-    assert "fogo" in d["dano"], d["dano"]
+    assert "fire" in d["dano"].lower(), d["dano"]
     # A CD é a REAL do conjurador (8 + prof 3 + INT 4), coisa que a versão do
     # Qdrant nunca teve: ela transcrevia um número de texto.
-    assert "CD 15" in d["cd_save"], d["cd_save"]
+    assert "DC 15" in d["cd_save"], d["cd_save"]
 
 
 def test_sem_personagem_a_CD_e_omitida_em_vez_de_inventada():

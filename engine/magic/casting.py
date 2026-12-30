@@ -18,14 +18,16 @@ universal futuro pode usar OUTRA lógica por sistema — um sistema sem "conjura
 
 Exemplo:
     detectar_conjuracao("eu uso Hex no bandido", ["Hex"])      # → "Hex"
-    detectar_conjuracao("vou cantar Bênção", ["Bênção"])       # → "Bênção"
-    detectar_conjuracao("a luz da tocha tremeluz", ["Luz"])    # → None
+    detectar_conjuracao("vou cantar Bênção", ["Bless"])        # → "Bless"
+    detectar_conjuracao("a luz da tocha tremeluz", ["Light"])  # → None
 """
 
 from __future__ import annotations
 
 import re
 import unicodedata
+
+from engine.magic.nomes_magia import canonizar_magia, formas_de_magia
 
 # A REGRA: verbo de lançamento + magia da ficha.
 #
@@ -76,26 +78,12 @@ def _normalizar(texto: str) -> str:
     return "".join(c for c in nfd if unicodedata.category(c) != "Mn")
 
 
-_APELIDOS: dict[str, list[str]] | None = None
-
-
-def _apelidos_em_ingles(nome_pt: str) -> list[str]:
-    """Nome(s) em inglês desta magia PT-BR. [] quando não há correspondência.
-
-    Construído de `spell_list`, que já guarda os dois nomes. Existe porque o
-    jogador mistura os idiomas na mesa — "uso Hex" e "uso Armadura de Hex" são a
-    mesma conjuração, e a engine tem que ouvir as duas.
-    """
-    global _APELIDOS
-    if _APELIDOS is None:
-        from engine.magic.spell_list import SPELLS_POR_CLASSE
-        mapa: dict[str, list[str]] = {}
-        for lista in SPELLS_POR_CLASSE.values():
-            for e in lista:
-                if e.nome_pt and e.nome_en:
-                    mapa.setdefault(_normalizar(e.nome_pt), []).append(e.nome_en)
-        _APELIDOS = mapa
-    return _APELIDOS.get(_normalizar(nome_pt), [])
+# Magias cujo nome PT é verbo de uso comum. Conjugar "arrombo a porta" ou
+# "desperto" não pode lançar Knock nem Awaken: aqui o verbo de conjuração é exigido.
+_VERBO_COMUM: frozenset[str] = frozenset({
+    "Awaken", "Contagion", "Entangle", "Knock", "Mislead", "Shatter",
+    "Sleep", "Spare the Dying",
+})
 
 
 def _stem_verbal(nome_norm: str) -> str | None:
@@ -117,7 +105,7 @@ def _stem_verbal(nome_norm: str) -> str | None:
 def detectar_conjuracao(
     texto_jogador: str, spells_conhecidas: list[str] | None
 ) -> str | None:
-    """Nome PT-BR da magia que o jogador DECLAROU lançar, ou None.
+    """Nome (inglês) da magia que o jogador DECLAROU lançar, ou None.
 
     A regra é uma só: **verbo de lançamento + magia da ficha**. "eu uso Hex",
     "casto Hex", "vou cantar Hex" — todas declaram o ato. O nome sozinho não
@@ -138,26 +126,24 @@ def detectar_conjuracao(
         return None
     tem_verbo = bool(_RE_VERBO.search(texto_norm))
 
-    candidatos: list[str] = []
+    candidatos: list[tuple[int, str]] = []
     for nome in spells_conhecidas:
-        nome_norm = _normalizar(nome)
-        if not nome_norm:
+        # A ficha guarda o inglês, mas a mesa fala nos DOIS idiomas (pedido do
+        # Beltrami, 09/08): "uso Hex" e "uso Maldição Hex" são a mesma conjuração.
+        en = canonizar_magia(nome)
+        formas = formas_de_magia(nome)
+        citadas = [f for f in formas if re.search(rf"\b{re.escape(f)}\b", texto_norm)]
+        if citadas and tem_verbo:
+            candidatos.append((max(map(len, citadas)), en))
             continue
-        # O Mestre — e a engine — entendem o nome nos DOIS idiomas (pedido do
-        # Beltrami, 09/08). A ficha guarda o PT-BR, mas o jogador diz "uso Hex"
-        # tanto quanto "uso Armadura de Hex"; e vários nomes de mesa são falados
-        # em inglês por hábito.
-        formas = {nome_norm, *(_normalizar(a) for a in _apelidos_em_ingles(nome))}
-        citou = any(
-            re.search(rf"\b{re.escape(f)}\b", texto_norm) for f in formas if f
-        )
-        stem = _stem_verbal(nome_norm)
-        conjugou = bool(
-            stem and not citou and re.search(rf"\b{re.escape(stem)}\w*", texto_norm)
-        )
-        if (citou and tem_verbo) or conjugou:
-            candidatos.append(nome)
+        if citadas or en in _VERBO_COMUM:
+            continue
+        # Só nome PT se conjuga; o stem do inglês casaria com palavra qualquer.
+        stems = {_stem_verbal(f) for f in formas if f != _normalizar(en)} - {None}
+        if any(re.search(rf"\b{re.escape(str(s))}\w*", texto_norm) for s in stems):
+            candidatos.append((0, en))
 
     if not candidatos:
         return None
-    return max(candidatos, key=lambda n: len(_normalizar(n)))
+    # A forma mais longa citada é a mais específica.
+    return max(candidatos, key=lambda c: c[0])[1]

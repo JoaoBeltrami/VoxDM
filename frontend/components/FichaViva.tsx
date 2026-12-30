@@ -10,7 +10,7 @@
  *   HERÓI do painel (largura toda, nome sobre o quadro, como a tela de party
  *   do BG), as barras empilham (vida → magia → XP) e as perícias aparecem
  *   agrupadas por atributo, com o modificador já somado e colorido — a
- *   resposta pra "quanto eu tenho em Furtividade?" sem abrir nada.
+ *   resposta pra "quanto eu tenho em Stealth?" sem abrir nada.
  *   O gerenciamento pesado (inventário, ouro, descanso, dados) segue na
  *   CharacterSheet — aqui é só o essencial que respira.
  * Dependências: HpBar/Portrait de @/components/ui; tipos de @/lib/api.
@@ -23,6 +23,7 @@
  */
 
 import type { PersonagemConfig, SpellSlot } from "@/lib/api";
+import { ATRIBUTO_DA_PERICIA, canonizarPericia } from "@/lib/pericias";
 import { Portrait } from "@/components/ui";
 
 interface Props {
@@ -44,33 +45,26 @@ interface Props {
 type ChaveScore = "str_score" | "dex_score" | "con_score" | "int_score" | "wis_score" | "cha_score";
 
 const SCORES: { key: ChaveScore; abrev: string; nome: string }[] = [
-  { key: "str_score", abrev: "FOR", nome: "Força" },
-  { key: "dex_score", abrev: "DES", nome: "Destreza" },
-  { key: "con_score", abrev: "CON", nome: "Constituição" },
-  { key: "int_score", abrev: "INT", nome: "Inteligência" },
-  { key: "wis_score", abrev: "SAB", nome: "Sabedoria" },
-  { key: "cha_score", abrev: "CAR", nome: "Carisma" },
+  { key: "str_score", abrev: "STR", nome: "Strength" },
+  { key: "dex_score", abrev: "DEX", nome: "Dexterity" },
+  { key: "con_score", abrev: "CON", nome: "Constitution" },
+  { key: "int_score", abrev: "INT", nome: "Intelligence" },
+  { key: "wis_score", abrev: "WIS", nome: "Wisdom" },
+  { key: "cha_score", abrev: "CHA", nome: "Charisma" },
 ];
 
-// As 18 perícias do SRD em PT-BR, agrupadas pelo atributo que as governa.
-// NOMES IGUAIS aos de `_PERICIA_ATRIBUTO` (engine/state/character.py) — é por
-// eles que a proficiência casa com `skill_profs`.
-const PERICIAS: Record<ChaveScore, string[]> = {
-  str_score: ["Atletismo"],
-  dex_score: ["Acrobacia", "Furtividade", "Prestidigitação"],
-  con_score: [],
-  int_score: ["Arcanismo", "História", "Investigação", "Natureza", "Religião"],
-  wis_score: ["Intuição", "Medicina", "Percepção", "Sobrevivência", "Adestrar Animais"],
-  cha_score: ["Atuação", "Enganação", "Intimidação", "Persuasão"],
-};
+/** Perícias governadas por um atributo. Os nomes vêm de lib/pericias.ts. */
+function periciasDe(chave: ChaveScore): string[] {
+  return Object.keys(ATRIBUTO_DA_PERICIA).filter((p) => ATRIBUTO_DA_PERICIA[p] === chave);
+}
 
 // Atributo-chave por classe — ganha o realce no trilho.
 const CHAVE_POR_CLASSE: Record<string, ChaveScore> = {
-  "Bárbaro": "str_score", "Guerreiro": "str_score", "Paladino": "str_score",
-  "Monge": "dex_score", "Ladino": "dex_score", "Ranger": "dex_score",
-  "Mago": "int_score",
-  "Clérigo": "wis_score", "Druida": "wis_score",
-  "Bardo": "cha_score", "Feiticeiro": "cha_score", "Bruxo": "cha_score",
+  "Barbarian": "str_score", "Fighter": "str_score", "Paladin": "str_score",
+  "Monk": "dex_score", "Rogue": "dex_score", "Ranger": "dex_score",
+  "Wizard": "int_score",
+  "Cleric": "wis_score", "Druid": "wis_score",
+  "Bard": "cha_score", "Sorcerer": "cha_score", "Warlock": "cha_score",
 };
 
 // Tabela SRD de XP acumulado por nível (índice = nível).
@@ -83,10 +77,6 @@ function modNum(score: number): number {
 
 function fmt(n: number): string {
   return n >= 0 ? `+${n}` : `−${Math.abs(n)}`;
-}
-
-function norm(s: string): string {
-  return s.trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function corMod(n: number): string {
@@ -128,7 +118,7 @@ export function FichaViva({ personagem, hpAtual, spellSlots, conditions = [], ci
   const ca = 10 + modNum(dex_score);
   const profBon = Math.floor((player_level - 1) / 4) + 2;
   const chave = CHAVE_POR_CLASSE[player_class ?? ""];
-  const profs = new Set(skill_profs.map(norm));
+  const profs = new Set(skill_profs.map(canonizarPericia));
   const morto = hpMax > 0 && hp <= 0;
 
   const niveisSlot = spellSlots
@@ -192,10 +182,10 @@ export function FichaViva({ personagem, hpAtual, spellSlots, conditions = [], ci
         )}
       </div>
 
-      {/* CA · Prof · Iniciativa */}
+      {/* AC · Prof · Iniciativa */}
       <div className="grid grid-cols-3 gap-1.5 text-center">
         {[
-          { r: "CA", v: String(ca) },
+          { r: "AC", v: String(ca) },
           { r: "Prof", v: fmt(profBon) },
           { r: "Inic", v: fmt(modNum(dex_score)) },
         ].map(({ r, v }) => (
@@ -231,10 +221,10 @@ export function FichaViva({ personagem, hpAtual, spellSlots, conditions = [], ci
                   <span className={`text-xs font-semibold tabular-nums ${corMod(m)}`}>{fmt(m)}</span>
                 </span>
               </div>
-              {PERICIAS[key].length > 0 && (
+              {periciasDe(key).length > 0 && (
                 <ul className="mt-0.5 space-y-px pl-2">
-                  {PERICIAS[key].map((p) => {
-                    const prof = profs.has(norm(p));
+                  {periciasDe(key).map((p) => {
+                    const prof = profs.has(p);
                     const total = m + (prof ? profBon : 0);
                     return (
                       <li key={p} className="flex items-center gap-2 text-[11px] leading-5">

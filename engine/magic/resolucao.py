@@ -14,8 +14,8 @@ Armadilha: truque e magia de slot escalam por coisas DIFERENTES — truque pelo
     `dano.escala_por`; usar a chave errada dá 1d10 onde deveria ser 4d10.
 
 Exemplo:
-    r = resolver_ataque_de_magia(wm, "Chama Sagrada", "goblin-1", d20=17)
-    r["contexto"]   # → "ENGINE: Chama Sagrada acerta o Goblin — 7 de dano radiante."
+    r = resolver_ataque_de_magia(wm, "Sacred Flame", "goblin-1", d20=17)
+    r["contexto"]   # → "ENGINE: Sacred Flame acerta o Goblin — 7 de dano radiant."
 """
 
 from __future__ import annotations
@@ -27,23 +27,12 @@ from typing import Any
 
 from engine.combat.enemy_turn import rolar_dado
 from engine.combat.resolver import resolver_ataque, resolver_dano
+from engine.magic.nomes_magia import canonizar_magia
 from engine.magic.spell_mechanics import MECANICA_MAGIA, POR_NOME_EN
 
 # Nível de personagem em que cada degrau de truque entra (SRD 5.1): o dano de
 # truque escala em 5/11/17. As chaves da tabela são exatamente esses degraus.
 _DEGRAUS_TRUQUE: tuple[int, ...] = (1, 5, 11, 17)
-
-# A tabela vem do SRD em inglês; a linha vai pro Mestre, que narra em PT-BR.
-# Sem isto o prompt recebia "3 de dano fire" — inglês no meio da narração.
-_PT_PARA_EN: dict[str, str] | None = None
-
-_TIPO_DANO_PT: dict[str, str] = {
-    "acid": "ácido", "bludgeoning": "concussão", "cold": "frio",
-    "fire": "fogo", "force": "energia", "lightning": "elétrico",
-    "necrotic": "necrótico", "piercing": "perfurante", "poison": "veneno",
-    "psychic": "psíquico", "radiant": "radiante", "slashing": "cortante",
-    "thunder": "trovejante",
-}
 
 
 def _normalizar(texto: str) -> str:
@@ -51,53 +40,20 @@ def _normalizar(texto: str) -> str:
     return "".join(c for c in nfd if unicodedata.category(c) != "Mn")
 
 
-def _indice_pt_para_en() -> dict[str, str]:
-    """PT-BR normalizado → nome inglês, a partir de `spell_list`. Cache no módulo.
+def mecanica_da_magia(nome: str, nome_en: str = "") -> dict[str, Any] | None:
+    """Registro mecânico da magia, dita em PT-BR ou em inglês. None se não há.
 
-    Sem esta ponte, "Bola de Fogo" não achava a mecânica de Fireball: a tabela é
-    chaveada em INGLÊS e a lista PT-BR nunca era consultada. O Beltrami pediu em
-    09/08 que o Mestre entenda os dois idiomas — isto é a metade mecânica disso.
+    O nome vira inglês antes de tudo (`canonizar_magia`). Fora do SRD 2014
+    (Xanathar's/Tasha's), empresta a mecânica da equivalência declarada — decisão
+    do Beltrami em 09/08: "prefiro ter as magias mesmo que parecidas".
     """
-    global _PT_PARA_EN
-    if _PT_PARA_EN is None:
-        from engine.magic.spell_list import SPELLS_POR_CLASSE
-        _PT_PARA_EN = {
-            _normalizar(e.nome_pt): e.nome_en
-            for lista in SPELLS_POR_CLASSE.values()
-            for e in lista
-            if e.nome_pt and e.nome_en
-        }
-    return _PT_PARA_EN
-
-
-def mecanica_da_magia(nome_pt: str, nome_en: str = "") -> dict[str, Any] | None:
-    """Registro mecânico da magia, em PT-BR ou em inglês. None se não há.
-
-    Três caminhos, do mais direto ao mais indulgente:
-      1. o nome inglês (a tabela é chaveada por ele);
-      2. o nome PT-BR, traduzido pela ponte de `spell_list`;
-      3. a equivalência declarada, pras magias fora do SRD 2014.
-    """
-    ponte = _indice_pt_para_en()
-    for candidato in (nome_en, nome_pt):
-        chave = _normalizar(candidato)
-        if not chave:
-            continue
-        indice = POR_NOME_EN.get(chave)
-        if indice:
-            return MECANICA_MAGIA.get(indice)
-        # O mesmo nome, agora traduzido do PT-BR.
-        en = ponte.get(chave)
-        if en:
-            indice = POR_NOME_EN.get(_normalizar(en))
-            if indice:
-                return MECANICA_MAGIA.get(indice)
-    # Fora do SRD 2014 (Xanathar's/Tasha's): empresta a mecânica da equivalência
-    # declarada. Decisão do Beltrami em 09/08 — "prefiro ter as magias mesmo que
-    # parecidas". Sem isto, 19 magias da lista PT-BR continuavam sendo prosa.
     from engine.magic.equivalencias import equivalente_srd
-    for candidato in (nome_pt, nome_en):
-        indice = equivalente_srd(candidato)
+
+    for candidato in (nome_en, nome):
+        en = canonizar_magia(candidato)
+        if not en:
+            continue
+        indice = POR_NOME_EN.get(_normalizar(en)) or equivalente_srd(en)
         if indice:
             return MECANICA_MAGIA.get(indice)
     return None
@@ -152,6 +108,7 @@ def resolver_ataque_de_magia(
     mecanica = mecanica_da_magia(nome_pt, nome_en)
     if not mecanica or mecanica.get("resolucao") != "ataque":
         return None
+    magia = canonizar_magia(nome_en or nome_pt)
     alvo = (getattr(wm, "inimigos_combate", {}) or {}).get(alvo_id)
     if not alvo or alvo.get("estado") == "morto":
         return None
@@ -163,8 +120,7 @@ def resolver_ataque_de_magia(
     nome_alvo = str(alvo.get("nome") or alvo_id)
     dano = 0
     estado = str(alvo.get("estado", ""))
-    tipo_bruto = str((mecanica.get("dano") or {}).get("tipo") or "").lower()
-    tipo_dano = _TIPO_DANO_PT.get(tipo_bruto, tipo_bruto)
+    tipo_dano = str((mecanica.get("dano") or {}).get("tipo") or "").lower()
 
     if r.acertou:
         dado = _dado_de_dano(
@@ -181,17 +137,17 @@ def resolver_ataque_de_magia(
     if r.acertou:
         sufixo = " (CRÍTICO)" if r.critico else ""
         contexto = (
-            f"ENGINE: {nome_pt} acerta {nome_alvo}{sufixo} — {dano} de dano"
+            f"ENGINE: {magia} acerta {nome_alvo}{sufixo} — {dano} de dano"
             f"{(' ' + tipo_dano) if tipo_dano else ''}. Narre o efeito, não o número."
         )
     else:
         contexto = (
-            f"ENGINE: {nome_pt} erra {nome_alvo}. Narre o quase, não a rolagem."
+            f"ENGINE: {magia} erra {nome_alvo}. Narre o quase, não a rolagem."
         )
 
     return {
         "valido": True,
-        "magia": nome_pt,
+        "magia": magia,
         "alvo": alvo_id,
         "acertou": r.acertou,
         "critico": r.critico,
@@ -240,10 +196,9 @@ def bloco_mecanico_local(nome_pt: str, wm: Any = None) -> dict[str, Any] | None:
         return None
 
     dados: dict[str, Any] = {
-        "nome": nome_pt,
+        "nome": canonizar_magia(nome_pt),
         "nivel": int(mecanica.get("nivel", 0) or 0),
-        "escola": _ESCOLA_PT.get(str(mecanica.get("escola") or "").lower(),
-                                 str(mecanica.get("escola") or "")),
+        "escola": str(mecanica.get("escola") or "").capitalize(),
         "alcance": _traduzir_medida(str(mecanica.get("alcance") or "")),
         "duracao": _traduzir_medida(str(mecanica.get("duracao") or "")),
         "area": str(mecanica.get("area") or ""),
@@ -256,33 +211,17 @@ def bloco_mecanico_local(nome_pt: str, wm: Any = None) -> dict[str, Any] | None:
         # é da engine, e mostrá-la inteira no prompt seria a tabela de volta.
         chave = str(dados["nivel"] or min(por, key=lambda k: int(k)))
         formula = por.get(chave) or next(iter(por.values()))
-        _t = str(dano.get("tipo") or "")
-        dados["dano"] = f"{formula} {_TIPO_DANO_PT.get(_t.lower(), _t)}".strip()
+        _t = str(dano.get("tipo") or "").lower()
+        dados["dano"] = f"{formula} {_t}".strip()
 
     atributo = str(mecanica.get("save_atributo") or "")
     if atributo:
-        rotulo = _ATRIBUTO_SAVE_PT.get(atributo, atributo)
         if wm is not None:
             from engine.magic.salvaguarda import cd_de_magia
-            dados["cd_save"] = f"{rotulo} CD {cd_de_magia(wm)}"
+            dados["cd_save"] = f"{atributo} DC {cd_de_magia(wm)}"
         else:
-            dados["cd_save"] = rotulo
+            dados["cd_save"] = atributo
     return dados
-
-
-# Códigos do SRD → o rótulo que o Mestre lê em PT-BR.
-_ATRIBUTO_SAVE_PT: dict[str, str] = {
-    "STR": "FOR", "DEX": "DES", "CON": "CON",
-    "INT": "INT", "WIS": "SAB", "CHA": "CAR",
-}
-
-
-_ESCOLA_PT: dict[str, str] = {
-    "abjuration": "Abjuração", "conjuration": "Conjuração",
-    "divination": "Adivinhação", "enchantment": "Encantamento",
-    "evocation": "Evocação", "illusion": "Ilusão",
-    "necromancy": "Necromancia", "transmutation": "Transmutação",
-}
 
 # O SRD escreve alcance e duração em prosa curta e repetitiva ("150 feet",
 # "Instantaneous", "Up to 1 hour"). Substituição por termo, não tradução de

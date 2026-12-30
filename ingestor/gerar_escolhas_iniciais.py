@@ -64,11 +64,11 @@ _CATEGORIA_PT: dict[str, str] = {
     "Simple Weapons": "uma arma simples",
 }
 
-_CLASSE_PT: dict[str, str] = {
-    "barbarian": "Bárbaro", "bard": "Bardo", "cleric": "Clérigo",
-    "druid": "Druida", "fighter": "Guerreiro", "monk": "Monge",
-    "paladin": "Paladino", "ranger": "Ranger", "rogue": "Ladino",
-    "sorcerer": "Feiticeiro", "warlock": "Bruxo", "wizard": "Mago",
+_CLASSE: dict[str, str] = {
+    "barbarian": "Barbarian", "bard": "Bard", "cleric": "Cleric",
+    "druid": "Druid", "fighter": "Fighter", "monk": "Monk",
+    "paladin": "Paladin", "ranger": "Ranger", "rogue": "Rogue",
+    "sorcerer": "Sorcerer", "warlock": "Warlock", "wizard": "Wizard",
 }
 
 _faltando: set[str] = set()
@@ -133,7 +133,7 @@ def main() -> None:
     total = 0
 
     for classe in classes:
-        pt = _CLASSE_PT.get(str(classe.get("index") or ""))
+        pt = _CLASSE.get(str(classe.get("index") or ""))
         if not pt:
             continue
         escolhas: list[dict[str, Any]] = []

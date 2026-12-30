@@ -30,12 +30,12 @@ FICHA_CLERIGO = [
 
 def test_o_clerigo_que_abencoa_e_detectado():
     """O caso literal do playtest. Se este teste falhar, o item não existe."""
-    assert detectar_conjuracao("abençoo o grupo antes de avançar", FICHA_CLERIGO) == "Abençoar"
+    assert detectar_conjuracao("abençoo o grupo antes de avançar", FICHA_CLERIGO) == "Bless"
 
 
 def test_conjugacoes_do_nome_verbo():
     for fala in ("abençoo o grupo", "abençoei meus aliados", "abençoa o guerreiro"):
-        assert detectar_conjuracao(fala, FICHA_CLERIGO) == "Abençoar", fala
+        assert detectar_conjuracao(fala, FICHA_CLERIGO) == "Bless", fala
 
 
 def test_nome_composto_TAMBEM_precisa_de_declaracao():
@@ -48,7 +48,7 @@ def test_nome_composto_TAMBEM_precisa_de_declaracao():
     assert detectar_conjuracao("curar ferimentos no bárbaro", FICHA_CLERIGO) is None
     assert detectar_conjuracao(
         "uso Curar Ferimentos no bárbaro", FICHA_CLERIGO
-    ) == "Curar Ferimentos"
+    ) == "Cure Wounds"
 
 
 def test_as_formas_que_o_beltrami_usa():
@@ -59,7 +59,7 @@ def test_as_formas_que_o_beltrami_usa():
 
 
 def test_verbo_novo_que_o_regex_antigo_nao_cobria():
-    assert detectar_conjuracao("canalizo Chama Sagrada no carniçal", FICHA_CLERIGO) == "Chama Sagrada"
+    assert detectar_conjuracao("canalizo Chama Sagrada no carniçal", FICHA_CLERIGO) == "Sacred Flame"
 
 
 # ── O que NÃO pode virar conjuração ──────────────────────────────────────────
@@ -79,9 +79,9 @@ def test_nome_sozinho_nunca_conta():
 
 
 def test_declaracao_faz_qualquer_nome_contar():
-    assert detectar_conjuracao("conjuro Luz na ponta do cajado", FICHA_CLERIGO) == "Luz"
-    assert detectar_conjuracao("lanço Guia no batedor", FICHA_CLERIGO) == "Guia"
-    assert detectar_conjuracao("rezo Santuário", FICHA_CLERIGO) == "Santuário"
+    assert detectar_conjuracao("conjuro Luz na ponta do cajado", FICHA_CLERIGO) == "Light"
+    assert detectar_conjuracao("lanço Guia no batedor", FICHA_CLERIGO) == "Guiding Bolt"
+    assert detectar_conjuracao("rezo Santuário", FICHA_CLERIGO) == "Sanctuary"
 
 
 def test_magia_fora_da_ficha_nao_conta():
@@ -107,13 +107,13 @@ def test_o_nome_mais_especifico_ganha():
     específica não pode cair na mais curta."""
     assert detectar_conjuracao(
         "uso Palavra de Cura no arqueiro", FICHA_CLERIGO
-    ) == "Palavra de Cura"
+    ) == "Healing Word"
 
 
 def test_acento_e_caixa_nao_importam():
     """A transcrição de voz não é confiável com acento nem com maiúscula."""
     for fala in ("SANTUARIO", "santuário", "Santuario"):
-        assert detectar_conjuracao(f"conjuro {fala}", FICHA_CLERIGO) == "Santuário", fala
+        assert detectar_conjuracao(f"conjuro {fala}", FICHA_CLERIGO) == "Sanctuary", fala
 
 
 def test_nome_parcial_nao_casa_por_substring():

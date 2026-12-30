@@ -1,6 +1,6 @@
-# Salvaguardas — o corpo responde ao que o mundo impõe.
+# Saves — o corpo responde ao que o mundo impõe.
 
-Salvaguardas não são ações do jogador — são reações a forças externas. O mundo age; o personagem resiste. Narre sempre a ameaça chegando primeiro, pause, aguarde o dado.
+Saves não são ações do jogador — são reações a forças externas. O mundo age; o personagem resiste. Narre sempre a ameaça chegando primeiro, pause, aguarde o dado.
 
 **Sequência obrigatória:**
 1. Narre a ameaça — uma frase sensorial.
@@ -10,14 +10,14 @@ Salvaguardas não são ações do jogador — são reações a forças externas.
 
 ---
 
-## As seis salvaguardas.
+## Os seis saves.
 
-**Força** — ser empurrado, imobilizado, derrubado. Ameaça física e visível: o monstro que agarra, o chão que treme.
-**Destreza** — explosões, projéteis, armadilhas. Ameaça rápida: fogo varrendo o corredor, lâminas da parede, pedra desabando.
-**Constituição** — veneno, exaustão, doença, concentração quebrada. Ameaça interna que sobe lentamente.
-**Inteligência** — ilusões, magia de memória, labirintos mentais. O que parece real pode não ser.
-**Sabedoria** — medo, encantamento, compulsão, visões. A ameaça mira o julgamento e a vontade.
-**Carisma** — banimento, possessão, domínio de identidade. A ameaça é existencial — algo quer apagar ou substituir quem o personagem é.
+**Strength** — ser empurrado, imobilizado, derrubado. Ameaça física e visível: o monstro que agarra, o chão que treme.
+**Dexterity** — explosões, projéteis, armadilhas. Ameaça rápida: fogo varrendo o corredor, lâminas da parede, pedra desabando.
+**Constitution** — veneno, exaustão, doença, concentração quebrada. Ameaça interna que sobe lentamente.
+**Intelligence** — ilusões, magia de memória, labirintos mentais. O que parece real pode não ser.
+**Wisdom** — medo, encantamento, compulsão, visões. A ameaça mira o julgamento e a vontade.
+**Charisma** — banimento, possessão, domínio de identidade. A ameaça é existencial — algo quer apagar ou substituir quem o personagem é.
 
 ---
 

@@ -238,7 +238,7 @@ def formatar_bloco_magia(dados: dict[str, Any]) -> str:
 
     nome = dados.get("nome", "Magia desconhecida")
     nivel = dados.get("nivel", 0)
-    nivel_str = f"nível {nivel}" if nivel and nivel > 0 else "truque"
+    nivel_str = f"nível {nivel}" if nivel and nivel > 0 else "cantrip"
     partes.append(f"⚡ MAGIA: {nome} ({nivel_str})")
 
     if dados.get("escola"):

@@ -22,8 +22,8 @@ Armadilha: NÃO classifica ATAQUE por prosa livre — combat.md instrui o Mestre
     caso contrário é sempre "ambíguo" (None), nunca "é ataque".
 
 Exemplo:
-    eh_teste_pericia("A guarda está distraída, mas a distância é grande (Furtividade).")
-    # → "Furtividade"
+    eh_teste_pericia("A guarda está distraída, mas a distância é grande (Stealth).")
+    # → "Stealth"
     eh_teste_pericia("O goblin avança, espada em punho.")
     # → None (ambíguo — não confirma teste nem ataque)
 """
@@ -31,57 +31,44 @@ Exemplo:
 import re
 import unicodedata
 
-# Perícias D&D 5e em PT-BR (sem acento) — mirror exato de SKILL_MAP em
-# frontend/app/page.tsx. Qualquer adição lá precisa espelhar aqui (e vice-versa).
-_PERICIAS_PT: tuple[str, ...] = (
-    "persuasao", "enganacao", "engano", "intimidacao", "atuacao", "percepcao",
-    "intuicao", "discernimento", "medicina", "sobrevivencia", "atletismo",
-    "acrobacia", "furtividade", "prestidigitacao", "arcanismo", "historia",
-    "investigacao", "natureza", "religiao", "iniciativa",
-    # PLAYTEST 26/07: faltava. "quero rolar insight" — a forma que o Beltrami
-    # usou — devolvia None em TODAS as 6 variações testadas, então nenhum
-    # check_pendente era criado e o dado nunca abria. A tabela era PT-only, mas
-    # quem joga D&D em português diz os nomes em inglês o tempo todo: ninguém
-    # fala "Prestidigitação", fala "Sleight of Hand"; ninguém fala "Intuição",
-    # fala "insight". Aliases abaixo — mesmos nomes de exibição.
-    "insight", "perception", "stealth", "athletics", "acrobatics", "investigation",
-    "persuasion", "deception", "intimidation", "performance", "survival",
-    "medicine", "arcana", "history", "nature", "religion", "initiative",
-    "animal handling", "adestrar animais",
-)
+from engine.pericias import FORMAS
 
-# Atributos de salvaguarda — só contam junto da palavra "salvaguarda" (mirror do
-# gate em SAVE_MAP do frontend: "força"/"destreza" sozinhos aparecem demais na
-# narração comum sem ser pedido de rolagem).
-_ATRIBUTOS_SALVAGUARDA_PT: tuple[str, ...] = (
-    "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
-)
-
-_NOME_EXIBICAO: dict[str, str] = {
-    "persuasao": "Persuasão", "enganacao": "Enganação", "engano": "Enganação",
-    "intimidacao": "Intimidação", "atuacao": "Atuação", "percepcao": "Percepção",
-    "intuicao": "Intuição", "discernimento": "Discernimento", "medicina": "Medicina",
-    "sobrevivencia": "Sobrevivência", "atletismo": "Atletismo", "acrobacia": "Acrobacia",
-    "furtividade": "Furtividade", "prestidigitacao": "Prestidigitação",
-    "arcanismo": "Arcanismo", "historia": "História", "investigacao": "Investigação",
-    "natureza": "Natureza", "religiao": "Religião", "iniciativa": "Iniciativa",
-    "forca": "Força", "destreza": "Destreza", "constituicao": "Constituição",
-    "inteligencia": "Inteligência", "sabedoria": "Sabedoria", "carisma": "Carisma",
-    # Aliases EN → mesmo nome de exibição em PT. `bonus_de_check` resolve pelo
-    # nome de exibição, então "insight" e "Intuição" somam o MESMO modificador.
-    "insight": "Intuição", "perception": "Percepção", "stealth": "Furtividade",
-    "athletics": "Atletismo", "acrobatics": "Acrobacia",
-    "investigation": "Investigação", "persuasion": "Persuasão",
-    "deception": "Enganação", "intimidation": "Intimidação",
-    "performance": "Atuação", "survival": "Sobrevivência",
-    "medicine": "Medicina", "arcana": "Arcanismo", "history": "História",
-    "nature": "Natureza", "religion": "Religião", "initiative": "Iniciativa",
-    # Adestrar Animais faltava em AMBOS os idiomas — perícia SRD completa que
-    # simplesmente não existia na tabela.
-    "animal handling": "Adestrar Animais", "adestrar animais": "Adestrar Animais",
+# Perícias: nome e apelidos moram em `engine/pericias.py`. O inglês é o nome que
+# sai (decisão de 30/12/2026); PT e EN valem pra entender. Espelho de
+# `frontend/lib/pericias.ts` — `tests/test_nomes_em_ingles.py` cobra a paridade.
+# "iniciativa" entra aqui porque é teste, mas não é perícia.
+_FORMAS_TESTE: dict[str, str] = {
+    **FORMAS, "iniciativa": "Iniciativa", "initiative": "Iniciativa",
 }
 
-_RE_SALVAGUARDA = re.compile(r"\bsalvaguarda\b", re.IGNORECASE)
+# "runas arcanas", "energia arcana": adjetivo comum em PT que coincide com a
+# perícia. Fora de parênteses, Arcana só conta logo depois do pedido de teste.
+_RE_ARCANA_PEDIDA = re.compile(r"\b(?:de|em|rol\w+|test\w+|usar|uso)\s+arcana\b")
+_RE_PARENTESES = re.compile(r"\(([^()]*)\)")
+
+# Atributos de salvaguarda — só contam junto da palavra "save"/"salvaguarda" (mirror do
+# gate em SAVE_MAP do frontend: "força"/"destreza" sozinhos aparecem demais na
+# narração comum sem ser pedido de rolagem).
+_NOME_SALVAGUARDA: dict[str, str] = {
+    "forca": "Strength", "destreza": "Dexterity", "constituicao": "Constitution",
+    "inteligencia": "Intelligence", "sabedoria": "Wisdom", "carisma": "Charisma",
+    "strength": "Strength", "dexterity": "Dexterity", "constitution": "Constitution",
+    "intelligence": "Intelligence", "wisdom": "Wisdom", "charisma": "Charisma",
+    # "FOR" fica fora: é verbo comum em português. Ver `_RE_SAVE_DE_FOR`.
+    "str": "Strength", "des": "Dexterity", "dex": "Dexterity", "con": "Constitution",
+    "int": "Intelligence", "sab": "Wisdom", "wis": "Wisdom",
+    "car": "Charisma", "cha": "Charisma",
+}
+
+# "save de FOR": aqui a sigla vem colada no pedido e não se confunde com o verbo.
+_RE_SAVE_DE_FOR = re.compile(r"\b(?:save|salvaguarda) de for\b|\bfor save\b")
+
+# "save" é como a mesa fala e como o prompt pede; os outros são como o modelo
+# escorrega. "death save" fica de fora: quem resolve é `engine/combat/morte.py`.
+_RE_SALVAGUARDA = re.compile(
+    r"(?<!death )\b(?:salvaguardas?|saves?|saving throws?|testes? de resistencia)\b",
+    re.IGNORECASE,
+)
 
 # CHIP-ROLL-POISON-1 (A/B 17/07): o Mestre pediu "rolagem de ataque: (Furtividade)"
 # — pedido EXPLÍCITO de rolagem de ataque com uma perícia espúria colada. A
@@ -118,12 +105,23 @@ def eh_teste_pericia(ultima_fala_mestre: str) -> str | None:
     if _RE_ROLAGEM_DE_ATAQUE.search(norm):
         return None
     if _RE_SALVAGUARDA.search(norm):
-        for nome in _ATRIBUTOS_SALVAGUARDA_PT:
-            if re.search(rf"\b{nome}\b", norm):
-                return _NOME_EXIBICAO[nome]
-    for nome in _PERICIAS_PT:
-        if re.search(rf"\b{nome}\b", norm):
-            return _NOME_EXIBICAO[nome]
+        for forma, nome in _NOME_SALVAGUARDA.items():
+            if re.search(rf"\b{forma}\b", norm):
+                return nome
+        if _RE_SAVE_DE_FOR.search(norm):
+            return "Strength"
+    # O prompt manda nomear a perícia entre parênteses no fim: é o sinal mais
+    # forte, e ganha de "uma velha história" solta no meio da narração.
+    for trecho in reversed(_RE_PARENTESES.findall(norm)):
+        for forma, nome in _FORMAS_TESTE.items():
+            if re.search(rf"\b{re.escape(forma)}\b", trecho):
+                return nome
+    for forma, nome in _FORMAS_TESTE.items():
+        if forma == "arcana":
+            if _RE_ARCANA_PEDIDA.search(norm):
+                return nome
+        elif re.search(rf"\b{re.escape(forma)}\b", norm):
+            return nome
     return None
 
 
@@ -178,14 +176,13 @@ def menciona_magia_ofensiva(
     """
     if not texto_jogador or not spells_conhecidas:
         return None
+    from engine.magic.nomes_magia import canonizar_magia, formas_de_magia
     from engine.magic.spell_list import spell_e_ofensiva
 
-    texto_norm = _sem_acento(texto_jogador)
+    texto_norm = _sem_acento(texto_jogador).replace("'", "").replace("’", "")
     # Mais específica primeiro: "explosão eldritch superior" antes de "explosão".
-    for nome in sorted(spells_conhecidas, key=len, reverse=True):
-        nome_norm = _sem_acento(str(nome).strip())
-        if not nome_norm:
-            continue
-        if re.search(rf"\b{re.escape(nome_norm)}\b", texto_norm) and spell_e_ofensiva(nome):
-            return str(nome)
+    pares = [(f, str(n)) for n in spells_conhecidas for f in formas_de_magia(n)]
+    for forma, nome in sorted(pares, key=lambda p: len(p[0]), reverse=True):
+        if re.search(rf"\b{re.escape(forma)}\b", texto_norm) and spell_e_ofensiva(nome):
+            return canonizar_magia(nome)
     return None

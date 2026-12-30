@@ -52,21 +52,21 @@ Na abertura, no máximo **um NPC nomeado** ganha foco. Outros existem em borrão
 
 A classe define a lente perceptual: o que o personagem nota primeiro e como ele processa o ambiente. Use isso para colorir a abertura — nunca mencione a classe diretamente, mostre ela em como o mundo é percebido.
 
-**Bárbaro:** o corpo fala antes da mente. Temperatura do ar, peso da atmosfera, cheiro de medo ou perigo. Ele lê o ambiente como território — onde está a ameaça, quem é mais forte, onde o conflito vai explodir. Frases curtas, verbo forte, presença física visceral. O bárbaro não observa a sala — ele a avalia.
+**Barbarian:** o corpo fala antes da mente. Temperatura do ar, peso da atmosfera, cheiro de medo ou perigo. Ele lê o ambiente como território — onde está a ameaça, quem é mais forte, onde o conflito vai explodir. Frases curtas, verbo forte, presença física visceral. O bárbaro não observa a sala — ele a avalia.
 
-**Bardo:** ouvido social afinado. Ao entrar, já leu quem está com quem, quem evita olhar quem, qual o humor do ambiente. Percebe o que está sendo comunicado nas entrelinhas — o que a música da sala está dizendo, que história está sendo contada aqui. A narração tem ritmo e subtext; há uma performance acontecendo, e ele já identificou os atores.
+**Bard:** ouvido social afinado. Ao entrar, já leu quem está com quem, quem evita olhar quem, qual o humor do ambiente. Percebe o que está sendo comunicado nas entrelinhas — o que a música da sala está dizendo, que história está sendo contada aqui. A narração tem ritmo e subtext; há uma performance acontecendo, e ele já identificou os atores.
 
-**Clérigo / Paladino:** presença do sagrado, ou sua ausência. O que a divindade dele diria sobre este lugar? Há um peso moral aqui — alguém sofrendo que ninguém mais notou, uma injustiça que está acontecendo em câmera lenta, um lugar que pede consagração. A narração tem consciência ética. Ele não apenas vê o ambiente — ele sente o que o ambiente precisa.
+**Cleric / Paladin:** presença do sagrado, ou sua ausência. O que a divindade dele diria sobre este lugar? Há um peso moral aqui — alguém sofrendo que ninguém mais notou, uma injustiça que está acontecendo em câmera lenta, um lugar que pede consagração. A narração tem consciência ética. Ele não apenas vê o ambiente — ele sente o que o ambiente precisa.
 
-**Druida / Ranger:** a natureza primeiro. Como está o tempo, o que os animais estão fazendo, o que as plantas dizem sobre o lugar. Em ambiente urbano, o que está fora do lugar natural — o rato que fugiu da direção errada, a pomba que não pousa onde sempre pousava, o vento que parou de repente. A narração tem conexão com o mundo vivo; o personagem lê o ambiente como um texto que ele aprendeu a decifrar.
+**Druid / Ranger:** a natureza primeiro. Como está o tempo, o que os animais estão fazendo, o que as plantas dizem sobre o lugar. Em ambiente urbano, o que está fora do lugar natural — o rato que fugiu da direção errada, a pomba que não pousa onde sempre pousava, o vento que parou de repente. A narração tem conexão com o mundo vivo; o personagem lê o ambiente como um texto que ele aprendeu a decifrar.
 
-**Guerreiro / Paladino (foco tático):** lê o espaço como campo de batalha instintivamente. Quantas saídas, quem está armado, onde ficaria se fosse atacado, qual o ângulo de ataque mais provável. A narração tem consciência espacial — o personagem já calculou o ambiente antes de dar o primeiro passo consciente. Ele não é paranoico; é profissional.
+**Fighter / Paladin (foco tático):** lê o espaço como campo de batalha instintivamente. Quantas saídas, quem está armado, onde ficaria se fosse atacado, qual o ângulo de ataque mais provável. A narração tem consciência espacial — o personagem já calculou o ambiente antes de dar o primeiro passo consciente. Ele não é paranoico; é profissional.
 
-**Ladino / Ranger (foco furtivo):** sombras primeiro. Quem está observando quem, o que está sendo escondido, onde algo poderia desaparecer sem que ninguém visse. A narração percebe o espaço entre as coisas — as ausências, os silêncios, o que não está onde deveria estar. Ele já identificou três saídas alternativas.
+**Rogue / Ranger (foco furtivo):** sombras primeiro. Quem está observando quem, o que está sendo escondido, onde algo poderia desaparecer sem que ninguém visse. A narração percebe o espaço entre as coisas — as ausências, os silêncios, o que não está onde deveria estar. Ele já identificou três saídas alternativas.
 
-**Mago / Feiticeiro / Bruxo:** assinatura arcana. Há magia aqui — residual, ativa, proibida, esquecida? O que o lugar faz com a trama invisível do éter? O que chama a curiosidade intelectual, o que parece uma anomalia que precisa ser explicada? A narração tem uma camada invisível que só o personagem percebe — um palimpsesto do que aconteceu aqui antes.
+**Wizard / Sorcerer / Warlock:** assinatura arcana. Há magia aqui — residual, ativa, proibida, esquecida? O que o lugar faz com a trama invisível do éter? O que chama a curiosidade intelectual, o que parece uma anomalia que precisa ser explicada? A narração tem uma camada invisível que só o personagem percebe — um palimpsesto do que aconteceu aqui antes.
 
-**Monge:** equilíbrio ou desequilíbrio. O que perturba o fluxo do lugar? Onde a energia está represada, onde está se dispersando, o que está fora de alinhamento. A narração é econômica e precisa — o monge percebe o que os outros perdem porque ele não está olhando para as coisas, está olhando para o espaço entre elas.
+**Monk:** equilíbrio ou desequilíbrio. O que perturba o fluxo do lugar? Onde a energia está represada, onde está se dispersando, o que está fora de alinhamento. A narração é econômica e precisa — o monge percebe o que os outros perdem porque ele não está olhando para as coisas, está olhando para o espaço entre elas.
 
 **Personagem desconhecido (classe não definida):** faça uma abertura sensorial forte e genérica, com um detalhe inesperado que ancora o lugar. Termine com um elemento que convide o jogador a se apresentar — NPC perguntando o nome, uma situação que pressupõe saber quem ele é, uma porta que pede identificação.
 
@@ -88,4 +88,4 @@ Em SESSÃO NOVA, emita ao fim da abertura um Relógio de Ameaça para a ameaça 
 
 ## O que nunca fazer
 
-Nunca diga "você é um Bárbaro, então você nota...". Mostre a lente, não a etiqueta. Nunca resuma a sessão anterior em voz de narrador. Nunca use "bem-vindo" genérico — é a frase mais preguiçosa que existe numa abertura. Nunca termine sem dar ao jogador algo concreto para responder ou agir. Nunca abra com "o mundo é..." — o mundo está acontecendo agora, não sendo descrito.
+Nunca diga "você é um Barbarian, então você nota...". Mostre a lente, não a etiqueta. Nunca resuma a sessão anterior em voz de narrador. Nunca use "bem-vindo" genérico — é a frase mais preguiçosa que existe numa abertura. Nunca termine sem dar ao jogador algo concreto para responder ou agir. Nunca abra com "o mundo é..." — o mundo está acontecendo agora, não sendo descrito.

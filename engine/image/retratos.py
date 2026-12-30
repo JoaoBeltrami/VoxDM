@@ -155,8 +155,8 @@ def montar_prompt_retrato(
     Ordem importa pro FLUX: QUEM (idade, raça, gênero, classe) antes do COMO
     (aparência), e o estilo travado sempre por último.
     """
-    raca_en = RACAS_EN.get(_norm(raca or ""), (raca or "").strip())
-    classe_en = CLASSES_EN.get(_norm(classe or ""), (classe or "").strip())
+    raca_en = RACAS_EN.get(_norm(raca or ""), (raca or "").strip().lower())
+    classe_en = CLASSES_EN.get(_norm(classe or ""), (classe or "").strip().lower())
     quem = " ".join(p for p in (faixa_idade(idade), raca_en, _genero_en(genero)) if p)
     if classe_en:
         quem = f"{quem} {classe_en}".strip()

@@ -41,6 +41,7 @@ from engine.auth.permissoes import pode_ver_conteudo
 from engine.llm.groq_client import _BACKEND_PARA_PROVIDER, GroqClient
 from engine.llm.prompt_builder import montar_mensagens
 from engine.llm.types import RE_COMBATE as _RE_COMBATE
+from engine.magic.nomes_magia import canonizar_magias
 from engine.memory.context_builder import ContextBuilder
 from engine.memory.episodic_memory import EpisodicMemory
 from engine.memory.neo4j_client import Neo4jMemoryClient
@@ -55,6 +56,7 @@ from engine.memory.quest_detector import (
 )
 from engine.memory.session_writer import SessionWriter
 from engine.memory.working_memory import WorkingMemory
+from engine.pericias import canonizar_pericias
 from engine.persistence.character_store import CharacterState, CharacterStore
 from engine.voice.voice_manager import VoiceManager
 
@@ -419,7 +421,9 @@ async def iniciar_sessao(
                 working_mem.aplicar_character_state(char_state)
                 # Restaura magias conhecidas — persistem entre sessões
                 if char_state.spells_conhecidas and not sessao.spells_conhecidas:
-                    sessao.spells_conhecidas = list(char_state.spells_conhecidas)
+                    sessao.spells_conhecidas = canonizar_magias(
+                        char_state.spells_conhecidas, working_mem.player_class
+                    )
                 log.info(
                     "character_state_restaurado",
                     session_id=config.session_id,
@@ -457,7 +461,7 @@ async def iniciar_sessao(
                     working_mem.int_score = int(pc.get("int_score", 10))
                     working_mem.wis_score = int(pc.get("wis_score", 10))
                     working_mem.cha_score = int(pc.get("cha_score", 10))
-                    working_mem.skill_profs = list(pc.get("skill_profs", []))
+                    working_mem.skill_profs = canonizar_pericias(pc.get("skill_profs"))
                     working_mem.save_profs  = list(pc.get("save_profs", []))
                     # Restaura localização final da sessão anterior
                     if pc.get("location_id"):
@@ -584,7 +588,9 @@ async def iniciar_sessao(
     # Só sobrescreve se o frontend enviou magias novas — não apaga a restauração
     # do SQLite que já ocorreu acima em sessão continuada.
     if config.player_spells:
-        sessao.spells_conhecidas = list(config.player_spells)
+        sessao.spells_conhecidas = canonizar_magias(
+            config.player_spells, config.player_class
+        )
     if sessao.spells_conhecidas:
         log.info(
             "spells_conhecidas_carregadas",
@@ -1070,7 +1076,7 @@ def _wm_para_personagem_config(wm: WorkingMemory) -> dict:
         "int_score":          wm.int_score,
         "wis_score":          wm.wis_score,
         "cha_score":          wm.cha_score,
-        "skill_profs":        list(wm.skill_profs),
+        "skill_profs":        canonizar_pericias(wm.skill_profs),
         "save_profs":         list(wm.save_profs),
         "location_id":        wm.location_id,
         "location_nome":      wm.location_nome,

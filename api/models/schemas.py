@@ -103,7 +103,8 @@ class SessaoConfig(BaseModel):
     # listas gigantes que inflariam prompt e o blob persistido.
     skill_profs: list[str] = Field(default_factory=list, max_length=30)
     save_profs: list[str] = Field(default_factory=list, max_length=10)
-    # Magias selecionadas na criação — lista de nomes PT-BR (truques + magias).
+    # Magias selecionadas na criação — nomes em inglês (truques + magias).
+    # Nome PT de cliente antigo é aceito e convertido em `api/routes/session.py`.
     # Usadas para popular SessaoAtiva.spells_conhecidas e injetar no prompt.
     player_spells: list[str] = Field(default_factory=list, max_length=80)
     # P18 frente A: itens escolhidos na ficha a partir das opções do SRD

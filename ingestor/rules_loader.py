@@ -319,16 +319,16 @@ def _normalizar_monstro(entry: dict[str, Any]) -> str:
 
     linha_defesa_partes: list[str] = []
     if ca != "":
-        linha_defesa_partes.append(f"CA {ca}")
+        linha_defesa_partes.append(f"AC {ca}")
     if pv != "":
-        linha_defesa_partes.append(f"PV {pv}" + (f" ({hd})" if hd else ""))
+        linha_defesa_partes.append(f"HP {pv}" + (f" ({hd})" if hd else ""))
     if desloc:
         linha_defesa_partes.append(f"Desloc: {desloc}")
 
     partes = [cabecalho + "."]
     if linha_defesa_partes:
         partes.append(" | ".join(linha_defesa_partes) + ".")
-    partes.append(f"FOR {forca} DES {des} CON {con} INT {inte} SAB {sab} CAR {car}.")
+    partes.append(f"STR {forca} DEX {des} CON {con} INT {inte} WIS {sab} CHA {car}.")
     if prof_strs:
         partes.append("Perícias/Saves: " + ", ".join(prof_strs) + ".")
     if sentidos:

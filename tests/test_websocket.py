@@ -322,7 +322,7 @@ def test_ws_magia_ofensiva_conhecida_vira_declaracao_de_MAGIA(client):
         f"arma e mod de ataque físico. Veio: {_pend}"
     )
     assert _pend.get("alvo") == "goblin"
-    assert _pend.get("magia") == "Explosão Eldritch"
+    assert _pend.get("magia") == "Eldritch Blast"
 
 
 def test_ws_magia_utilitaria_nao_vira_declaracao(client):
@@ -1151,7 +1151,7 @@ def test_rob3_sync_class_feature_ilimitada_nao_desativa(client):
 
     sid = _criar_sessao_ws(client)
     sessions[sid].working_mem.class_features["sneak-attack"] = {
-        "nome": "Ataque Furtivo",
+        "nome": "Sneak Attack",
         "disponivel": True,
         "usos_max": -1,
         "usos_atual": -1,
