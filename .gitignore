@@ -42,3 +42,7 @@ engine/voice/_thinking_cache_data/
 .agents/
 .claude/skills/
 skills-lock.json
+
+# Cache de retratos baixados do Pollinations (engine/image/retrato_cache.py)
+cache/retratos/
+frontend/public/retratos/download.log

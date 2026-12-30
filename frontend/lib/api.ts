@@ -254,6 +254,11 @@ export interface PersonagemConfig {
   // Descrição livre do personagem (até 600 chars) — molda a abertura narrativa.
   // Opcional: quando vazio, mestre improvisa só com nome/raça/classe.
   player_description?: string;
+  /** Retrato (20/12): gênero e idade declarados na ficha. */
+  player_gender?: "" | "masculino" | "feminino" | "outro";
+  player_age?: number;
+  /** Aparência FÍSICA em inglês, extraída da descrição (POST /retratos/aparencia). */
+  player_appearance_en?: string;
   player_level?: number;
   player_hp?: number;
   player_hp_max?: number;
@@ -650,4 +655,42 @@ export async function adminListarCampanhas(): Promise<CampanhaMetadado[]> {
  *  com o motivo ANTES de devolver — não existe versão silenciosa disto. */
 export async function adminQuebraVidro(saveId: string, motivo: string): Promise<Record<string, unknown>> {
   return _json(await _post(`${API_BASE}/admin/saves/${encodeURIComponent(saveId)}/quebra-vidro`, { motivo }));
+}
+
+/** Retratos FIXOS de NPC de módulo — {npc_id: url}. Falha = {} (o jogo segue
+ *  com o retrato gerado; não vale derrubar a carga por isso). */
+/** Descrição PT da ficha → aparência física em inglês pro retrato. Falha = "". */
+export async function extrairAparencia(descricao: string): Promise<string> {
+  try {
+    const resp = await fetch(`${API_BASE}/retratos/aparencia`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ descricao }),
+    });
+    if (!resp.ok) return "";
+    const dados = (await resp.json()) as { aparencia_en?: string };
+    return dados.aparencia_en ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Retrato do Pollinations passa SEMPRE pelo cache do backend (cota de
+ *  1 imagem/45s — ver engine/image/retrato_cache.py). Outras URLs (arquivo
+ *  fixo em /retratos/..., src explícito de outro lugar) passam direto.
+ *  `tentativa` muda a URL pro navegador não reaproveitar o 503 anterior. */
+export function urlRetratoViaCache(url: string, tentativa = 0): string {
+  if (!url.startsWith("https://image.pollinations.ai/prompt/")) return url;
+  const t = tentativa > 0 ? `&t=${tentativa}` : "";
+  return `${API_BASE}/retratos/img?u=${encodeURIComponent(url)}${t}`;
+}
+
+export async function buscarRetratosFixos(): Promise<Record<string, string>> {
+  try {
+    const resp = await fetch(`${API_BASE}/retratos/fixos`);
+    if (!resp.ok) return {};
+    return (await resp.json()) as Record<string, string>;
+  } catch {
+    return {};
+  }
 }

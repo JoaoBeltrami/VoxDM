@@ -48,6 +48,11 @@ class SessaoConfig(BaseModel):
     # a abertura: traços, segredos, motivações, aparência. NÃO substitui
     # classe/raça — é tempero narrativo. Limite previne abuso e estouro de tokens.
     player_description: str = Field(default="", max_length=600)
+    # Retrato (20/12): gênero e idade declarados + aparência em inglês (a
+    # criação extrai da descrição via POST /retratos/aparencia).
+    player_gender: str = Field(default="", pattern=r"^(|masculino|feminino|outro)$")
+    player_age: int | None = Field(default=None, ge=1, le=1000)
+    player_appearance_en: str = Field(default="", max_length=300)
     player_level: int = Field(default=3, ge=1, le=20)  # personagens começam no nível 3
     # Continuação de sessão anterior — pré-popula trust_levels e quest_stages
     session_anterior_id: str | None = None

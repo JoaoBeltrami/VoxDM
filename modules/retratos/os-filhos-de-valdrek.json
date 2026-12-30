@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "schema": "retratos fixos por módulo — lido por engine/image/retratos.py",
+    "como_usar": [
+      "aparencia_en: a `appearance` do módulo traduzida pro inglês (o FLUX ignora metade do português).",
+      "seed: troque pra rolar outro rosto com o MESMO prompt. Default = sha1(npc_id), o rosto de sempre.",
+      "Baixar pra disco (rosto congelado mesmo se o Pollinations mudar de modelo): uv run python scripts/baixar_retratos_fixos.py --modulo os-filhos-de-valdrek",
+      "Não gostou de um? Apague o .jpg em frontend/public/retratos/os-filhos-de-valdrek/, mude a seed aqui e rode o script de novo com --npc <id>."
+    ]
+  },
+  "module_id": "os-filhos-de-valdrek",
+  "retratos": {
+    "bjorn-tharnsson": {
+      "nome": "Bjorn Tharnsson", "raca": "humano", "genero": "male", "idade": 44,
+      "aparencia_en": "tall broad warlord with red hair and a short neatly trimmed red beard, grey ash war paint smeared on both cheeks, visible scars on face and arms, appraising eyes, furs and leather"
+    },
+    "runa-tharnsdottir": {
+      "nome": "Runa Tharnsdottir", "raca": "humana", "genero": "female", "idade": 38,
+      "aparencia_en": "athletic guard commander, tight braided red hair, grey ash mark on the forehead, reinforced leather armor with black basalt plates"
+    },
+    "halvard-o-cinza": {
+      "nome": "Halvard the Grey", "raca": "goliath", "genero": "male", "idade": 60,
+      "aparencia_en": "huge old goliath war counselor, grey stone-like skin, faded tribal goliath markings on a shaved skull, stern veteran face"
+    },
+    "yrsa-a-curandeira": {
+      "nome": "Yrsa the Healer", "raca": "humana", "genero": "female", "idade": 55,
+      "aparencia_en": "short village healer with strong herb-stained hands, loose grey hair, kind eyes with a hard edge, bundles of dried herbs around her"
+    },
+    "senna-kaeldottir": {
+      "nome": "Senna Kaeldottir", "raca": "humana", "genero": "female", "idade": 34,
+      "aparencia_en": "slender town leader, impeccable posture, dark hair in a practical bun, unreadable poker face, plain clean practical clothes"
+    },
+    "torvin-kaelsson": {
+      "nome": "Torvin Kaelsson", "raca": "humano", "genero": "male", "idade": 38,
+      "aparencia_en": "blacksmith with huge arms and burned hands, open friendly face, easy smile, sweat, leather apron over simple clothes, forge glow"
+    },
+    "liiv": {
+      "nome": "Liiv", "raca": "humana", "genero": "female", "idade": 12,
+      "aparencia_en": "thin village girl, dark hair, bright curious eyes, worn practical clothes"
+    },
+    "edda-a-velha": {
+      "nome": "Edda the Elder", "raca": "humana", "genero": "female", "idade": 78,
+      "aparencia_en": "small hunched matriarch, absolutely lucid eyes, white hair covered by a wool headscarf, arthritic hands, firelight"
+    },
+    "mundr": {
+      "nome": "Mundr", "raca": "gigante das colinas", "genero": "male",
+      "aparencia_en": "colossal ancient hill giant chieftain, huge crude brutish face, heavy brow, dry clay-colored skin, thick grey hair tied with ropes, giant animal pelts, one eye half closed from an old wound, towering over tiny wooden huts",
+      "seed": 8123
+    },
+    "aldric-drevasson": {
+      "nome": "Aldric Drevasson", "raca": "humano", "genero": "male", "idade": 50,
+      "aparencia_en": "thin weary town leader, tired eyes, brown hair streaked heavily with grey, scholar's hands, slightly stooped, dark wooden staff"
+    },
+    "maren-drevadottir": {
+      "nome": "Maren Drevadottir", "raca": "humana", "genero": "female", "idade": 47,
+      "aparencia_en": "sturdy practical woman, brown hair tied back, capable working hands, reassuring rare smile"
+    },
+    "dalla-drevadottir": {
+      "nome": "Dalla Drevadottir", "raca": "humana", "genero": "female", "idade": 17,
+      "aparencia_en": "athletic young swordswoman, broad shoulders, short-cropped brown hair, calloused hands, training clothes, sword hilt at shoulder"
+    },
+    "osmund-o-exilado": {
+      "nome": "Osmund the Exile", "raca": "humano", "genero": "male", "idade": 45,
+      "aparencia_en": "broad scarred warrior, no ash marks on his face, mismatched half-improvised armor, closed face heavy with remorse"
+    },
+    "brennan-sem-vila": {
+      "nome": "Brennan the Villageless", "raca": "half-elf", "genero": "male", "idade": 35,
+      "aparencia_en": "rugged masculine man with short stubble beard, subtle elven features, slightly pointed ears, almond-shaped eyes, tanned skin, long loose light brown hair, traveler's clothes without any insignia",
+      "seed": 4711
+    },
+    "halgrim-sem-marca": {
+      "nome": "Halgrim the Unmarked", "raca": "humano", "genero": "male", "idade": 44,
+      "aparencia_en": "clean-shaven smuggler with no ash marks, foreign fine-cloth clothes too good for a village, simple iron ring on his thumb, calculating eyes"
+    },
+    "ysolde-kaeldottir": {
+      "nome": "Ysolde Kaeldottir", "raca": "humana", "genero": "female", "idade": 51,
+      "aparencia_en": "thin upright contract counselor, ink-stained fingertips, dark grey unornamented clothes with no metal, eyes that linger a second too long"
+    },
+    "ilvar-da-cerca": {
+      "nome": "Ilvar of the Fence", "raca": "humano", "genero": "male", "idade": 26,
+      "aparencia_en": "young gaunt militia leader, lean from old hunger, burn scar on the forearm, poor but clean clothes, chipped spear shaft repaired three times"
+    },
+    "soren-tharnsson": {
+      "nome": "Soren Tharnsson", "raca": "humano", "genero": "male", "idade": 19,
+      "aparencia_en": "tall lanky young warrior heir who has not filled out his frame yet, red hair, no ash marks, eager eyes"
+    },
+    "gharen-braco-de-ferro": {
+      "nome": "Gharen Ironarm", "raca": "half-orc", "genero": "male", "idade": 42,
+      "aparencia_en": "imposing guard commander, greenish skin, strong jaw with visible lower tusks, long scar from chin to neck, mismatched forged and looted armor"
+    },
+    "fael-drevasson": {
+      "nome": "Fael Drevasson", "raca": "humano", "genero": "male", "idade": 22,
+      "aparencia_en": "thin young scholar, lively eyes, ink stains on his fingers, messy brown hair, tunic with pockets full of scrolls"
+    }
+  }
+}

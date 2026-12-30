@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  listarArmas, obterEquipamentoInicial,
+  extrairAparencia, listarArmas, obterEquipamentoInicial,
   type ArmaOpcao, type PersonagemConfig,
 } from "@/lib/api";
 import {
@@ -243,6 +243,10 @@ export function CharacterForm({ onChange }: Props) {
   // Limite de 600 chars previne abuso e estouro de tokens na intro.
   const DESC_MAX = 600;
   const [descricao, setDescricao] = useState("");
+  // Retrato (20/12): gênero, idade e a aparência física extraída da descrição.
+  const [genero, setGenero] = useState<"" | "masculino" | "feminino" | "outro">("");
+  const [idade, setIdade] = useState("");
+  const [aparenciaEn, setAparenciaEn] = useState("");
   const [nivel] = useState(3);
   const [localId, setLocalId] = useState("");
 
@@ -393,6 +397,9 @@ export function CharacterForm({ onChange }: Props) {
       player_alignment:  alinhamento,
       player_background: background,
       player_description: descricao.trim(),
+      player_gender:     genero,
+      player_age:        idade ? Math.max(1, Math.min(1000, parseInt(idade, 10) || 0)) || undefined : undefined,
+      player_appearance_en: aparenciaEn,
       player_level:      nivel,
       player_hp:         hpFinal,
       player_hp_max:     hpFinal,
@@ -411,7 +418,20 @@ export function CharacterForm({ onChange }: Props) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nome, raca, classe, subclasse, background, descricao, nivel, localId, scores,
-      selectedSpells, equipEscolhas, equipAbertas, equipDaClasse]);
+      selectedSpells, equipEscolhas, equipAbertas, equipDaClasse, genero, idade, aparenciaEn]);
+
+  // Aparência pro retrato: 1,2s depois de o jogador parar de digitar, o backend
+  // extrai SÓ o físico da descrição, em inglês (segredo e personalidade não
+  // viram prompt de imagem). Falhou? O retrato segue com raça/classe/gênero/idade.
+  useEffect(() => {
+    const texto = descricao.trim();
+    if (!texto) { setAparenciaEn(""); return; }
+    let vivo = true;
+    const t = setTimeout(() => {
+      void extrairAparencia(texto).then((a) => { if (vivo) setAparenciaEn(a); });
+    }, 1200);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [descricao]);
 
   // Classe mudou → busca as opções e ZERA as escolhas. Manter a escolha antiga
   // daria ao Guerreiro o alaúde do Bardo, e o índice nem apontaria pra mesma
@@ -501,6 +521,37 @@ export function CharacterForm({ onChange }: Props) {
           maxLength={40}
           className="w-full rounded border border-vox-border-soft bg-vox-bg-elevated px-2 py-1.5 text-xs text-vox-text-primary outline-none focus:border-vox-accent-primary"
         />
+      </div>
+
+      {/* Gênero + idade — entram no retrato (20/12) */}
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="mb-1 block text-xs text-vox-text-secondary">
+            Gênero <span className="ml-1 text-[10px] text-vox-text-muted">(retrato)</span>
+          </label>
+          <select
+            value={genero}
+            onChange={e => setGenero(e.target.value as typeof genero)}
+            className="w-full rounded border border-vox-border-soft bg-vox-bg-elevated px-2 py-1.5 text-xs text-vox-text-primary outline-none focus:border-vox-accent-primary"
+          >
+            <option value="">— Não dizer —</option>
+            <option value="masculino">Masculino</option>
+            <option value="feminino">Feminino</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-vox-text-secondary">
+            Idade <span className="ml-1 text-[10px] text-vox-text-muted">(retrato)</span>
+          </label>
+          <input
+            value={idade}
+            onChange={e => setIdade(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            inputMode="numeric"
+            placeholder="Ex: 27"
+            className="w-full rounded border border-vox-border-soft bg-vox-bg-elevated px-2 py-1.5 text-xs text-vox-text-primary outline-none focus:border-vox-accent-primary"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -966,6 +1017,13 @@ export function CharacterForm({ onChange }: Props) {
           rows={3}
           className="w-full resize-none rounded border border-vox-border-soft bg-vox-bg-elevated px-2 py-1.5 text-xs leading-relaxed text-vox-text-primary outline-none focus:border-vox-accent-primary"
         />
+        {/* O que o retrato vai usar — transparência: o jogador vê o que a
+            extração entendeu da descrição dele. */}
+        {aparenciaEn && (
+          <p className="mt-1 text-[10px] italic text-vox-text-muted">
+            Retrato: {aparenciaEn}
+          </p>
+        )}
       </div>
 
       {/* Atributos — Standard Array OU 4d6 drop lowest */}
