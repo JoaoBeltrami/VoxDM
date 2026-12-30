@@ -41,13 +41,13 @@ const MAGIAS_MAGO: SpellEntry[] = [
   // Nível 1
   { nome_pt: "Míssil Mágico",       nome_en: "Magic Missile",      nivel: 1, escola: "Evocação",      desc_curta: "3 dardos 1d4+1 força, sempre acertam; +1 dardo por slot extra" },
   { nome_pt: "Escudo Arcano",       nome_en: "Shield",             nivel: 1, escola: "Abjuração",     desc_curta: "Reação: +5 CA até próximo turno, bloqueia Magic Missile" },
-  { nome_pt: "Sono",                nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 PV de criaturas adormecidas (mais fracas primeiro)" },
+  { nome_pt: "Sono",                nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 HP de criaturas adormecidas (mais fracas primeiro)" },
   { nome_pt: "Mãos Ardentes",       nome_en: "Burning Hands",      nivel: 1, escola: "Evocação",      desc_curta: "3d6 fogo, cone 4,5m, save DES para metade" },
   { nome_pt: "Enfeitiçar Pessoa",    nome_en: "Charm Person",       nivel: 1, escola: "Encantamento",  desc_curta: "Encanta humanoide, save SAB, dura 1 hora" },
   { nome_pt: "Armadura Arcana",    nome_en: "Mage Armor",         nivel: 1, escola: "Abjuração",     desc_curta: "CA 13+DES por 8 horas (sem armadura)" },
   { nome_pt: "Compreender Idiomas", nome_en: "Comprehend Languages", nivel: 1, escola: "Adivinhação", desc_curta: "Entende idiomas escritos e falados por 1 hora, ritual" },
   { nome_pt: "Identificar",         nome_en: "Identify",           nivel: 1, escola: "Adivinhação",   desc_curta: "Revela propriedades mágicas de item, ritual, 1 min" },
-  { nome_pt: "Leque Cromático",   nome_en: "Color Spray",        nivel: 1, escola: "Ilusão",        desc_curta: "6d10 PV de criaturas cegas por 1 rodada (mais fracas)" },
+  { nome_pt: "Leque Cromático",   nome_en: "Color Spray",        nivel: 1, escola: "Ilusão",        desc_curta: "6d10 HP de criaturas cegas por 1 rodada (mais fracas)" },
   { nome_pt: "Névoa Obscurecente",      nome_en: "Fog Cloud",          nivel: 1, escola: "Conjuração",    desc_curta: "Esfera 6m de névoa pesada, bloqueia visão, 1 hora" },
   { nome_pt: "Riso Histérico",     nome_en: "Hideous Laughter",   nivel: 1, escola: "Encantamento",  desc_curta: "Humanoide ri, fica incapacitado, save SAB a cada turno" },
   { nome_pt: "Salto",               nome_en: "Jump",               nivel: 1, escola: "Transmutação",  desc_curta: "Distância de salto ×3 por 1 minuto" },
@@ -93,11 +93,11 @@ const MAGIAS_CLERIGO: SpellEntry[] = [
   { nome_pt: "Resistência",        nome_en: "Resistance",         nivel: 0, escola: "Abjuração",     desc_curta: "Aliado adiciona 1d4 em próxima saving throw, concentração" },
   { nome_pt: "Estabilizar",        nome_en: "Spare the Dying",    nivel: 0, escola: "Necromancia",   desc_curta: "Criatura estabilizada em 0 HP a 9m de distância" },
   // Nível 1
-  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB PV curados por toque" },
+  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB HP curados por toque" },
   { nome_pt: "Bênção",           nome_en: "Bless",              nivel: 1, escola: "Encantamento",  desc_curta: "Até 3 aliados: +1d4 em ataques e saves, 1 min, concentração" },
   { nome_pt: "Infligir Ferimentos",nome_en: "Inflict Wounds",     nivel: 1, escola: "Necromancia",   desc_curta: "Toque: 3d10 necrótico; +1d10 por slot extra" },
   { nome_pt: "Raio Guiador",     nome_en: "Guiding Bolt",       nivel: 1, escola: "Evocação",      desc_curta: "Ranged: 4d6 radiante + vantagem no próximo ataque ao alvo" },
-  { nome_pt: "Palavra de Cura",         nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Ação bônus: 1d4+mod.SAB PV a alvo a 18m" },
+  { nome_pt: "Palavra de Cura",         nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Bonus action: 1d4+mod.SAB HP a alvo a 18m" },
   { nome_pt: "Santuário",          nome_en: "Sanctuary",          nivel: 1, escola: "Abjuração",     desc_curta: "Atacantes fazem save SAB ou escolhem outro alvo, 1 min" },
   { nome_pt: "Escudo da Fé",       nome_en: "Shield of Faith",    nivel: 1, escola: "Abjuração",     desc_curta: "+2 CA a aliado por 10 minutos, concentração" },
   { nome_pt: "Detectar Magia",     nome_en: "Detect Magic",       nivel: 1, escola: "Adivinhação",   desc_curta: "Sentir auras mágicas a 9m, concentração 10 min, ritual" },
@@ -109,7 +109,7 @@ const MAGIAS_CLERIGO: SpellEntry[] = [
   { nome_pt: "Augúrio",            nome_en: "Augury",             nivel: 2, escola: "Adivinhação",   desc_curta: "Ritual: resposta sobre ação nos próximos 30 min" },
   { nome_pt: "Zona da Verdade",    nome_en: "Zone of Truth",      nivel: 2, escola: "Encantamento",  desc_curta: "Esfera 4,5m: criaturas não podem mentir conscientemente" },
   // Nível 3
-  { nome_pt: "Palavra de Cura em Massa",      nome_en: "Mass Healing Word",  nivel: 3, escola: "Evocação",      desc_curta: "Ação bônus: 1d4+SAB a até 6 aliados a 18m" },
+  { nome_pt: "Palavra de Cura em Massa",      nome_en: "Mass Healing Word",  nivel: 3, escola: "Evocação",      desc_curta: "Bonus action: 1d4+SAB a até 6 aliados a 18m" },
   { nome_pt: "Remover Maldição",   nome_en: "Remove Curse",       nivel: 3, escola: "Abjuração",     desc_curta: "Termina todas as maldições sobre toque" },
   { nome_pt: "Revivificar",        nome_en: "Revivify",           nivel: 3, escola: "Necromancia",   desc_curta: "Ressuscita morto há ≤1 minuto com 1 HP (100 po)" },
   { nome_pt: "Luz do Dia",         nome_en: "Daylight",           nivel: 3, escola: "Evocação",      desc_curta: "Esfera 18m de luz solar brilhante por 1 hora" },
@@ -120,7 +120,7 @@ const MAGIAS_CLERIGO: SpellEntry[] = [
   { nome_pt: "Liberdade de Movimento",nome_en: "Freedom of Movement",nivel: 4,escola: "Abjuração",    desc_curta: "Aliado ignora terreno difícil e imobilização, 1 hora" },
   { nome_pt: "Metamorfose",         nome_en: "Polymorph",          nivel: 4, escola: "Transmutação",  desc_curta: "Transforma criatura em besta, usa HP da forma, concentração" },
   // Nível 5
-  { nome_pt: "Curar Ferimentos em Massa",     nome_en: "Mass Cure Wounds",   nivel: 5, escola: "Evocação",      desc_curta: "Até 6 criaturas a 18m: 3d8+SAB PV curadas cada" },
+  { nome_pt: "Curar Ferimentos em Massa",     nome_en: "Mass Cure Wounds",   nivel: 5, escola: "Evocação",      desc_curta: "Até 6 criaturas a 18m: 3d8+SAB HP curadas cada" },
   { nome_pt: "Coluna de Chamas",       nome_en: "Flame Strike",       nivel: 5, escola: "Evocação",      desc_curta: "Coluna de fogo divino: 4d6 fogo+4d6 radiante, save CON" },
 ];
 
@@ -134,12 +134,12 @@ const MAGIAS_DRUIDA: SpellEntry[] = [
   { nome_pt: "Chicote de Espinhos",nome_en: "Thorn Whip",         nivel: 0, escola: "Transmutação",  desc_curta: "Ataque: 1d6 perfurante, puxa alvo 3m. +1d6 em 5/11/17" },
   // Nível 1
   { nome_pt: "Absorver Elementos", nome_en: "Absorb Elements",    nivel: 1, escola: "Abjuração",     desc_curta: "Reação: resistência ao elemento; próximo acerto +1d6 dano" },
-  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB PV curados por toque" },
+  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB HP curados por toque" },
   { nome_pt: "Fogo das Fadas",     nome_en: "Faerie Fire",        nivel: 1, escola: "Evocação",      desc_curta: "Luz: alvos visíveis, vantagem em ataques contra eles, 1 min" },
   { nome_pt: "Névoa Obscurecente",nome_en: "Fog Cloud",        nivel: 1, escola: "Conjuração",    desc_curta: "Esfera 6m de névoa pesada, bloqueia visão, 1 hora" },
   { nome_pt: "Constrição",         nome_en: "Entangle",           nivel: 1, escola: "Conjuração",    desc_curta: "Quadrado 6m de vinhas: save FOR ou paralisado, concentração" },
   { nome_pt: "Falar com Animais",  nome_en: "Speak with Animals", nivel: 1, escola: "Adivinhação",   desc_curta: "Comunicar-se com animais por 10 minutos, ritual" },
-  { nome_pt: "Palavra de Cura",    nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Ação bônus: 1d4+SAB PV a 18m" },
+  { nome_pt: "Palavra de Cura",    nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Bonus action: 1d4+SAB HP a 18m" },
   // Nível 2
   { nome_pt: "Pele de Árvore",      nome_en: "Barkskin",           nivel: 2, escola: "Transmutação",  desc_curta: "CA mínima 16 por 1 hora, concentração" },
   { nome_pt: "Silêncio",           nome_en: "Silence",            nivel: 2, escola: "Ilusão",        desc_curta: "Zona 6m sem som por 10 min, bloqueia magias verbais" },
@@ -171,10 +171,10 @@ const MAGIAS_BARDO: SpellEntry[] = [
   { nome_pt: "Mensagem",           nome_en: "Message",            nivel: 0, escola: "Transmutação",  desc_curta: "Sussurra mensagem a 90m, alvo pode responder uma vez" },
   { nome_pt: "Globos de Luz",    nome_en: "Dancing Lights",     nivel: 0, escola: "Evocação",      desc_curta: "Até 4 luzes flutuantes, ilumina 3m cada, concentração" },
   // Nível 1
-  { nome_pt: "Heroísmo",           nome_en: "Heroism",            nivel: 1, escola: "Encantamento",  desc_curta: "Imune a medo, PV temporários = mod.CAR por turno, 1 min" },
+  { nome_pt: "Heroísmo",           nome_en: "Heroism",            nivel: 1, escola: "Encantamento",  desc_curta: "Imune a medo, HP temporários = mod.CAR por turno, 1 min" },
   { nome_pt: "Enfeitiçar Pessoa",   nome_en: "Charm Person",       nivel: 1, escola: "Encantamento",  desc_curta: "Encanta humanoide, save SAB, dura 1 hora" },
-  { nome_pt: "Palavra de Cura",    nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Ação bônus: 1d4+CAR PV a alvo a 18m" },
-  { nome_pt: "Sono",               nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 PV de criaturas adormecidas (mais fracas primeiro)" },
+  { nome_pt: "Palavra de Cura",    nome_en: "Healing Word",       nivel: 1, escola: "Evocação",      desc_curta: "Bonus action: 1d4+CAR HP a alvo a 18m" },
+  { nome_pt: "Sono",               nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 HP de criaturas adormecidas (mais fracas primeiro)" },
   { nome_pt: "Onda de Trovão",     nome_en: "Thunderwave",        nivel: 1, escola: "Evocação",      desc_curta: "Cubo 4,5m: 2d8 trovão, save CON, empurra 3m" },
   { nome_pt: "Sussurros Dissonantes",nome_en: "Dissonant Whispers",nivel: 1, escola: "Encantamento",  desc_curta: "1 alvo: 3d6 psíquico, save SAB, usa reação pra fugir" },
   { nome_pt: "Detectar Magia",     nome_en: "Detect Magic",       nivel: 1, escola: "Adivinhação",   desc_curta: "Sentir auras mágicas a 9m, concentração 10 min, ritual" },
@@ -211,7 +211,7 @@ const MAGIAS_FEITICEIRO: SpellEntry[] = [
   { nome_pt: "Escudo Arcano",      nome_en: "Shield",             nivel: 1, escola: "Abjuração",     desc_curta: "Reação: +5 CA até próximo turno, bloqueia Magic Missile" },
   { nome_pt: "Mãos Ardentes",      nome_en: "Burning Hands",      nivel: 1, escola: "Evocação",      desc_curta: "3d6 fogo, cone 4,5m, save DES para metade" },
   { nome_pt: "Enfeitiçar Pessoa",   nome_en: "Charm Person",       nivel: 1, escola: "Encantamento",  desc_curta: "Encanta humanoide, save SAB, dura 1 hora" },
-  { nome_pt: "Sono",               nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 PV de criaturas adormecidas (mais fracas primeiro)" },
+  { nome_pt: "Sono",               nome_en: "Sleep",              nivel: 1, escola: "Encantamento",  desc_curta: "5d8 HP de criaturas adormecidas (mais fracas primeiro)" },
   { nome_pt: "Armadura Arcana",   nome_en: "Mage Armor",         nivel: 1, escola: "Abjuração",     desc_curta: "CA 13+DES por 8 horas (sem armadura)" },
   // Nível 2
   { nome_pt: "Invisibilidade",     nome_en: "Invisibility",       nivel: 2, escola: "Ilusão",        desc_curta: "Alvo invisível por 1 hora ou até atacar/lançar magia" },
@@ -269,7 +269,7 @@ const MAGIAS_BRUXO: SpellEntry[] = [
 const MAGIAS_PALADINO: SpellEntry[] = [
   // Nível 1
   { nome_pt: "Bênção",             nome_en: "Bless",              nivel: 1, escola: "Encantamento",  desc_curta: "Até 3 aliados: +1d4 em ataques e saves, 1 min, concentração" },
-  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.CAR PV curados por toque" },
+  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.CAR HP curados por toque" },
   { nome_pt: "Escudo da Fé",       nome_en: "Shield of Faith",    nivel: 1, escola: "Abjuração",     desc_curta: "+2 CA a aliado por 10 minutos, concentração" },
   { nome_pt: "Identificar",        nome_en: "Identify",           nivel: 1, escola: "Adivinhação",   desc_curta: "Revela propriedades mágicas de item, ritual, 1 min" },
   { nome_pt: "Comando",            nome_en: "Command",            nivel: 1, escola: "Encantamento",  desc_curta: "1 palavra: humanoide obedece por 1 turno, save SAB" },
@@ -293,7 +293,7 @@ const MAGIAS_PALADINO: SpellEntry[] = [
 const MAGIAS_RANGER: SpellEntry[] = [
   // Nível 1
   { nome_pt: "Absorver Elementos", nome_en: "Absorb Elements",    nivel: 1, escola: "Abjuração",     desc_curta: "Reação: resistência ao elemento; próximo acerto +1d6 dano" },
-  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB PV curados por toque" },
+  { nome_pt: "Curar Ferimentos",   nome_en: "Cure Wounds",        nivel: 1, escola: "Evocação",      desc_curta: "1d8+mod.SAB HP curados por toque" },
   { nome_pt: "Névoa Obscurecente",              nome_en: "Fog Cloud",          nivel: 1, escola: "Conjuração",    desc_curta: "Esfera 6m de névoa pesada, bloqueia visão, 1 hora" },
   { nome_pt: "Falar com Animais",  nome_en: "Speak with Animals", nivel: 1, escola: "Adivinhação",   desc_curta: "Comunicar-se com animais por 10 minutos, ritual" },
   { nome_pt: "Marca do Caçador",   nome_en: "Hunter's Mark",      nivel: 1, escola: "Adivinhação",   desc_curta: "Marca alvo: +1d6 em ataques, vantagem em rastrear, 1 hora" },

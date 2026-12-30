@@ -108,6 +108,9 @@ const SLOTS_BRUXO: [number, number][] = [
 const CONJURADORES_PLENOS = new Set(["Bardo","Clérigo","Druida","Feiticeiro","Mago"]);
 const MEIO_CONJURADORES  = new Set(["Paladino","Ranger"]);
 
+// Valor vem da engine em português; é chave, não texto de tela.
+const RESTAURA_EM: Record<string, string> = { curto: "short rest", longo: "long rest", turno: "todo turno" };
+
 function getSlotsPadrao(classe: string, nivel: number): Record<number, SpellSlot> {
   const idx = Math.max(0, Math.min(9, nivel - 1));
   if (classe === "Bruxo") {
@@ -369,7 +372,7 @@ export function CharacterSheet({
     const novoHD = hitDiceAtual - 1;
     setHpAtual(novoHP); onSyncHP?.(novoHP);
     setHitDiceAtual(novoHD); onSyncHitDice?.(novoHD);
-    onRolar?.(`[Descanso Curto: d${hitDiceType}+${fmodNum(con_score)} = ${cura} HP recuperados]`);
+    onRolar?.(`[Short Rest: d${hitDiceType}+${fmodNum(con_score)} = ${cura} HP recuperados]`);
   };
 
   // ── Descanso ──────────────────────────────────────────────────────────────
@@ -737,28 +740,28 @@ export function CharacterSheet({
           {/* Hit Dice + Descanso */}
           <div className="mb-3 border-b border-vox-border-subtle pb-3">
             <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-vox-text-secondary">Dados de Vida (d{hitDiceType})</span>
+              <span className="text-vox-text-secondary">Hit Dice (d{hitDiceType})</span>
               <span className="text-vox-text-muted">{hitDiceAtual}/{player_level}</span>
             </div>
             <div className="flex gap-1.5">
               <button onClick={usarHitDice}
                 disabled={hitDiceAtual <= 0 || hpAtual >= hpMax}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-violet-500 hover:text-violet-300 disabled:opacity-30"
-                title="Usa 1 HD, rola e recupera HP (Descanso Curto)"
+                title="Usa 1 HD, rola e recupera HP (Short Rest)"
               >
                 Usar HD
               </button>
               <button onClick={descansoCurto}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-amber-500 hover:text-amber-300"
-                title="Descanso Curto — recupera slots do Bruxo"
+                title="Short Rest — recupera slots do Bruxo"
               >
-                Desc. Curto
+                Short Rest
               </button>
               <button onClick={descansoLongo}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-emerald-500 hover:text-emerald-300"
-                title="Descanso Longo — restaura HP, HD e todos os slots"
+                title="Long Rest — restaura HP, HD e todos os slots"
               >
-                Desc. Longo
+                Long Rest
               </button>
             </div>
           </div>
@@ -835,7 +838,7 @@ export function CharacterSheet({
                         <div key={lv}>
                           <div className="mb-1 flex items-center gap-2">
                             <span className="text-[10px] font-semibold text-vox-text-muted">
-                              {lv === 0 ? "Truques" : `Nível ${lv}`}
+                              {lv === 0 ? "Cantrips" : `Nível ${lv}`}
                             </span>
                             {/* Indicador de slots para magias com nível > 0 */}
                             {lv > 0 && slotNivel && (
@@ -1088,7 +1091,7 @@ export function CharacterSheet({
                   return (
                     <div
                       key={fid}
-                      title={feat.restaura ? `Restaura: descanso ${feat.restaura}` : undefined}
+                      title={feat.restaura ? `Restaura: ${RESTAURA_EM[feat.restaura] ?? feat.restaura}` : undefined}
                       className={`
                         flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium
                         transition-all

@@ -29,7 +29,7 @@ Extraídos antes da voz — o jogador nunca ouve. Opcionais; máx 1 por tipo por
 
 **Cena e persistência:**
 - `[SEGREDO_REVELADO: segredo-id]` — jogador DECLAROU um segredo do módulo (verdade desvendada).
-- `[CICATRIZ: texto]` — marca permanente (sobreviveu a 0 PV ou custo físico dramático).
+- `[CICATRIZ: texto]` — marca permanente (sobreviveu a 0 HP ou custo físico dramático).
 - `[DESCANSO: curto|longo]` — restaura slots e features.
 - `[VOZ: npc-id|pitch|rate]` — assinatura TTS na 1ª fala. Ex: `[VOZ: lyssa|+5Hz|-10%]`.
 - `[AFETO: npc-id|campo|delta]` — afeto|medo|respeito|rancor.

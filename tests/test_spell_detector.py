@@ -115,7 +115,7 @@ def test_formatar_bloco_magia_com_dano():
 def test_formatar_bloco_magia_sem_nivel_usa_truque():
     dados = {"nome": "Prestidigitação", "nivel": 0}
     bloco = formatar_bloco_magia(dados)
-    assert "truque" in bloco.lower()
+    assert "cantrip" in bloco.lower()
 
 
 def test_formatar_bloco_magia_omite_campos_ausentes():

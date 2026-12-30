@@ -1151,7 +1151,7 @@ def test_rob3_sync_class_feature_ilimitada_nao_desativa(client):
 
     sid = _criar_sessao_ws(client)
     sessions[sid].working_mem.class_features["sneak-attack"] = {
-        "nome": "Ataque Furtivo",
+        "nome": "Sneak Attack",
         "disponivel": True,
         "usos_max": -1,
         "usos_atual": -1,

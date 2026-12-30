@@ -45,13 +45,13 @@ _RE_VERBO = re.compile(
 # "reckless attack" e "Fúria" na mesma frase.
 _APELIDOS: dict[str, tuple[str, ...]] = {
     "rage": ("furia", "raiva", "rage", "enfurecer", "enfurecido"),
-    "reckless-attack": ("ataque imprudente", "imprudente", "reckless attack", "reckless"),
+    "reckless-attack": ("ataque imprudente", "ataque descuidado", "imprudente", "reckless attack", "reckless"),
     "action-surge": ("surto de acao", "action surge", "surto"),
-    "second-wind": ("segundo folego", "second wind"),
+    "second-wind": ("segundo folego", "retomar o folego", "retomar folego", "second wind"),
     "sneak-attack": ("ataque furtivo", "sneak attack", "sneak", "furtivo"),
     "cunning-action": ("acao ardilosa", "cunning action", "ardilosa"),
-    "divine-smite": ("investida divina", "divine smite", "smite"),
-    "lay-on-hands": ("imposicao de maos", "lay on hands", "cura das maos"),
+    "divine-smite": ("investida divina", "destruicao divina", "golpe divino", "divine smite", "smite"),
+    "lay-on-hands": ("imposicao de maos", "lay on hands", "cura das maos", "cura pelas maos"),
     "ki": ("ki", "chi"),
     "arcane-recovery": ("recuperacao arcana", "arcane recovery"),
     "superiority-dice": ("dado de superioridade", "dados de superioridade", "superiority"),
@@ -61,6 +61,30 @@ _APELIDOS: dict[str, tuple[str, ...]] = {
 # contador é -1 justamente por isso. Detectar continua valendo (o Mestre precisa
 # saber que o jogador declarou), mas cobrar seria inventar um limite.
 _SEM_CUSTO = -1
+
+
+#: Nome que sai na ficha e no fato da engine, por id. Inglês desde 30/12/2026.
+_NOME_EN: dict[str, str] = {
+    "action-surge": "Action Surge",
+    "second-wind": "Second Wind",
+    "superiority-dice": "Superiority Dice",
+    "rage": "Rage",
+    "reckless-attack": "Reckless Attack",
+    "sneak-attack": "Sneak Attack",
+    "cunning-action": "Cunning Action",
+    "divine-smite": "Divine Smite",
+    "lay-on-hands": "Lay on Hands",
+    "ki": "Ki",
+    "arcane-recovery": "Arcane Recovery",
+}
+
+
+def nomear_em_ingles(features: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Troca o nome antigo em português de um save. Homebrew fica como está."""
+    for fid, dados in (features or {}).items():
+        if fid in _NOME_EN and isinstance(dados, dict):
+            dados["nome"] = _NOME_EN[fid]
+    return features
 
 
 def _plano(texto: str) -> str:

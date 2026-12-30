@@ -916,7 +916,7 @@ export function CharacterForm({ onChange }: Props) {
             {/* Tabs por nível */}
             <div className="mb-2 flex gap-1 flex-wrap">
               {niveisDisponiveis.map(lv => {
-                const rotulo = lv === 0 ? "Truques" : `Nível ${lv}`;
+                const rotulo = lv === 0 ? "Cantrips" : `Nível ${lv}`;
                 const ativo = nivelTabSpells === lv;
                 return (
                   <button

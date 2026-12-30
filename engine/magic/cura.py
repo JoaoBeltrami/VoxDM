@@ -14,7 +14,7 @@ Armadilha: `[CURA:]` NÃO morre. Ele sobrevive para cura NÃO-mecânica — uma 
 
 Exemplo:
     r = resolver_cura_de_magia(wm, "Cure Wounds")
-    r["contexto"]   # → "ENGINE: Cure Wounds restaura 7 PV..."
+    r["contexto"]   # → "ENGINE: Cure Wounds restaura 7 HP..."
 """
 
 from __future__ import annotations
@@ -97,12 +97,12 @@ def resolver_cura_de_magia(
 
     if curado <= 0:
         contexto = (
-            f"ENGINE: {magia} é conjurada, mas o alvo já está com PV cheio. "
+            f"ENGINE: {magia} é conjurada, mas o alvo já está com HP cheio. "
             "Narre o gesto sem inventar efeito."
         )
     else:
         contexto = (
-            f"ENGINE: {magia} restaura {curado} PV. "
+            f"ENGINE: {magia} restaura {curado} HP. "
             "Narre o alívio, não o número."
         )
 

@@ -181,7 +181,7 @@ def resolver_consumo(
 
     sobra = "" if ganho == curado else " (o excedente se perde — HP já no máximo)"
     return (
-        f"ENGINE: {item} consumida — {formula} = {curado} PV curados{sobra}. "
+        f"ENGINE: {item} consumida — {formula} = {curado} HP curados{sobra}. "
         f"HP agora {depois}/{getattr(wm, 'player_hp_max', 0)}. O frasco vazio saiu "
         f"do inventário. Narre o alívio no corpo; não recalcule nem cite números."
     )

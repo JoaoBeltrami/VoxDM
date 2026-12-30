@@ -42,6 +42,7 @@ from engine.persistence.save_envelope import (
     montar_envelope,
     restaurar_working_memory,
 )
+from engine.state.feature_uso import nomear_em_ingles
 
 log = structlog.get_logger()
 
@@ -274,6 +275,7 @@ async def _aplicar_save(sessao: SessaoAtiva, nova: Any, envelope: dict[str, Any]
         if campo.name == "session_id":
             continue  # a sessão ativa continua sendo ela mesma
         setattr(alvo, campo.name, getattr(nova, campo.name))
+    nomear_em_ingles(alvo.class_features)
     extras = envelope.get("extras") or {}
     if isinstance(extras.get("spells_conhecidas"), list):
         sessao.spells_conhecidas = canonizar_magias(

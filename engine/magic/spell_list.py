@@ -52,13 +52,13 @@ _MAGIAS_MAGO: list[SpellEntry] = [
     # Nível 1
     SpellEntry("Míssil Mágico", "Magic Missile", 1, "Evocação", "3 dardos 1d4+1 força, sempre acertam; +1 dardo por slot extra"),
     SpellEntry("Escudo Arcano", "Shield", 1, "Abjuração", "Reação: +5 CA até próximo turno, bloqueia Magic Missile"),
-    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 PV de criaturas adormecidas (mais fracas primeiro), 9m"),
+    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 HP de criaturas adormecidas (mais fracas primeiro), 9m"),
     SpellEntry("Mãos Ardentes", "Burning Hands", 1, "Evocação", "3d6 fogo, cone 4,5m, save DES para metade"),
     SpellEntry("Enfeitiçar Pessoa", "Charm Person", 1, "Encantamento", "Encanta humanoide, save SAB, dura 1 hora"),
     SpellEntry("Armadura Arcana", "Mage Armor", 1, "Abjuração", "CA 13+DES por 8 horas (sem armadura)"),
     SpellEntry("Compreender Idiomas", "Comprehend Languages", 1, "Adivinhação", "Entende idiomas escritos e falados por 1 hora, ritual"),
     SpellEntry("Identificar", "Identify", 1, "Adivinhação", "Revela propriedades mágicas de item, ritual, 1 min"),
-    SpellEntry("Leque Cromático", "Color Spray", 1, "Ilusão", "6d10 PV de criaturas cegas por 1 rodada (mais fracas)"),
+    SpellEntry("Leque Cromático", "Color Spray", 1, "Ilusão", "6d10 HP de criaturas cegas por 1 rodada (mais fracas)"),
     SpellEntry("Névoa Obscurecente", "Fog Cloud", 1, "Conjuração", "Esfera 6m de névoa pesada, bloqueia visão, 1 hora"),
     SpellEntry("Riso Histérico", "Hideous Laughter", 1, "Encantamento", "Humanoide ri, fica incapacitado, save SAB a cada turno"),
     SpellEntry("Salto", "Jump", 1, "Transmutação", "Distância de salto ×3 por 1 minuto"),
@@ -106,13 +106,13 @@ _MAGIAS_CLERIGO: list[SpellEntry] = [
     SpellEntry("Resistência", "Resistance", 0, "Abjuração", "Aliado adiciona 1d4 em próxima saving throw, concentração"),
     SpellEntry("Estabilizar", "Spare the Dying", 0, "Necromancia", "Criatura estabilizada em 0 HP a 9m de distância"),
     # Nível 1
-    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB PV curados por toque"),
+    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB HP curados por toque"),
     SpellEntry("Bênção", "Bless", 1, "Encantamento", "Até 3 aliados: +1d4 em ataques e saves, 1 min, concentração"),
     SpellEntry("Infligir Ferimentos", "Inflict Wounds", 1, "Necromancia", "Toque: 3d10 necrótico; +1d10 por slot extra"),
     SpellEntry("Proteção contra o Bem e o Mal", "Protection from Evil and Good", 1, "Abjuração", "Proteção contra aberrações, mortos-vivos, fiendish, 10 min"),
     SpellEntry("Detectar Magia", "Detect Magic", 1, "Adivinhação", "Sentir auras mágicas a 9m, concentração 10 min, ritual"),
     SpellEntry("Raio Guiador", "Guiding Bolt", 1, "Evocação", "Ranged: 4d6 radiante + vantagem no próximo ataque ao alvo"),
-    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Ação bônus: 1d4+mod.SAB PV a alvo a 18m"),
+    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Bonus action: 1d4+mod.SAB HP a alvo a 18m"),
     SpellEntry("Santuário", "Sanctuary", 1, "Abjuração", "Atacantes fazem save SAB ou escolhem outro alvo, 1 min"),
     SpellEntry("Escudo da Fé", "Shield of Faith", 1, "Abjuração", "+2 CA a aliado por 10 minutos, concentração"),
     # Nível 2
@@ -124,7 +124,7 @@ _MAGIAS_CLERIGO: list[SpellEntry] = [
     SpellEntry("Augúrio", "Augury", 2, "Adivinhação", "Ritual: bom/mau/misto/nada sobre ação nos próximos 30 min"),
     SpellEntry("Consagrar", "Consecrate", 2, "Necromancia", "Área de terreno sagrado, mortos-vivos com desvantagem"),
     # Nível 3
-    SpellEntry("Palavra de Cura em Massa", "Mass Healing Word", 3, "Evocação", "Ação bônus: 1d4+SAB a até 6 aliados a 18m"),
+    SpellEntry("Palavra de Cura em Massa", "Mass Healing Word", 3, "Evocação", "Bonus action: 1d4+SAB a até 6 aliados a 18m"),
     SpellEntry("Remover Maldição", "Remove Curse", 3, "Abjuração", "Termina todas as maldições sobre toque"),
     SpellEntry("Revivificar", "Revivify", 3, "Necromancia", "Ressuscita morto há ≤1 minuto com 1 HP (100 po)"),
     SpellEntry("Luz do Dia", "Daylight", 3, "Evocação", "Esfera 18m de luz solar brilhante por 1 hora"),
@@ -137,7 +137,7 @@ _MAGIAS_CLERIGO: list[SpellEntry] = [
     SpellEntry("Liberdade de Movimento", "Freedom of Movement", 4, "Abjuração", "Aliado ignora terreno difícil e imobilização, 1 hora"),
     SpellEntry("Metamorfose", "Polymorph", 4, "Transmutação", "Transforma criatura em besta, usa HP da forma, concentração"),
     # Nível 5
-    SpellEntry("Curar Ferimentos em Massa", "Mass Cure Wounds", 5, "Evocação", "Até 6 criaturas a 18m: 3d8+SAB PV curadas cada"),
+    SpellEntry("Curar Ferimentos em Massa", "Mass Cure Wounds", 5, "Evocação", "Até 6 criaturas a 18m: 3d8+SAB HP curadas cada"),
     SpellEntry("Coluna de Chamas", "Flame Strike", 5, "Evocação", "Coluna de fogo divino: 4d6 fogo+4d6 radiante, save CON"),
     SpellEntry("Comunhão", "Commune", 5, "Adivinhação", "Ritual: 3 respostas sim/não da divindade"),
 ]
@@ -153,13 +153,13 @@ _MAGIAS_DRUIDA: list[SpellEntry] = [
     # Nível 1
     SpellEntry("Absorver Elementos", "Absorb Elements", 1, "Abjuração", "Reação: resistência ao elemento; próximo acerto +1d6 dano"),
     SpellEntry("Criar ou Destruir Água", "Create or Destroy Water", 1, "Transmutação", "Cria 40L de água limpa ou destrói névoa/chuva"),
-    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB PV curados por toque"),
+    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB HP curados por toque"),
     SpellEntry("Fogo das Fadas", "Faerie Fire", 1, "Evocação", "Luz: alvos visíveis, vantagem em ataques contra eles, 1 min"),
     SpellEntry("Névoa Obscurecente", "Fog Cloud", 1, "Conjuração", "Esfera 6m de névoa pesada, bloqueia visão, 1 hora"),
     SpellEntry("Salto", "Jump", 1, "Transmutação", "Distância de salto ×3 por 1 minuto"),
     SpellEntry("Constrição", "Entangle", 1, "Conjuração", "Quadrado 6m de vinhas: save FOR ou paralisado, concentração"),
     SpellEntry("Falar com Animais", "Speak with Animals", 1, "Adivinhação", "Comunicar-se com animais por 10 minutos, ritual"),
-    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Ação bônus: 1d4+SAB PV a 18m"),
+    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Bonus action: 1d4+SAB HP a 18m"),
     # Nível 2
     SpellEntry("Pele de Árvore", "Barkskin", 2, "Transmutação", "CA mínima 16 por 1 hora, concentração"),
     SpellEntry("Esfera Flamejante", "Flaming Sphere", 2, "Conjuração", "Esfera flamejante: 2d6 fogo aos adjacentes, 1 min"),
@@ -196,10 +196,10 @@ _MAGIAS_BARDO: list[SpellEntry] = [
     SpellEntry("Mensagem", "Message", 0, "Transmutação", "Sussurra mensagem a 90m, alvo pode responder uma vez"),
     SpellEntry("Globos de Luz", "Dancing Lights", 0, "Evocação", "Até 4 luzes flutuantes, ilumina 3m cada, concentração"),
     # Nível 1
-    SpellEntry("Heroísmo", "Heroism", 1, "Encantamento", "Imune a medo, PV temporários = mod.CAR por turno, 1 min"),
+    SpellEntry("Heroísmo", "Heroism", 1, "Encantamento", "Imune a medo, HP temporários = mod.CAR por turno, 1 min"),
     SpellEntry("Enfeitiçar Pessoa", "Charm Person", 1, "Encantamento", "Encanta humanoide, save SAB, dura 1 hora"),
-    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Ação bônus: 1d4+CAR PV a alvo a 18m"),
-    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 PV de criaturas adormecidas (mais fracas primeiro)"),
+    SpellEntry("Palavra de Cura", "Healing Word", 1, "Evocação", "Bonus action: 1d4+CAR HP a alvo a 18m"),
+    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 HP de criaturas adormecidas (mais fracas primeiro)"),
     SpellEntry("Onda de Trovão", "Thunderwave", 1, "Evocação", "Cubo 4,5m: 2d8 trovão, save CON, empurra 3m"),
     SpellEntry("Falar com Animais", "Speak with Animals", 1, "Adivinhação", "Comunicar-se com animais por 10 minutos, ritual"),
     SpellEntry("Detectar Magia", "Detect Magic", 1, "Adivinhação", "Sentir auras mágicas a 9m, concentração 10 min, ritual"),
@@ -240,7 +240,7 @@ _MAGIAS_FEITICEIRO: list[SpellEntry] = [
     SpellEntry("Escudo Arcano", "Shield", 1, "Abjuração", "Reação: +5 CA até próximo turno, bloqueia Magic Missile"),
     SpellEntry("Mãos Ardentes", "Burning Hands", 1, "Evocação", "3d6 fogo, cone 4,5m, save DES para metade"),
     SpellEntry("Enfeitiçar Pessoa", "Charm Person", 1, "Encantamento", "Encanta humanoide, save SAB, dura 1 hora"),
-    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 PV de criaturas adormecidas (mais fracas primeiro)"),
+    SpellEntry("Sono", "Sleep", 1, "Encantamento", "5d8 HP de criaturas adormecidas (mais fracas primeiro)"),
     SpellEntry("Armadura Arcana", "Mage Armor", 1, "Abjuração", "CA 13+DES por 8 horas (sem armadura)"),
     SpellEntry("Raio do Enjoo", "Ray of Sickness", 1, "Necromancia", "Ataque: 2d8 veneno, save CON ou envenenado 1 turno"),
     # Nível 2
@@ -303,7 +303,7 @@ _MAGIAS_BRUXO: list[SpellEntry] = [
 _MAGIAS_PALADINO: list[SpellEntry] = [
     # Nível 1
     SpellEntry("Bênção", "Bless", 1, "Encantamento", "Até 3 aliados: +1d4 em ataques e saves, 1 min, concentração"),
-    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.CAR PV curados por toque"),
+    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.CAR HP curados por toque"),
     SpellEntry("Proteção contra o Bem e o Mal", "Protection from Evil and Good", 1, "Abjuração", "Proteção contra aberrações, mortos-vivos, fiendish, 10 min"),
     SpellEntry("Comando", "Command", 1, "Encantamento", "1 palavra: humanoide obedece por 1 turno, save SAB"),
     SpellEntry("Identificar", "Identify", 1, "Adivinhação", "Revela propriedades mágicas de item, ritual, 1 min"),
@@ -332,7 +332,7 @@ _MAGIAS_RANGER: list[SpellEntry] = [
     # Nível 1
     SpellEntry("Absorver Elementos", "Absorb Elements", 1, "Abjuração", "Reação: resistência ao elemento; próximo acerto +1d6 dano"),
     SpellEntry("Alarme", "Alarm", 1, "Abjuração", "Alerta mental/sonoro se criaturas entram na zona, ritual"),
-    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB PV curados por toque"),
+    SpellEntry("Curar Ferimentos", "Cure Wounds", 1, "Evocação", "1d8+mod.SAB HP curados por toque"),
     SpellEntry("Névoa Obscurecente", "Fog Cloud", 1, "Conjuração", "Esfera 6m de névoa pesada, bloqueia visão, 1 hora"),
     SpellEntry("Passos Longos", "Longstrider", 1, "Transmutação", "Velocidade +3m por 1 hora"),
     SpellEntry("Laço", "Snare", 1, "Abjuração", "Armadilha mágica no chão: imobiliza, save DES, 8 horas"),

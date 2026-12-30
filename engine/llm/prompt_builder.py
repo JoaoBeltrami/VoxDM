@@ -288,7 +288,7 @@ def _carregar_combat() -> str | None:
 
 
 def _carregar_saves() -> str | None:
-    """Guia de salvaguardas — com hot reload. None se ausente."""
+    """Guia de saves — com hot reload. None se ausente."""
     return _ler_prompt(_SAVES_PATH)
 
 
@@ -1423,15 +1423,15 @@ def montar_mensagens(
     if getattr(contexto.working_memory, "player_hp", 1) <= 0:
         if getattr(contexto.working_memory, "death_policy", "narrativo") == "mortal":
             secoes.append(
-                "\n=== O PERSONAGEM ESTÁ A 0 PV — PROTOCOLO MORTAL ===\n"
-                "Conduza salvaguardas contra a morte: peça d20 ao jogador "
+                "\n=== O PERSONAGEM ESTÁ A 0 HP — PROTOCOLO MORTAL ===\n"
+                "Conduza os death saves: peça d20 ao jogador "
                 "(10+ = sucesso; 3 sucessos estabiliza, 3 falhas = MORTE REAL). "
                 "Narre com peso e finalidade — sem milagre barato. Inimigos podem "
                 "ignorá-lo caído ou tentar executá-lo (1 falha automática por golpe)."
             )
         else:
             secoes.append(
-                "\n=== O PERSONAGEM CAIU A 0 PV — DERROTA COM CUSTO ===\n"
+                "\n=== O PERSONAGEM CAIU A 0 HP — DERROTA COM CUSTO ===\n"
                 "NÃO o mate. Narre a derrota com custo CONCRETO: captura, perda de "
                 "item ([PERDEU: item]), resgate por aliado com dívida, ou cicatriz "
                 "permanente ([CICATRIZ: texto]). Aplique [CURA: +1] ao retomar a "
@@ -1563,7 +1563,7 @@ def montar_mensagens(
                 por_nivel.setdefault(99, []).append(nome)
         linhas: list[str] = []
         if truques:
-            linhas.append(f"Truques: {', '.join(truques)}")
+            linhas.append(f"Cantrips: {', '.join(truques)}")
         for nivel_k in sorted(k for k in por_nivel if k != 99):
             linhas.append(f"Nível {nivel_k}: {', '.join(por_nivel[nivel_k])}")
         if 99 in por_nivel:

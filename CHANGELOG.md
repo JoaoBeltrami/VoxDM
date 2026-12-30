@@ -11,11 +11,14 @@ Validação ao vivo do pacote 0.1.0 em andamento. As mudanças abaixo saíram de
 playtests (58 e 36 turnos, 01/08 e 07/08) e seguem a mesma tese: **tirar decisão de
 consequência das mãos do modelo**.
 
-### Mudado — magia e perícia em inglês (30/12/2026)
+### Mudado — magia, perícia e termo de mesa em inglês (30/12/2026)
 
 - **Magias e perícias aparecem em inglês** na ficha, no prompt, nos fatos da engine e na
   narração. O jogador continua podendo falar nos dois idiomas, e ficha antiga em português
   é convertida ao abrir.
+- **Features de classe também** (Rage, Sneak Attack, Divine Smite), mais save, cantrip,
+  short/long rest, Hit Dice, HP, Dodge/Dash/Disengage/Help. Seguem em português CA, CD,
+  atributos, classes, condições e vantagem.
 
 ### Corrigido — nomes de magia (30/12/2026)
 
@@ -26,6 +29,9 @@ consequência das mãos do modelo**.
 - **O dicionário de voz trocava pedaço de palavra**: "coragem" saía "coFúriam" e "bardo",
   "Bardoo". Passou a respeitar limite de palavra e a preferir o nome mais longo.
 - Pronúncia pros 107 nomes de magia que faltavam e pras 18 perícias.
+- **"Short rest", "long rest" e "save de Destreza" eram ignorados** pela engine, que só
+  conhecia a forma em português.
+- A voz traduzia o que estava escrito em inglês ("Rage" saía "Fúria").
 - Sleight of Hand não era reconhecida como perícia em inglês.
 
 ### Segurança — varredura de vitrine (07/10/2026)

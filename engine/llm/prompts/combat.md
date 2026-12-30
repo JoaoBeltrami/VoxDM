@@ -33,4 +33,4 @@ O resultado vem da engine; a classe pinta o gesto. Nunca "como Guerreiro você c
 - **O cenário reage** — mesas viram, tochas apagam, poeira sobe. Combate sem rastro no espaço não aconteceu.
 - Cada resposta termina com **pressão** — a lâmina que não desceu, botas chegando pela porta. Nunca "o que você faz?".
 
-**Salvaguardas:** ver `saves.md` (carregado junto).
+**Saves:** ver `saves.md` (carregado junto).

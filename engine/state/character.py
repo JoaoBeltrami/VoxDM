@@ -344,25 +344,25 @@ class PlayerCharacter:
             features["action-surge"] = {"nome": "Action Surge", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "curto"}
             features["second-wind"] = {"nome": "Second Wind", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "curto"}
             if "mestre de batalha" in sub:
-                features["superiority-dice"] = {"nome": "Dados de Superioridade", "disponivel": True, "usos_max": 4, "usos_atual": 4, "restaura": "curto"}
+                features["superiority-dice"] = {"nome": "Superiority Dice", "disponivel": True, "usos_max": 4, "usos_atual": 4, "restaura": "curto"}
 
         if "barbaro" in classe or "bárbaro" in classe:
-            features["rage"] = {"nome": "Fúria", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "longo"}
-            features["reckless-attack"] = {"nome": "Ataque Imprudente", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["rage"] = {"nome": "Rage", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "longo"}
+            features["reckless-attack"] = {"nome": "Reckless Attack", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
 
         if "ladino" in classe or "rogue" in classe:
-            features["sneak-attack"] = {"nome": "Ataque Furtivo", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
-            features["cunning-action"] = {"nome": "Ação Ardilosa", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["sneak-attack"] = {"nome": "Sneak Attack", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["cunning-action"] = {"nome": "Cunning Action", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
 
         if "paladino" in classe:
-            features["divine-smite"] = {"nome": "Investida Divina", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
-            features["lay-on-hands"] = {"nome": "Imposição de Mãos", "disponivel": True, "usos_max": 15, "usos_atual": 15, "restaura": "longo"}
+            features["divine-smite"] = {"nome": "Divine Smite", "disponivel": True, "usos_max": -1, "usos_atual": -1, "restaura": "turno"}
+            features["lay-on-hands"] = {"nome": "Lay on Hands", "disponivel": True, "usos_max": 15, "usos_atual": 15, "restaura": "longo"}
 
         if "monge" in classe:
             features["ki"] = {"nome": "Ki", "disponivel": True, "usos_max": 3, "usos_atual": 3, "restaura": "curto"}
 
         if "mago" in classe or "feiticeiro" in classe:
-            features["arcane-recovery"] = {"nome": "Recuperação Arcana", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "longo"}
+            features["arcane-recovery"] = {"nome": "Arcane Recovery", "disponivel": True, "usos_max": 1, "usos_atual": 1, "restaura": "longo"}
 
         self.class_features = features
 

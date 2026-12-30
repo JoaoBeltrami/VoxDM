@@ -21,12 +21,12 @@ interface Props {
 // Comandos de voz reconhecidos e suas transformações para o WS
 const COMANDOS_VOZ: { pattern: RegExp; transformar: (m: RegExpMatchArray) => string }[] = [
   {
-    pattern: /\b(descanso\s+curto|descansando\s+um\s+pouco|vou\s+descansar\s+um\s+pouco)\b/i,
-    transformar: () => "[Descanso Curto — recupero um dado de vida]",
+    pattern: /\b(descanso\s+curto|short[\s-]?rest|descansando\s+um\s+pouco|vou\s+descansar\s+um\s+pouco)\b/i,
+    transformar: () => "[Short Rest — recupero um dado de vida]",
   },
   {
-    pattern: /\b(descanso\s+longo|durmo|vou\s+acampar|acampar\s+aqui|passo\s+a\s+noite)\b/i,
-    transformar: () => "[Descanso Longo — descanso por 8 horas e recupero HP e slots]",
+    pattern: /\b(descanso\s+longo|long[\s-]?rest|durmo|vou\s+acampar|acampar\s+aqui|passo\s+a\s+noite)\b/i,
+    transformar: () => "[Long Rest — descanso por 8 horas e recupero HP e slots]",
   },
   {
     pattern: /\brolar?\s+(de\s+)?(percep[cç][aã]o|perception)\b/i,

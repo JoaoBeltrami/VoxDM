@@ -532,7 +532,7 @@ def test_montar_mensagens_em_combate_ativo_injeta_saves():
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
     # saves.md contém "salvaguarda" ou pelo menos um dos atributos com contexto de saves
-    assert "salvaguarda" in system.lower() or "constituição" in system.lower()
+    assert "os seis saves" in system.lower()
 
 
 def test_montar_mensagens_acao_combate_injeta_saves():
@@ -540,7 +540,7 @@ def test_montar_mensagens_acao_combate_injeta_saves():
     contexto = _contexto_minimo("ataco o goblin com minha espada")
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
-    assert "salvaguarda" in system.lower() or "constituição" in system.lower()
+    assert "os seis saves" in system.lower()
 
 
 def test_montar_mensagens_fora_combate_nao_injeta_saves():
@@ -549,7 +549,7 @@ def test_montar_mensagens_fora_combate_nao_injeta_saves():
     mensagens = montar_mensagens(contexto)
     system = mensagens[0]["content"]
     # saves.md não deve aparecer em contexto puramente social
-    assert "salvaguarda" not in system.lower()
+    assert "os seis saves" not in system.lower()
 
 
 # ── Testes de budget de tokens ────────────────────────────────────────────────

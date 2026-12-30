@@ -26,9 +26,11 @@ from engine.magic.nomes_magia import (
     magia_citada,
 )
 from engine.magic.resolucao import mecanica_da_magia, resolver_ataque_de_magia
+from engine.magic.slot_tracker import detectar_descanso
 from engine.magic.spell_list import SPELLS_POR_CLASSE
 from engine.memory.working_memory import WorkingMemory
 from engine.pericias import APELIDOS_PT, ATRIBUTO_DA_PERICIA, canonizar_pericia
+from engine.state.feature_uso import _NOME_EN, detectar_features, nomear_em_ingles
 from engine.voice.tts import _aplicar_pronuncias, _get_dicionario
 
 _RAIZ = Path(__file__).resolve().parent.parent
@@ -218,6 +220,69 @@ def test_proficiencia_salva_em_portugues_ainda_soma():
     com_prof = bonus_de_check(wm, "Stealth")
     assert base and com_prof
     assert com_prof[0] == base[0] + wm.prof_bonus
+
+
+# ── Features e termos de mesa ────────────────────────────────────────────────
+
+_CLASSES = ("Guerreiro", "Bárbaro", "Ladino", "Paladino", "Monge", "Mago")
+
+
+def _features(classe: str) -> dict:
+    wm = WorkingMemory.nova_sessao("drevamor", "Drevamor", session_id="t", player_class=classe,
+                                   player_subclass="Mestre de Batalha")
+    return wm.class_features
+
+
+@pytest.mark.parametrize("classe", _CLASSES)
+def test_feature_sai_em_ingles_e_tem_pronuncia(classe: str):
+    falados = {t.lower() for t in _get_dicionario()}
+    for fid, dados in _features(classe).items():
+        assert dados["nome"] == _NOME_EN[fid]
+        assert dados["nome"].lower() in falados
+
+
+@pytest.mark.parametrize(("fala", "classe", "fid"), [
+    ("vou usar Fúria", "Bárbaro", "rage"),
+    ("uso Rage", "Bárbaro", "rage"),
+    ("uso ataque furtivo", "Ladino", "sneak-attack"),
+    ("uso a investida divina", "Paladino", "divine-smite"),
+    ("uso imposição de mãos", "Paladino", "lay-on-hands"),
+    ("vou usar recuperação arcana", "Mago", "arcane-recovery"),
+])
+def test_feature_dita_em_portugues_ainda_vale(fala: str, classe: str, fid: str):
+    assert fid in detectar_features(fala, _features(classe))
+
+
+def test_save_de_campanha_antigo_troca_o_nome_e_preserva_o_uso():
+    antigo = {"rage": {"nome": "Fúria", "usos_atual": 1}, "bencao-da-vila": {"nome": "Bênção da Vila"}}
+    assert nomear_em_ingles(antigo) == {
+        "rage": {"nome": "Rage", "usos_atual": 1}, "bencao-da-vila": {"nome": "Bênção da Vila"},
+    }
+
+
+@pytest.mark.parametrize(("fala", "tipo"), [
+    ("Vamos fazer um short rest.", "curto"), ("Quero um long rest", "longo"),
+    ("[Short Rest — recupero um dado de vida]", "curto"),
+    ("Faço um descanso curto.", "curto"), ("[Long Rest — descanso por 8 horas]", "longo"),
+])
+def test_descanso_vale_nos_dois_idiomas(fala: str, tipo: str):
+    """"short rest" não restaurava nada: a engine só conhecia o português."""
+    assert detectar_descanso(fala) == tipo
+
+
+@pytest.mark.parametrize(("fala", "atributo"), [
+    ("Faz um save de Destreza.", "Destreza"), ("Role um DEX save!", "Destreza"),
+    ("Saving throw de Constituição.", "Constituição"), ("Save de FOR, agora.", "Força"),
+    ("Role uma salvaguarda de Sabedoria.", "Sabedoria"),
+    ("Um teste de resistência de Carisma.", "Carisma"),
+])
+def test_pedido_de_save_e_reconhecido(fala: str, atributo: str):
+    assert eh_teste_pericia(fala) == atributo
+
+
+def test_save_nao_confunde_verbo_nem_death_save():
+    assert eh_teste_pericia("Se o save for bom, você escapa.") is None
+    assert eh_teste_pericia("Role o death save. A força te abandona.") is None
 
 
 # ── Voz ──────────────────────────────────────────────────────────────────────

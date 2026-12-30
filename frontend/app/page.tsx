@@ -160,13 +160,13 @@ function lerRollVisStorage(): RollVisibility {
 // FECHO-FALSO-POSITIVO (18/07): "rolagem" adicionado — `\brol[ae]\b` não casa a
 // palavra inteira ("rolagem" segue com 'g'); o gap era mascarado pela muleta do
 // "?" que ligava o banner pra qualquer pergunta (removida no mesmo fix).
-const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|salvaguarda|d20|d\d+|perícia|habilidade)\b/i;
+const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|salvaguarda|saves?|saving throws?|d20|d\d+|perícia|habilidade)\b/i;
 
 // ── Auto dice — mapeamento PT-BR skill/save → atributo ──────────────────────
 
 interface RolagemPendente {
   id: string;
-  label: string;       // "Persuasion", "Salv. CON"
+  label: string;       // "Persuasion", "Save CON"
   atributo: string;    // "CAR", "FOR" — sempre visível ao jogador (Task 2)
   modificador: number;
   dc: number | null;
@@ -197,6 +197,17 @@ const ROLL_STYLE: Record<RolagemPendente["cor"], string> = {
   rose:   "border-rose-500   bg-rose-900/20   text-rose-300   shadow-[0_0_10px_1px_rgba(244,63,94,0.3)]   animate-pulse",
 };
 
+// Espelham _RE_SALVAGUARDA e _NOME_SALVAGUARDA de engine/combat/intent.py.
+const _RE_SAVE = /(?<!death )\b(?:salvaguardas?|saves?|saving throws?|testes? de resistencia)\b/;
+const _SAVE_EN: Record<string, string> = {
+  FOR: "strength|str|(?<=save de )for|for(?= save)", DES: "dexterity|dex|des", CON: "constitution|con",
+  INT: "intelligence|int", SAB: "wisdom|wis|sab", CAR: "charisma|cha|car",
+};
+/** Nome do atributo em PT, EN ou sigla, já sem acento. */
+function formasDoAtributo(nomePt: string, sigla: string): RegExp {
+  return new RegExp(`\\b(?:${nomePt}|${_SAVE_EN[sigla]})\\b`);
+}
+
 function _n(s: string) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
 function _mod(score: number) { return Math.floor((score - 10) / 2); }
 function _prof(level: number) { return Math.floor((level - 1) / 4) + 2; }
@@ -206,7 +217,7 @@ function parseRolagens(
   p: import("@/lib/api").PersonagemConfig,
 ): RolagemPendente[] {
   const n = _n(texto);
-  if (!/\b(role|jogue|teste|salvaguarda|rolagem)\b/.test(n)) return [];
+  if (!/\b(role|jogue|teste|check|salvaguarda|saves?|saving throws?|rolagem)\b/.test(n)) return [];
 
   // CHIP-ROLL-POISON-1 (A/B 17/07): "rolagem de ataque: (Furtividade)" — pedido
   // explícito de ATAQUE com perícia espúria colada. O chip de perícia enviava
@@ -233,8 +244,8 @@ function parseRolagens(
   const found: { label: string; attrKey: keyof import("@/lib/api").PersonagemConfig; profKey: string; isSave: boolean }[] = [];
 
   for (const [sn, sl, ak] of SAVE_MAP) {
-    if (n.includes("salvaguarda") && n.includes(sn))
-      found.push({ label: `Salv. ${sl}`, attrKey: ak, profKey: sn, isSave: true });
+    if (_RE_SAVE.test(n) && formasDoAtributo(sn, sl).test(n))
+      found.push({ label: `Save ${sl}`, attrKey: ak, profKey: sn, isSave: true });
   }
   for (const pericia of periciasCitadas(texto)) {
     found.push({ label: pericia, attrKey: ATRIBUTO_DA_PERICIA[pericia], profKey: pericia, isSave: false });
@@ -282,7 +293,7 @@ function extrairMotivoRolagem(texto: string): { motivo: string; atributo: string
   const sentencas = texto.match(/[^.!?…()]+[.!?…)]+/g) ?? [texto];
   for (let i = sentencas.length - 1; i >= 0; i--) {
     const s = sentencas[i].trim();
-    if (/\b(rol[ae]|jogue?|teste|salvaguarda|iniciativa|d20|perícia|habilidade)\b/i.test(s)
+    if (/\b(rol[ae]|jogue?|teste|check|salvaguarda|saves?|saving throws?|iniciativa|d20|perícia|habilidade)\b/i.test(s)
         || atributoOuPericia(s)) {
       const atributo = atributoOuPericia(s);
       const motivo = s.length > 120 ? s.slice(0, 117).trim() + "…" : s;
@@ -402,7 +413,7 @@ function VitalToast({
             }`}
           >
             <span className="font-semibold">
-              {dano ? "▼" : "▲"} {dano ? "−" : "+"}{ev.valor} PV
+              {dano ? "▼" : "▲"} {dano ? "−" : "+"}{ev.valor} HP
             </span>
             {/* A CAUSA é o ponto do componente: dano sem motivo legível vira
                 "tomei dano do nada", que foi o relato do playtest 26/07. */}
@@ -2081,10 +2092,10 @@ export default function Home() {
         {emCombate && !cinemaMode && (() => {
           const turnoJogadorCombate = !respostaAtual && historico.length > 0 && !ouvindo;
           const acoesCombate: { label: string; comando: string; cor: "atk" | "def" | "mov" }[] = [
-            { label: "🛡 Esquivar",   comando: "Uso minha ação para Esquivar.",         cor: "def" },
-            { label: "💨 Disparada",  comando: "Uso minha ação para Disparar (correr).", cor: "mov" },
-            { label: "⚡ Desengajar", comando: "Uso minha ação para Desengajar.",        cor: "def" },
-            { label: "🤝 Ajudar",     comando: "Uso minha ação para Ajudar um aliado.",  cor: "def" },
+            { label: "🛡 Dodge",      comando: "Uso minha ação para Dodge (esquivar).",         cor: "def" },
+            { label: "💨 Dash",       comando: "Uso minha ação para Dash (disparar, correr).", cor: "mov" },
+            { label: "⚡ Disengage",  comando: "Uso minha ação para Disengage (desengajar).",        cor: "def" },
+            { label: "🤝 Help",       comando: "Uso minha ação para Help (ajudar um aliado).",  cor: "def" },
             { label: "🎯 Mirar",      comando: "Uso minha ação para Mirar (vantagem no próximo ataque).", cor: "atk" },
           ];
           const cores: Record<"atk" | "def" | "mov", string> = {
@@ -2892,7 +2903,7 @@ export default function Home() {
             ))}
           </div>
           <p className="text-[10px] text-vox-text-muted">
-            Vale pra próxima sessão criada. A 0 PV: narrativo = captura/perda/cicatriz; mortal = salvaguardas contra a morte.
+            Vale pra próxima sessão criada. A 0 HP: narrativo = captura/perda/cicatriz; mortal = death saves.
           </p>
         </div>
 

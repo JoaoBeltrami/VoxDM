@@ -46,19 +46,29 @@ _FORMAS_TESTE: dict[str, str] = {
 _RE_ARCANA_PEDIDA = re.compile(r"\b(?:de|em|rol\w+|test\w+|usar|uso)\s+arcana\b")
 _RE_PARENTESES = re.compile(r"\(([^()]*)\)")
 
-# Atributos de salvaguarda — só contam junto da palavra "salvaguarda" (mirror do
+# Atributos de salvaguarda — só contam junto da palavra "save"/"salvaguarda" (mirror do
 # gate em SAVE_MAP do frontend: "força"/"destreza" sozinhos aparecem demais na
 # narração comum sem ser pedido de rolagem).
-_ATRIBUTOS_SALVAGUARDA_PT: tuple[str, ...] = (
-    "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
-)
-
 _NOME_SALVAGUARDA: dict[str, str] = {
     "forca": "Força", "destreza": "Destreza", "constituicao": "Constituição",
     "inteligencia": "Inteligência", "sabedoria": "Sabedoria", "carisma": "Carisma",
+    "strength": "Força", "dexterity": "Destreza", "constitution": "Constituição",
+    "intelligence": "Inteligência", "wisdom": "Sabedoria", "charisma": "Carisma",
+    # "FOR" fica fora: é verbo comum em português. Ver `_RE_SAVE_DE_FOR`.
+    "str": "Força", "des": "Destreza", "dex": "Destreza", "con": "Constituição",
+    "int": "Inteligência", "sab": "Sabedoria", "wis": "Sabedoria",
+    "car": "Carisma", "cha": "Carisma",
 }
 
-_RE_SALVAGUARDA = re.compile(r"\bsalvaguarda\b", re.IGNORECASE)
+# "save de FOR": aqui a sigla vem colada no pedido e não se confunde com o verbo.
+_RE_SAVE_DE_FOR = re.compile(r"\b(?:save|salvaguarda) de for\b|\bfor save\b")
+
+# "save" é como a mesa fala e como o prompt pede; os outros são como o modelo
+# escorrega. "death save" fica de fora: quem resolve é `engine/combat/morte.py`.
+_RE_SALVAGUARDA = re.compile(
+    r"(?<!death )\b(?:salvaguardas?|saves?|saving throws?|testes? de resistencia)\b",
+    re.IGNORECASE,
+)
 
 # CHIP-ROLL-POISON-1 (A/B 17/07): o Mestre pediu "rolagem de ataque: (Furtividade)"
 # — pedido EXPLÍCITO de rolagem de ataque com uma perícia espúria colada. A
@@ -95,9 +105,11 @@ def eh_teste_pericia(ultima_fala_mestre: str) -> str | None:
     if _RE_ROLAGEM_DE_ATAQUE.search(norm):
         return None
     if _RE_SALVAGUARDA.search(norm):
-        for nome in _ATRIBUTOS_SALVAGUARDA_PT:
-            if re.search(rf"\b{nome}\b", norm):
-                return _NOME_SALVAGUARDA[nome]
+        for forma, nome in _NOME_SALVAGUARDA.items():
+            if re.search(rf"\b{forma}\b", norm):
+                return nome
+        if _RE_SAVE_DE_FOR.search(norm):
+            return "Força"
     # O prompt manda nomear a perícia entre parênteses no fim: é o sinal mais
     # forte, e ganha de "uma velha história" solta no meio da narração.
     for trecho in reversed(_RE_PARENTESES.findall(norm)):

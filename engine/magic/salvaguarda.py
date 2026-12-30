@@ -126,7 +126,7 @@ def resolver_resistencia(
             else "escapa sem dano"
         )
         contexto = (
-            f"ENGINE: {nome_alvo} RESISTE a {magia} (salvaguarda de {atributo}) "
+            f"ENGINE: {nome_alvo} RESISTE a {magia} (save de {atributo}) "
             f"e {cauda}. Narre o esquivo, não a rolagem."
         )
     else:
@@ -134,7 +134,7 @@ def resolver_resistencia(
             str((mecanica.get("dano") or {}).get("tipo") or "").lower(), ""
         )
         contexto = (
-            f"ENGINE: {nome_alvo} FALHA a salvaguarda de {atributo} contra "
+            f"ENGINE: {nome_alvo} FALHA o save de {atributo} contra "
             f"{magia} — {dano} de dano{(' ' + tipo) if tipo else ''}. "
             "Narre o efeito, não o número."
         )
