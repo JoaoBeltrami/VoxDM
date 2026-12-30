@@ -96,6 +96,8 @@ def executar_turno_inimigos(wm: Any, rng: random.Random | None = None) -> dict[s
             falha_por_golpe(wm, critico=bool(a.get("critico"))) for a in golpes
         ]
         res["dano_total"] = 0   # o dano não se aplica a quem já caiu
+        if golpes and (_narr := getattr(wm, "narrative", None)) is not None:
+            _narr.registrar_dano_engine(0, wm.player_hp_max, caido=True)
         res["hp_jogador"] = wm.player_hp
         res["estado_morte"] = estado_de_morte(wm)
         return res
@@ -103,6 +105,8 @@ def executar_turno_inimigos(wm: Any, rng: random.Random | None = None) -> dict[s
         wm.character.aplicar_dano(res["dano_total"])
         if (_combat := getattr(wm, "combat", None)) is not None:
             _combat.dano_engine_turno += int(res["dano_total"])
+        if (_narr := getattr(wm, "narrative", None)) is not None:
+            _narr.registrar_dano_engine(int(res["dano_total"]), wm.player_hp_max)
     res["hp_jogador"] = wm.player_hp
     res["estado_morte"] = estado_de_morte(wm)
     return res

@@ -1385,7 +1385,10 @@ def aplicar_pos_turno(
         # aplicado no step ~16, depois deste — ler o HP aqui pegaria o valor do
         # turno anterior. Custo zero e sem reordenar o pipeline.
         _eventos_pacing: list[str] = []
-        if _RE_DANO.search(resposta_completa):
+        # PACING-CEGO-1 (30/12): quando a engine resolveu o turno, o `[DANO:]` da
+        # prosa é ECO e será descartado no step 16. O dano real já entrou no pacing
+        # por `registrar_dano_engine`; contar o eco dobraria a tensão.
+        if not engine_resolveu_turno and _RE_DANO.search(resposta_completa):
             _eventos_pacing.append("dano_no_jogador")
         if _RE_INIMIGO_MORTO_MARKER.search(resposta_completa):
             _eventos_pacing.append("abate")

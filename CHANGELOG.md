@@ -7,6 +7,12 @@ projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/) (0.x = ea
 
 ## [Não lançado]
 
+### Tensão enxerga o dano da engine (30/12/2026) — aguarda sessão jogada
+
+- **O pacing só via dano escrito pelo modelo** (`[DANO:]`), e desde 10/08 quem machuca
+  é a engine. Resultado: o jogador perdia HP e a cena esfriava. Agora o golpe da engine
+  empurra a tensão na hora, proporcional ao HP perdido. O eco do modelo deixou de contar.
+
 ### Canal do jogo, tipos e medição de playtest (30/12/2026)
 
 - **Token de 1.194 para 38 bytes.** Cada palavra do streaming viajava com os 60+

@@ -49,6 +49,14 @@ _IMPULSO_PACING: dict[str, float] = {
     "aftermath": -1.2,
 }
 
+# PACING-CEGO-1 (30/12): fração do HP máximo que um golpe da ENGINE precisa tirar
+# pra valer o impulso cheio de `dano_no_jogador`. O 2.2 foi calibrado pro marcador
+# do modelo, que era raro; a engine acerta quase toda rodada, e impulso fixo grudava
+# o meter em 10 em 40-50% dos turnos (400 lutas simuladas). Com 0.5, contra um
+# capanga: pico mediano 7.0 (era 5.0) e zero turnos no teto.
+# Superfície de calibragem do Beltrami: menor = a cena esquenta mais rápido.
+_FRACAO_HP_IMPULSO_CHEIO: float = 0.5
+
 # P7 (07/08) — falhas necessárias pra mover uma fatia de relógio. Superfície de
 # calibragem do Beltrami: mexer aqui muda a velocidade do mundo e não quebra
 # mecânica nenhuma. Metade da cadência de viagem (2), que já foi calibrada em jogo.
@@ -523,6 +531,28 @@ class NarrativeState:
         # acontece — é isto que faltava, e sem isto os extremos eram absorventes.
         self.pacing_nivel += (_PACING_BASE - self.pacing_nivel) * _PACING_ALPHA
         self.pacing_nivel = max(0.0, min(10.0, self.pacing_nivel))
+        self.pico_pacing = max(self.pico_pacing, self.pacing_nivel)
+
+    def registrar_dano_engine(self, dano: int, hp_max: int, *, caido: bool = False) -> None:
+        """Dano resolvido pela engine empurra a tensão NA HORA.
+
+        PACING-CEGO-1 (30/12): `ajustar_pacing` descobria o dano procurando
+        `[DANO:]` na prosa. Desde 10/08 quem machuca é a engine e o marcador do
+        modelo é descartado, então o meter não via golpe nenhum: o jogador morria
+        com a cena esfriando.
+
+        Não espera o próximo `ajustar_pacing` porque o turno do inimigo roda DEPOIS
+        dele: a tensão chegaria um turno atrasada ao prompt e à escolha do modelo.
+        `caido` = golpe em quem já está a 0 PV. Não há HP a perder, e é o momento
+        mais perigoso da luta: impulso cheio.
+        """
+        if caido:
+            peso = 1.0
+        elif dano > 0:
+            peso = min(1.0, dano / (max(1, hp_max) * _FRACAO_HP_IMPULSO_CHEIO))
+        else:
+            return
+        self.pacing_nivel = min(10.0, self.pacing_nivel + _IMPULSO_PACING["dano_no_jogador"] * peso)
         self.pico_pacing = max(self.pico_pacing, self.pacing_nivel)
 
     def momento_de_fecho(self) -> bool:
