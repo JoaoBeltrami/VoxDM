@@ -86,7 +86,7 @@ const MENSAGENS_MOCK = [
   },
   {
     jogador: "Quero saber sobre Vyrmathax.",
-    mestre: "Aldric ri seco. \"Vyrmathax é o nome que se sussurra, garoto. Quem fala alto desaparece.\" Ele inclina o copo na sua direção. (Persuasão)",
+    mestre: "Aldric ri seco. \"Vyrmathax é o nome que se sussurra, garoto. Quem fala alto desaparece.\" Ele inclina o copo na sua direção. (Persuasion)",
   },
 ];
 
@@ -158,7 +158,7 @@ export default function PreviewPage() {
     const bonus = 5;
     const total = natural + bonus;
     setTimeout(() => setCheckOverlayDemo({
-      pericia: "Furtividade", d20: natural, bonus, detalhe: "DES +3, prof +2", total,
+      pericia: "Stealth", d20: natural, bonus, detalhe: "DES +3, prof +2", total,
       critico: natural === 20, falha_critica: natural === 1, cd: 14,
       sucesso: total >= 14, margem: total - 14,
     }), 900);
@@ -167,7 +167,7 @@ export default function PreviewPage() {
   return (
     <>
       {checkDemo && <CheckResultado key={checkDemo.d20} check={checkDemo} />}
-      <RolagemOverlay rolagem={rolagemDemo} pericia="Furtividade" checkResolvido={checkOverlayDemo} />
+      <RolagemOverlay rolagem={rolagemDemo} pericia="Stealth" checkResolvido={checkOverlayDemo} />
       {fichaV2 && (
         <div className="fixed right-4 top-20 z-30 max-h-[85vh] w-[300px] overflow-y-auto rounded-xl bg-vox-bg-panel p-4 frame-ornate texture-stone">
           <button onClick={() => setFichaV2(false)} className="absolute right-2 top-1 text-xs text-vox-text-muted">✕</button>
@@ -178,7 +178,7 @@ export default function PreviewPage() {
               player_gender: "feminino", player_age: 27,
               player_appearance_en: "scar across left eye, long white braided hair, dark red skin, small curved horns, hooded black cloak",
               str_score: 8, dex_score: 14, con_score: 13, int_score: 12, wis_score: 10, cha_score: 17,
-              skill_profs: ["Enganação", "Arcanismo", "Furtividade", "Intimidação"],
+              skill_profs: ["Deception", "Arcana", "Stealth", "Intimidation"],
             }}
             spellSlots={{ 1: { max: 2, current: 1 }, 2: { max: 2, current: 2 } }}
             xp={1450}
@@ -314,7 +314,7 @@ export default function PreviewPage() {
           <DesfechoOverlay arco={arcoMock} onFechar={() => setArcoFase(0)} />
           <RolagemBanner
             visible={esperandoRolagem}
-            atributo="Persuasão"
+            atributo="Persuasion"
             motivo="Aldric inclina o copo na sua direção"
             onDismiss={() => setEsperandoRolagem(false)}
           />
@@ -339,21 +339,21 @@ export default function PreviewPage() {
                 (CHECK-SEM-DC-1, 01/08). Preview sem os campos novos deixa de
                 exercitar justamente o que mudou. */}
             <button onClick={() => setCheckDemo({
-              pericia: 'Intuição', d20: 14, bonus: 5, detalhe: 'SAB +2, proficiência +3',
+              pericia: 'Insight', d20: 14, bonus: 5, detalhe: 'SAB +2, proficiência +3',
               total: 19, critico: false, falha_critica: false,
               cd: 15, sucesso: true, margem: 4 })}
               className="rounded border border-vox-accent-primary/50 px-3 py-1 text-xs text-vox-accent-glow">
               ✦ demo check
             </button>
             <button onClick={() => setCheckDemo({
-              pericia: 'Furtividade', d20: 4, bonus: 3, detalhe: 'DES +3',
+              pericia: 'Stealth', d20: 4, bonus: 3, detalhe: 'DES +3',
               total: 7, critico: false, falha_critica: false,
               cd: 15, sucesso: false, margem: -8 })}
               className="rounded border border-red-800/50 px-3 py-1 text-xs text-red-300">
               ✦ demo falha
             </button>
             <button onClick={() => setCheckDemo({
-              pericia: 'Percepção', d20: 20, bonus: 4, detalhe: 'SAB +2, proficiência +2',
+              pericia: 'Perception', d20: 20, bonus: 4, detalhe: 'SAB +2, proficiência +2',
               total: 24, critico: true, falha_critica: false,
               cd: 20, sucesso: true, margem: 4 })}
               className="rounded border border-vox-gold/50 px-3 py-1 text-xs text-vox-gold">

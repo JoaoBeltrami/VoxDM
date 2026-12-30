@@ -945,7 +945,7 @@ def test_ficha_popula_repertorio_de_magias_para_conjurador():
     assert ch.spells_conhecidas, "Mago nível 3 precisa nascer com magias conhecidas"
     # O repertório é estritamente um subconjunto da lista da classe — prova que é
     # class-scoped, não arbitrário. Magia de fora (ex: de Clérigo) não entra.
-    nomes_classe = {s.nome_pt for s in spells_da_classe("mago")}
+    nomes_classe = {s.nome_en for s in spells_da_classe("mago")}
     assert set(ch.spells_conhecidas) <= nomes_classe
 
 

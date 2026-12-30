@@ -29,15 +29,15 @@ const COMANDOS_VOZ: { pattern: RegExp; transformar: (m: RegExpMatchArray) => str
     transformar: () => "[Descanso Longo — descanso por 8 horas e recupero HP e slots]",
   },
   {
-    pattern: /\brolar?\s+(de\s+)?(percep[cç][aã]o)\b/i,
+    pattern: /\brolar?\s+(de\s+)?(percep[cç][aã]o|perception)\b/i,
     transformar: () => "[Verifico minha percepção — olho ao redor com atenção]",
   },
   {
-    pattern: /\brolar?\s+(de\s+)?(furtividade|furtivo)\b/i,
+    pattern: /\brolar?\s+(de\s+)?(furtividade|furtivo|stealth)\b/i,
     transformar: () => "[Tento me mover furtivamente]",
   },
   {
-    pattern: /\brolar?\s+(de\s+)?(intui[cç][aã]o|intuir)\b/i,
+    pattern: /\brolar?\s+(de\s+)?(intui[cç][aã]o|intuir|insight)\b/i,
     transformar: () => "[Leio a situação — tento perceber intenções ocultas]",
   },
   {

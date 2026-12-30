@@ -16,6 +16,7 @@ Armadilha: properties D&D 5e (mod_*, prof_bonus, ca, passive_perception) são
 from dataclasses import dataclass, field
 from typing import Any
 
+from engine.pericias import ATRIBUTO_DA_PERICIA, canonizar_pericias
 from engine.state.inventario import (
     ItemInventario,
     adicionar,
@@ -26,16 +27,6 @@ from engine.state.inventario import (
     remover,
     sincronizar,
 )
-
-# Mapa de perícia D&D 5e → atributo abreviado
-_PERICIA_ATRIBUTO: dict[str, str] = {
-    "Acrobacia": "des", "Adestrar Animais": "sab", "Arcanismo": "int",
-    "Atletismo": "for", "Enganação": "car", "História": "int",
-    "Intuição": "sab", "Intimidação": "car", "Investigação": "int",
-    "Medicina": "sab", "Natureza": "int", "Percepção": "sab",
-    "Atuação": "car", "Persuasão": "car", "Religião": "int",
-    "Prestidigitação": "des", "Furtividade": "des", "Sobrevivência": "sab",
-}
 
 
 @dataclass
@@ -160,8 +151,8 @@ class PlayerCharacter:
 
     @property
     def passive_perception(self) -> int:
-        """10 + mod_SAB + prof_bonus se Percepção em skill_profs."""
-        bonus = self.prof_bonus if "Percepção" in self.skill_profs else 0
+        """10 + mod_SAB + prof_bonus se Perception em skill_profs."""
+        bonus = self.prof_bonus if "Perception" in canonizar_pericias(self.skill_profs) else 0
         return 10 + self.mod_sab + bonus
 
     # ── Operações ────────────────────────────────────────────────────────────
@@ -428,7 +419,7 @@ class PlayerCharacter:
             f"CAR {self.cha_score}({_m(self.mod_car)})"
         )
         linhas.append(
-            f"Proef +{self.prof_bonus} | CA {self.ca} | Percepção Passiva {self.passive_perception}"
+            f"Proef +{self.prof_bonus} | CA {self.ca} | Perception passiva {self.passive_perception}"
         )
 
         # Saves proficientes
@@ -441,8 +432,8 @@ class PlayerCharacter:
         # Perícias proficientes
         if self.skill_profs:
             skills = []
-            for sk in self.skill_profs:
-                attr = _PERICIA_ATRIBUTO.get(sk, "int")
+            for sk in canonizar_pericias(self.skill_profs):
+                attr = ATRIBUTO_DA_PERICIA.get(sk, "int")
                 total = getattr(self, f"mod_{attr}") + self.prof_bonus
                 skills.append(f"{sk}({_m(total)})")
             linhas.append(f"Perícias: {', '.join(skills)}")

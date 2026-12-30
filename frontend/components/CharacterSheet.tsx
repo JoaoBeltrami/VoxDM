@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PersonagemConfig, SpellSlot } from "@/lib/api";
 import type { RolagemLog } from "@/hooks/useGameSession";
-import { nivelDaSpell } from "@/lib/spells";
+import { ATRIBUTO_DA_PERICIA, canonizarPericia } from "@/lib/pericias";
+import { canonizarMagia, nivelDaSpell } from "@/lib/spells";
 import { Card, HpBar } from "@/components/ui";
 
 interface Props {
@@ -84,15 +85,6 @@ const SCORES_DISPLAY = [
 const SCORE_KEY_TO_SAVE: Record<string, string> = {
   str_score: "FOR", dex_score: "DES", con_score: "CON",
   int_score: "INT", wis_score: "SAB", cha_score: "CAR",
-};
-
-const PERICIA_SCORE: Record<string, keyof PersonagemConfig> = {
-  "Acrobacia": "dex_score", "Adestrar Animais": "wis_score", "Arcanismo": "int_score",
-  "Atletismo": "str_score", "Enganação": "cha_score", "História": "int_score",
-  "Intuição": "wis_score", "Intimidação": "cha_score", "Investigação": "int_score",
-  "Medicina": "wis_score", "Natureza": "int_score", "Percepção": "wis_score",
-  "Atuação": "cha_score", "Persuasão": "cha_score", "Religião": "int_score",
-  "Prestidigitação": "dex_score", "Furtividade": "dex_score", "Sobrevivência": "wis_score",
 };
 
 const TRUST_LABEL: Record<number, string> = { 0: "Neutro", 1: "Amigável", 2: "Confiante", 3: "Aliado" };
@@ -825,7 +817,7 @@ export function CharacterSheet({
                 const classeLower = (player_class ?? "").toLowerCase();
                 const porNivel: Record<number, string[]> = {};
                 const semNivel: string[] = [];
-                for (const nome of knownSpells) {
+                for (const nome of new Set(knownSpells.map(canonizarMagia))) {
                   const lv = nivelDaSpell(nome, classeLower);
                   if (lv === null) { semNivel.push(nome); continue; }
                   if (!porNivel[lv]) porNivel[lv] = [];
@@ -1015,8 +1007,8 @@ export function CharacterSheet({
                   <div>
                     <p className="mb-1 text-[10px] uppercase tracking-wider text-vox-text-muted">Perícias</p>
                     <div className="space-y-0.5">
-                      {skill_profs.map(sk => {
-                        const scoreKey = PERICIA_SCORE[sk] as string ?? "int_score";
+                      {Array.from(new Set(skill_profs.map(canonizarPericia))).map(sk => {
+                        const scoreKey: string = ATRIBUTO_DA_PERICIA[sk] ?? "int_score";
                         const sv = scoreMap[scoreKey] ?? 10;
                         const total = fmodNum(sv) + profBon;
                         return (

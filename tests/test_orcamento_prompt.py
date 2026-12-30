@@ -150,7 +150,7 @@ def test_compressao_nao_perdeu_regra():
         "Iniciativa",                 # autoridade da engine
         "CENA: local-id", "NPC: npc-id",
         "OOC",
-        "Personagem: desconhecido", "Percepção Passiva",
+        "Personagem: desconhecido", "Perception passiva",
         "resposta padrão é SIM",      # CHECK-JOGADOR-ZERO
         "INSTRUÇÕES INTERNAS",
         "sensorial antes de visual", "detalhe assimétrico", "falível",
@@ -166,4 +166,4 @@ def test_abertura_e_condicional_e_nao_volta_pro_master():
         "a seção de abertura voltou pro master_system — ela é condicional"
     )
     frag = _chars_texto("fragments/abertura_personagem.md")
-    assert "Personagem: desconhecido" in frag and "Percepção Passiva" in frag
+    assert "Personagem: desconhecido" in frag and "Perception passiva" in frag

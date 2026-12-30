@@ -262,8 +262,10 @@ documento: **conteúdo é DADO, resolução é CÓDIGO.**
   ("uso", "casto", "canalizo", "rezo", "canto") mais o nome da magia *na ficha do jogador*.
   Citar o nome solto é prosa. Magia cujo nome já é verbo (Bênção → "abençoo") tem exceção
   por radical. Vale em PT e em inglês, e o idioma não afrouxa a regra da declaração.
-- **`resolucao.py`** — a ponte. A tabela é chaveada em inglês; o jogador fala português.
-  Três caminhos, nessa ordem: nome em EN → índice PT→EN → equivalência.
+- **`nomes_magia.py`** — a identidade da magia é o nome em **inglês**; português é apelido,
+  aceito na fala e em save antigo. `engine/pericias.py` faz o mesmo pras 18 perícias. O
+  frontend tem espelho em `lib/spells.ts` e `lib/pericias.ts`, com teste de paridade.
+- **`resolucao.py`** — nome canônico em inglês → tabela → equivalência.
 - **`salvaguarda.py`** e **`cura.py`** — quem resiste é o ALVO (a engine rola por ele
   contra a CD de conjuração do jogador, `8 + proficiência + mod`), e a cura passou a rolar
   `1d8 + mod` da tabela. O `[CURA:]` do modelo sobrevive só para cura **não-mecânica**

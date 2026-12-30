@@ -1058,7 +1058,7 @@ def aplicar_pos_turno(
             _lim = limite_progressao(classe, ch.player_level)
             if _lim.get("nivel_max", 0) > 0:
                 ch.spells_conhecidas = [
-                    s.nome_pt
+                    s.nome_en
                     for s in spells_da_classe(classe)
                     if s.nivel <= _lim["nivel_max"]
                 ]

@@ -12,9 +12,9 @@ Armadilha: rótulo desconhecido cai em "acao" de propósito — é o custo mais 
     rodada, que é justamente o tipo de vantagem silenciosa que ninguém percebe.
 
 Exemplo:
-    custo_de_acao("Marca do Caçador")
+    custo_de_acao("Hunter's Mark")
     # → "bonus"
-    gastar_recurso_da_magia(wm, "Marca do Caçador")
+    gastar_recurso_da_magia(wm, "Hunter's Mark")
     # → ("bonus", True)   e wm.bonus_usada vira True, a ação segue livre
 """
 

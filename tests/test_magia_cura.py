@@ -79,7 +79,7 @@ def test_a_cura_vira_evento_vital_visivel():
         wm, "Curar Ferimentos", nome_en="Cure Wounds", rng=random.Random(1)
     )
     eventos = wm.drenar_eventos_vitais()
-    assert any(e["tipo"] == "cura" and e["motivo"] == "Curar Ferimentos" for e in eventos)
+    assert any(e["tipo"] == "cura" and e["motivo"] == "Cure Wounds" for e in eventos)
 
 
 # ── Escala por slot ──────────────────────────────────────────────────────────

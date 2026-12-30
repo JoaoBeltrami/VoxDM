@@ -108,32 +108,32 @@ const CLASS_SAVES: Record<string, string[]> = {
 };
 
 const CLASS_SKILLS: Record<string, string[]> = {
-  "Bárbaro": ["Atletismo", "Intimidação"],
-  "Bardo": ["Persuasão", "Atuação"],
-  "Clérigo": ["Intuição", "Religião"],
-  "Druida": ["Natureza", "Percepção"],
-  "Guerreiro": ["Atletismo", "Percepção"],
-  "Monge": ["Acrobacia", "Intuição"],
-  "Paladino": ["Persuasão", "Religião"],
-  "Ranger": ["Percepção", "Sobrevivência"],
-  "Ladino": ["Furtividade", "Enganação"],
-  "Feiticeiro": ["Arcanismo", "Persuasão"],
-  "Bruxo": ["Arcanismo", "Enganação"],
-  "Mago": ["Arcanismo", "História"],
+  "Bárbaro": ["Athletics", "Intimidation"],
+  "Bardo": ["Persuasion", "Performance"],
+  "Clérigo": ["Insight", "Religion"],
+  "Druida": ["Nature", "Perception"],
+  "Guerreiro": ["Athletics", "Perception"],
+  "Monge": ["Acrobatics", "Insight"],
+  "Paladino": ["Persuasion", "Religion"],
+  "Ranger": ["Perception", "Survival"],
+  "Ladino": ["Stealth", "Deception"],
+  "Feiticeiro": ["Arcana", "Persuasion"],
+  "Bruxo": ["Arcana", "Deception"],
+  "Mago": ["Arcana", "History"],
 };
 
 const BACKGROUND_SKILLS: Record<string, string[]> = {
-  "Acólito": ["Intuição", "Religião"],
-  "Artesão": ["História", "Persuasão"],
-  "Criminoso": ["Enganação", "Furtividade"],
-  "Entretenedor": ["Acrobacia", "Atuação"],
-  "Herói do Povo": ["Adestrar Animais", "Sobrevivência"],
-  "Nobre": ["História", "Persuasão"],
-  "Forasteiro": ["Atletismo", "Sobrevivência"],
-  "Sábio": ["Arcanismo", "História"],
-  "Marinheiro": ["Atletismo", "Percepção"],
-  "Soldado": ["Atletismo", "Intimidação"],
-  "Vagabundo": ["Prestidigitação", "Furtividade"],
+  "Acólito": ["Insight", "Religion"],
+  "Artesão": ["History", "Persuasion"],
+  "Criminoso": ["Deception", "Stealth"],
+  "Entretenedor": ["Acrobatics", "Performance"],
+  "Herói do Povo": ["Animal Handling", "Survival"],
+  "Nobre": ["History", "Persuasion"],
+  "Forasteiro": ["Athletics", "Survival"],
+  "Sábio": ["Arcana", "History"],
+  "Marinheiro": ["Athletics", "Perception"],
+  "Soldado": ["Athletics", "Intimidation"],
+  "Vagabundo": ["Sleight of Hand", "Stealth"],
 };
 
 const LOCAIS_INICIO = [
@@ -885,21 +885,21 @@ export function CharacterForm({ onChange }: Props) {
         if (limites.nivel_max === 0 && limites.magias === 0) return null; // nível 1 sem magia (Paladino/Ranger)
 
         const niveisDisponiveis = [0, ...Array.from({ length: limites.nivel_max }, (_, i) => i + 1)];
-        const truquesSelecionados = selectedSpells.filter(n => spellsDaClasse(classeLower).find(s => s.nome_pt === n && s.nivel === 0)).length;
-        const magiasSelecionadas = selectedSpells.filter(n => spellsDaClasse(classeLower).find(s => s.nome_pt === n && s.nivel > 0)).length;
+        const truquesSelecionados = selectedSpells.filter(n => spellsDaClasse(classeLower).find(s => s.nome_en === n && s.nivel === 0)).length;
+        const magiasSelecionadas = selectedSpells.filter(n => spellsDaClasse(classeLower).find(s => s.nome_en === n && s.nivel > 0)).length;
         const totalSelecionadas = selectedSpells.length;
         const totalPermitido = limites.truques + limites.magias;
 
         const toggleSpell = (spell: SpellEntry) => {
-          const jaSelecionada = selectedSpells.includes(spell.nome_pt);
+          const jaSelecionada = selectedSpells.includes(spell.nome_en);
           if (jaSelecionada) {
-            setSelectedSpells(prev => prev.filter(n => n !== spell.nome_pt));
+            setSelectedSpells(prev => prev.filter(n => n !== spell.nome_en));
             return;
           }
           // Verifica limite por tipo
           if (spell.nivel === 0 && truquesSelecionados >= limites.truques) return;
           if (spell.nivel > 0 && magiasSelecionadas >= limites.magias) return;
-          setSelectedSpells(prev => [...prev, spell.nome_pt]);
+          setSelectedSpells(prev => [...prev, spell.nome_en]);
         };
 
         const spellsNaAba: SpellEntry[] = spellsPorNivel(classeLower, nivelTabSpells);
@@ -941,7 +941,7 @@ export function CharacterForm({ onChange }: Props) {
                 <p className="text-[10px] text-vox-text-muted">Nenhuma magia disponível neste nível.</p>
               )}
               {spellsNaAba.map(spell => {
-                const selecionada = selectedSpells.includes(spell.nome_pt);
+                const selecionada = selectedSpells.includes(spell.nome_en);
                 const ehTruque = spell.nivel === 0;
                 const limiteAtingido = !selecionada && (
                   (ehTruque && truquesSelecionados >= limites.truques) ||
@@ -949,7 +949,7 @@ export function CharacterForm({ onChange }: Props) {
                 );
                 return (
                   <label
-                    key={spell.nome_pt}
+                    key={spell.nome_en}
                     className={`flex items-start gap-2 cursor-pointer rounded p-1.5 transition ${
                       selecionada
                         ? "bg-vox-accent-primary/20 border border-vox-accent-primary/60/40"
@@ -966,7 +966,7 @@ export function CharacterForm({ onChange }: Props) {
                       onChange={() => !limiteAtingido && toggleSpell(spell)}
                     />
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-vox-text-primary leading-tight">{spell.nome_pt}</p>
+                      <p className="text-[11px] font-semibold text-vox-text-primary leading-tight">{spell.nome_en}</p>
                       <p className="text-[10px] text-vox-text-secondary leading-tight">{spell.desc_curta}</p>
                     </div>
                   </label>

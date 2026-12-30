@@ -29,7 +29,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from engine.state.character import _PERICIA_ATRIBUTO, PlayerCharacter
+from engine.magic.nomes_magia import canonizar_magias
+from engine.pericias import canonizar_pericias
+from engine.state.character import PlayerCharacter
 from engine.state.combat import CombatState
 from engine.state.narrative import NarrativeState
 from engine.state.party import PartyState
@@ -41,7 +43,6 @@ __all__ = [
     "MAX_DIALOGOS",
     "WorkingMemory",
     "_id_para_nome",
-    "_PERICIA_ATRIBUTO",
 ]
 
 
@@ -630,7 +631,7 @@ class WorkingMemory:
             hp_max=player_hp_max,
             str_score=str_score, dex_score=dex_score, con_score=con_score,
             int_score=int_score, wis_score=wis_score, cha_score=cha_score,
-            skill_profs=skill_profs or [],
+            skill_profs=canonizar_pericias(skill_profs),
             save_profs=save_profs or [],
             spell_slots=spell_slots or {},
             hit_dice_current=hd_atual,
@@ -643,7 +644,7 @@ class WorkingMemory:
         if player_class:
             character.inicializar_features_classe(player_class, player_subclass)
         if player_spells:
-            character.spells_conhecidas = list(player_spells)
+            character.spells_conhecidas = canonizar_magias(player_spells, player_class)
         # INVENTARIO-VAZIO-1: só preenche o que nasceu vazio — inventário do
         # cliente ou de sessão restaurada tem precedência sobre o padrão do SRD.
         if _inventario_inicial and not character.inventario:

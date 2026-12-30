@@ -30,6 +30,7 @@ from engine.llm.types import (
     ContextoMontado,
     SecretVisivel,
 )
+from engine.magic.nomes_magia import canonizar_magias
 from engine.magic.spell_list import nivel_da_spell
 from engine.memory.item_authority import nota_item_ausente
 
@@ -1551,7 +1552,7 @@ def montar_mensagens(
         classe_attr = getattr(contexto.working_memory, "player_class", "")
         truques: list[str] = []
         por_nivel: dict[int, list[str]] = {}
-        for nome in spells_conhecidas:
+        for nome in canonizar_magias(spells_conhecidas, classe_attr):
             nivel = nivel_da_spell(nome, classe_attr)
             if nivel == 0:
                 truques.append(nome)
@@ -1571,6 +1572,7 @@ def montar_mensagens(
             "\n=== MAGIAS CONHECIDAS DO PERSONAGEM ===\n"
             + "\n".join(linhas)
             + "\nO personagem SOMENTE conhece as magias acima. "
+            "Diga o nome em inglês, exatamente como está na lista; nunca traduza. "
             "Se tentar conjurar outra, narre educadamente que não a domina."
         )
         log.info("spells_conhecidas_injetadas", total=len(spells_conhecidas))

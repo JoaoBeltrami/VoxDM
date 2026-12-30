@@ -17,6 +17,7 @@ import { VoiceButton } from "@/components/VoiceButton";
 import { VoxOrb, type OrbState, type OrbMood } from "@/components/VoxOrb";
 import { EncontroOverlay } from "@/components/EncontroOverlay";
 import { detectarFalante, idParaNome } from "@/lib/falante";
+import { ATRIBUTO_DA_PERICIA, canonizarPericia, periciasCitadas } from "@/lib/pericias";
 import { CharacterForm } from "@/components/CharacterForm";
 import { SessionPicker } from "@/components/SessionPicker";
 import { CharacterSheet } from "@/components/CharacterSheet";
@@ -165,7 +166,7 @@ const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|sa
 
 interface RolagemPendente {
   id: string;
-  label: string;       // "Persuasão", "Salv. CON"
+  label: string;       // "Persuasion", "Salv. CON"
   atributo: string;    // "CAR", "FOR" — sempre visível ao jogador (Task 2)
   modificador: number;
   dc: number | null;
@@ -179,23 +180,11 @@ const ATTR_LABEL: Record<string, string> = {
 };
 const ROLL_COLORS: RolagemPendente["cor"][] = ["violet", "amber", "cyan", "rose"];
 
+// Perícias vêm de lib/pericias.ts. Iniciativa fica FORA de propósito (04/07): a
+// engine é a autoridade (popular_iniciativa/avancar_turno). O chip "Iniciativa"
+// era o caminho do bug dos playtests 30/06 e 03/07 — o Mestre pedia mid-combate,
+// o jogador rolava pelo chip e a rolagem virava ataque/ruído.
 // [normalizado sem acento, display, chave em PersonagemConfig]
-const SKILL_MAP: [string, string, keyof import("@/lib/api").PersonagemConfig][] = [
-  ["persuasao","Persuasão","cha_score"],["enganacao","Enganação","cha_score"],
-  ["engano","Enganação","cha_score"],["intimidacao","Intimidação","cha_score"],
-  ["atuacao","Atuação","cha_score"],["percepcao","Percepção","wis_score"],
-  ["intuicao","Intuição","wis_score"],["discernimento","Discernimento","wis_score"],
-  ["medicina","Medicina","wis_score"],["sobrevivencia","Sobrevivência","wis_score"],
-  ["atletismo","Atletismo","str_score"],["acrobacia","Acrobacia","dex_score"],
-  ["furtividade","Furtividade","dex_score"],["prestidigitacao","Prestidigitação","dex_score"],
-  ["arcanismo","Arcanismo","int_score"],["historia","História","int_score"],
-  ["investigacao","Investigação","int_score"],["natureza","Natureza","int_score"],
-  ["religiao","Religião","int_score"],
-  // "iniciativa" REMOVIDA (04/07): a engine é a autoridade de iniciativa
-  // (popular_iniciativa/avancar_turno). O chip "Iniciativa" era exatamente o
-  // caminho do bug dos playtests 30/06 e 03/07 — o Mestre pedia mid-combate,
-  // o jogador rolava pelo chip e a rolagem virava ataque/ruído.
-];
 const SAVE_MAP: [string, string, keyof import("@/lib/api").PersonagemConfig][] = [
   ["forca","FOR","str_score"],["destreza","DES","dex_score"],
   ["constituicao","CON","con_score"],["inteligencia","INT","int_score"],
@@ -229,7 +218,7 @@ function parseRolagens(
 
   const nivel  = p.player_level ?? 3;
   const prof   = _prof(nivel);
-  const sprofs = new Set((p.skill_profs ?? []).map(_n));
+  const sprofs = new Set((p.skill_profs ?? []).map(canonizarPericia));
   const vprofs = new Set((p.save_profs  ?? []).map(_n));
 
   const dcM = n.match(/\b(?:cd|dc|dificuldade)\s*(\d+)/);
@@ -247,9 +236,8 @@ function parseRolagens(
     if (n.includes("salvaguarda") && n.includes(sn))
       found.push({ label: `Salv. ${sl}`, attrKey: ak, profKey: sn, isSave: true });
   }
-  for (const [sn, sl, ak] of SKILL_MAP) {
-    if (n.includes(sn) && !found.some(f => f.label === sl))
-      found.push({ label: sl, attrKey: ak, profKey: sn, isSave: false });
+  for (const pericia of periciasCitadas(texto)) {
+    found.push({ label: pericia, attrKey: ATRIBUTO_DA_PERICIA[pericia], profKey: pericia, isSave: false });
   }
 
   // Mestre pediu rolagem mas não nomeou perícia — sem chip (jogador usa d20 manual).
@@ -273,28 +261,30 @@ function parseRolagens(
   });
 }
 
-// Atributos/perícias D&D reconhecidos em PT-BR — usados para destacar o chip de check.
+// Atributos citados por extenso. Perícia é com `periciasCitadas`.
 const _ATRIBUTOS_CHECK = [
-  "Percepção", "Investigação", "Furtividade", "Atletismo", "Acrobacia",
-  "Enganação", "Persuasão", "Intimidação", "Intuição", "Arcanismo",
-  "História", "Natureza", "Religião", "Medicina", "Sobrevivência",
   "Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma",
 ];
-const _RE_ATRIBUTO_CHECK = new RegExp(
-  `\\b(${_ATRIBUTOS_CHECK.join("|")})\\b`, "i"
+// \b do JS não entende acento, por isso a fronteira é escrita com \p{L}.
+const _RE_ATRIBUTO = new RegExp(
+  `(?<![\\p{L}])(${_ATRIBUTOS_CHECK.join("|")})(?![\\p{L}])`, "iu"
 );
 
+/** Perícia (em inglês) ou atributo citado no texto; "" se nenhum. */
+function atributoOuPericia(texto: string): string {
+  return periciasCitadas(texto)[0] ?? texto.match(_RE_ATRIBUTO)?.[1] ?? "";
+}
+
 // Extrai da última frase de check: { motivo, atributo }.
-// atributo é o nome do dado (ex: "Percepção") se o LLM o nomeou — senão "".
+// atributo é o nome do dado (ex: "Perception") se o LLM o nomeou — senão "".
 function extrairMotivoRolagem(texto: string): { motivo: string; atributo: string } {
   if (!texto) return { motivo: "", atributo: "" };
   const sentencas = texto.match(/[^.!?…()]+[.!?…)]+/g) ?? [texto];
   for (let i = sentencas.length - 1; i >= 0; i--) {
     const s = sentencas[i].trim();
     if (/\b(rol[ae]|jogue?|teste|salvaguarda|iniciativa|d20|perícia|habilidade)\b/i.test(s)
-        || _RE_ATRIBUTO_CHECK.test(s)) {
-      const atributoMatch = s.match(_RE_ATRIBUTO_CHECK);
-      const atributo = atributoMatch ? atributoMatch[1] : "";
+        || atributoOuPericia(s)) {
+      const atributo = atributoOuPericia(s);
       const motivo = s.length > 120 ? s.slice(0, 117).trim() + "…" : s;
       return { motivo, atributo };
     }
@@ -316,7 +306,7 @@ const _RE_PEDIDO_INICIATIVA =
   /(?:rol[ae]\w*|jogu\w+|test\w+)[^.!?\n]{0,60}\biniciativa\b|\biniciativa\b[^.!?\n]{0,40}(?:rol[ae]\w*|jogu\w+|d20)/i;
 
 function pedidoEhIniciativa(texto: string): boolean {
-  return _RE_PEDIDO_INICIATIVA.test(texto) && !_RE_ATRIBUTO_CHECK.test(texto);
+  return _RE_PEDIDO_INICIATIVA.test(texto) && !atributoOuPericia(texto);
 }
 
 type Tela = "menu" | "nova-sessao" | "carregar-sessao" | "opcoes";
@@ -640,7 +630,7 @@ export default function Home() {
       !pedidoEhIniciativa(ultimaFala) &&
       (!!checkPedido ||
         _RE_PEDE_ROLAGEM.test(ultimaFala) ||
-        _RE_ATRIBUTO_CHECK.test(ultimaFala));
+        !!atributoOuPericia(ultimaFala));
     if (!esperando) {
       return { esperandoRolagem: false, motivoRolagem: "", atributoRolagem: "" };
     }
@@ -1960,7 +1950,7 @@ export default function Home() {
           const esperandoRolagem = !respostaAtual &&
             historico.length > 0 &&
             !pedidoEhIniciativa(ultimaFala) &&
-            (_RE_PEDE_ROLAGEM.test(ultimaFala) || _RE_ATRIBUTO_CHECK.test(ultimaFala));
+            (_RE_PEDE_ROLAGEM.test(ultimaFala) || !!atributoOuPericia(ultimaFala));
           const turnoJogador = !respostaAtual && historico.length > 0 && !ouvindo;
           if (!turnoJogador) return null;
           const toolbarUtil = emCombate || esperandoRolagem || rolamentosPendentes.length > 0;

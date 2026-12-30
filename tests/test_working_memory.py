@@ -317,7 +317,7 @@ def test_para_texto_contem_atributos():
 def test_para_texto_contem_percep_passiva():
     wm = _wm(wis_score=12)
     texto = wm.para_texto()
-    assert "Percepção Passiva" in texto
+    assert "Perception passiva" in texto
 
 def test_para_texto_combate_ativo():
     wm = _wm()

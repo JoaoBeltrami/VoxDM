@@ -18,15 +18,15 @@ Armadilha: a perícia vem de `eh_teste_pericia()`, que só devolve nome em ALTA
     errado com cara de autoridade.
 
 Exemplo:
-    linha = resolver_check(wm, 5, "Persuasão")
-    # → "ENGINE: teste de Persuasão — 5 no dado +3 (CAR) = 8. Narre o resultado…"
+    linha = resolver_check(wm, 5, "Persuasion")
+    # → "ENGINE: teste de Persuasion — 5 no dado +3 (CAR) = 8. Narre o resultado…"
 """
 
 from typing import Any
 
 import structlog
 
-from engine.state.character import _PERICIA_ATRIBUTO
+from engine.pericias import ATRIBUTO_DA_PERICIA, canonizar_pericia, canonizar_pericias
 
 log = structlog.get_logger()
 
@@ -103,9 +103,10 @@ def bonus_de_check(wm: Any, pericia: str) -> tuple[int, str] | None:
     if not pericia:
         return None
 
-    if pericia in _PERICIA_ATRIBUTO:
-        attr = _PERICIA_ATRIBUTO[pericia]
-        proficiente = pericia in (getattr(wm, "skill_profs", []) or [])
+    canonica = canonizar_pericia(pericia)
+    if canonica in ATRIBUTO_DA_PERICIA:
+        attr = ATRIBUTO_DA_PERICIA[canonica]
+        proficiente = canonica in canonizar_pericias(getattr(wm, "skill_profs", []))
     elif pericia in _SALVA_ATRIBUTO:
         attr, sigla = _SALVA_ATRIBUTO[pericia]
         proficiente = sigla in (getattr(wm, "save_profs", []) or [])

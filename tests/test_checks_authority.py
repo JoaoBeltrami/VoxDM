@@ -86,7 +86,7 @@ def test_o_caminho_do_playtest_ponta_a_ponta():
 
     pericia = eh_teste_pericia(fala_mestre)
     bruto = extrair_d20_jogador(texto_jogador)
-    assert pericia == "Persuasão" and bruto == 13
+    assert pericia == "Persuasion" and bruto == 13
 
     linha = resolver_check(_sylas(), bruto, pericia)
     assert "= 16" in linha                 # 13 + 3 (CAR), sem proficiência

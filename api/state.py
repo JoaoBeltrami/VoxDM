@@ -135,7 +135,7 @@ class SessaoAtiva:
     combate_pendente: dict | None = None
 
     # CHECK-JOGADOR-ZERO (playtest 26/07): perícia que o JOGADOR pediu pra testar,
-    # aguardando o d20. {"pericia": "Percepção", "bonus": 5}.
+    # aguardando o d20. {"pericia": "Perception", "bonus": 5}.
     #
     # Existia só o caminho mestre-iniciado: a UI de rolagem é derivada por regex da
     # prosa do Mestre, então "quero rolar Percepção" não abria nada — o pedido

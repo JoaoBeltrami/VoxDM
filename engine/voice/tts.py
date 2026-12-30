@@ -140,12 +140,15 @@ def _aplicar_pronuncias(texto: str) -> str:
     if not dicionario:
         return texto
 
-    resultado = texto
-    for termo, fonetica in dicionario.items():
-        padrao = re.compile(re.escape(termo), re.IGNORECASE)
-        resultado = padrao.sub(fonetica, resultado)
-
-    return resultado
+    # Uma passada só, do termo mais longo pro mais curto e com limite de palavra.
+    # Termo a termo e sem limite, "Rage" entrava em "coragem" e "Shield" comia o
+    # começo de "Shield of Faith" antes de o nome inteiro ter chance.
+    por_termo = {termo.lower(): fonetica for termo, fonetica in dicionario.items()}
+    alternativas = "|".join(
+        re.escape(t) for t in sorted(por_termo, key=len, reverse=True)
+    )
+    padrao = re.compile(rf"(?<!\w)({alternativas})(s?)(?!\w)", re.IGNORECASE)
+    return padrao.sub(lambda m: por_termo[m[1].lower()] + m[2], texto)
 
 
 def _limpar_markdown(texto: str) -> str:

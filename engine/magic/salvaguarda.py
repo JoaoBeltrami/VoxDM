@@ -14,8 +14,8 @@ Armadilha: o inimigo soma o modificador do atributo QUANDO A FICHA O TRAZ, e
     BESTIARIO-CR-ERRADO-1.
 
 Exemplo:
-    r = resolver_resistencia(wm, "Bola de Fogo", "goblin-1", nome_en="Fireball")
-    r["contexto"]   # → "ENGINE: Goblin resiste a Bola de Fogo (CD 13) — metade..."
+    r = resolver_resistencia(wm, "Fireball", "goblin-1")
+    r["contexto"]   # → "ENGINE: Goblin resiste a Fireball (CD 13) — metade..."
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import random
 from typing import Any
 
 from engine.combat.enemy_turn import rolar_dado
+from engine.magic.nomes_magia import canonizar_magia
 from engine.magic.resolucao import _TIPO_DANO_PT, _dado_de_dano, mecanica_da_magia
 
 # Atributo de conjuração por classe (SRD 5.1). Não existia no repo — a CD de
@@ -81,6 +82,7 @@ def resolver_resistencia(
     mecanica = mecanica_da_magia(nome_pt, nome_en)
     if not mecanica or mecanica.get("resolucao") != "resistencia":
         return None
+    magia = canonizar_magia(nome_en or nome_pt)
     alvo = (getattr(wm, "inimigos_combate", {}) or {}).get(alvo_id)
     if not alvo or alvo.get("estado") == "morto":
         return None
@@ -124,7 +126,7 @@ def resolver_resistencia(
             else "escapa sem dano"
         )
         contexto = (
-            f"ENGINE: {nome_alvo} RESISTE a {nome_pt} (salvaguarda de {atributo}) "
+            f"ENGINE: {nome_alvo} RESISTE a {magia} (salvaguarda de {atributo}) "
             f"e {cauda}. Narre o esquivo, não a rolagem."
         )
     else:
@@ -133,13 +135,13 @@ def resolver_resistencia(
         )
         contexto = (
             f"ENGINE: {nome_alvo} FALHA a salvaguarda de {atributo} contra "
-            f"{nome_pt} — {dano} de dano{(' ' + tipo) if tipo else ''}. "
+            f"{magia} — {dano} de dano{(' ' + tipo) if tipo else ''}. "
             "Narre o efeito, não o número."
         )
 
     return {
         "valido": True,
-        "magia": nome_pt,
+        "magia": magia,
         "alvo": alvo_id,
         "resistiu": resistiu,
         "cd": cd,

@@ -55,9 +55,9 @@ async def main() -> None:
                 break
 
         casos = [
-            ("quero rolar insight", "Intuição"),      # o que FALHOU no playtest
-            ("quero rolar Percepção", "Percepção"),   # o que funcionou
-            ("vou tentar stealth", "Furtividade"),    # alias EN novo
+            ("quero rolar insight", "Insight"),      # o que FALHOU no playtest
+            ("quero rolar Percepção", "Perception"),   # o que funcionou
+            ("vou tentar stealth", "Stealth"),    # alias EN novo
             ("olho em volta com calma", ""),          # sem pedido: não pode abrir
         ]
         ok = True
