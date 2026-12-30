@@ -47,12 +47,12 @@ def test_detecta_iniciativa():
 
 def test_detecta_salvaguarda_de_constituicao():
     texto = "Role uma salvaguarda de Constituição contra o veneno."
-    assert eh_teste_pericia(texto) == "Constituição"
+    assert eh_teste_pericia(texto) == "Constitution"
 
 
 def test_detecta_salvaguarda_de_destreza():
     texto = "A explosão se aproxima — salvaguarda de Destreza!"
-    assert eh_teste_pericia(texto) == "Destreza"
+    assert eh_teste_pericia(texto) == "Dexterity"
 
 
 # ── Guard contra falso-positivo — atributo sem "salvaguarda" não conta ────────

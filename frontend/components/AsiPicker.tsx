@@ -6,12 +6,12 @@ import type { AsiPendente } from "@/lib/api";
 /** Os 6 atributos na ordem do SRD. Espelha `PlayerCharacter.ATRIBUTOS_ASI` —
  *  se um lado mudar, o outro tem que acompanhar. */
 const ATRIBUTOS: { chave: string; rotulo: string; curto: string }[] = [
-  { chave: "str_score", rotulo: "Força", curto: "FOR" },
-  { chave: "dex_score", rotulo: "Destreza", curto: "DES" },
-  { chave: "con_score", rotulo: "Constituição", curto: "CON" },
-  { chave: "int_score", rotulo: "Inteligência", curto: "INT" },
-  { chave: "wis_score", rotulo: "Sabedoria", curto: "SAB" },
-  { chave: "cha_score", rotulo: "Carisma", curto: "CAR" },
+  { chave: "str_score", rotulo: "Strength", curto: "STR" },
+  { chave: "dex_score", rotulo: "Dexterity", curto: "DEX" },
+  { chave: "con_score", rotulo: "Constitution", curto: "CON" },
+  { chave: "int_score", rotulo: "Intelligence", curto: "INT" },
+  { chave: "wis_score", rotulo: "Wisdom", curto: "WIS" },
+  { chave: "cha_score", rotulo: "Charisma", curto: "CHA" },
 ];
 
 /** Modal de Incremento de Atributo (SRD 5.1): +2 num atributo OU +1 em dois.

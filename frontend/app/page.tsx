@@ -167,16 +167,16 @@ const _RE_PEDE_ROLAGEM = /\b(rolagem|rol[ae]|jogue?|teste?|jog[au]e?\s+\w*d\d|sa
 interface RolagemPendente {
   id: string;
   label: string;       // "Persuasion", "Save CON"
-  atributo: string;    // "CAR", "FOR" — sempre visível ao jogador (Task 2)
+  atributo: string;    // "CHA", "STR" — sempre visível ao jogador (Task 2)
   modificador: number;
   dc: number | null;
   cor: "violet" | "amber" | "cyan" | "rose";
 }
 
-// Mapa de chave do PersonagemConfig → sigla curta do atributo (D&D 5e PT-BR)
+// Mapa de chave do PersonagemConfig → sigla curta do atributo (D&D 5e)
 const ATTR_LABEL: Record<string, string> = {
-  str_score: "FOR", dex_score: "DES", con_score: "CON",
-  int_score: "INT", wis_score: "SAB", cha_score: "CAR",
+  str_score: "STR", dex_score: "DEX", con_score: "CON",
+  int_score: "INT", wis_score: "WIS", cha_score: "CHA",
 };
 const ROLL_COLORS: RolagemPendente["cor"][] = ["violet", "amber", "cyan", "rose"];
 
@@ -186,9 +186,9 @@ const ROLL_COLORS: RolagemPendente["cor"][] = ["violet", "amber", "cyan", "rose"
 // o jogador rolava pelo chip e a rolagem virava ataque/ruído.
 // [normalizado sem acento, display, chave em PersonagemConfig]
 const SAVE_MAP: [string, string, keyof import("@/lib/api").PersonagemConfig][] = [
-  ["forca","FOR","str_score"],["destreza","DES","dex_score"],
+  ["forca","STR","str_score"],["destreza","DEX","dex_score"],
   ["constituicao","CON","con_score"],["inteligencia","INT","int_score"],
-  ["sabedoria","SAB","wis_score"],["carisma","CAR","cha_score"],
+  ["sabedoria","WIS","wis_score"],["carisma","CHA","cha_score"],
 ];
 const ROLL_STYLE: Record<RolagemPendente["cor"], string> = {
   violet: "border-violet-500 bg-violet-900/20 text-violet-300 shadow-[0_0_10px_1px_rgba(139,92,246,0.3)] animate-pulse",
@@ -200,8 +200,8 @@ const ROLL_STYLE: Record<RolagemPendente["cor"], string> = {
 // Espelham _RE_SALVAGUARDA e _NOME_SALVAGUARDA de engine/combat/intent.py.
 const _RE_SAVE = /(?<!death )\b(?:salvaguardas?|saves?|saving throws?|testes? de resistencia)\b/;
 const _SAVE_EN: Record<string, string> = {
-  FOR: "strength|str|(?<=save de )for|for(?= save)", DES: "dexterity|dex|des", CON: "constitution|con",
-  INT: "intelligence|int", SAB: "wisdom|wis|sab", CAR: "charisma|cha|car",
+  STR: "strength|str|(?<=save de )for|for(?= save)", DEX: "dexterity|dex|des", CON: "constitution|con",
+  INT: "intelligence|int", WIS: "wisdom|wis|sab", CHA: "charisma|cha|car",
 };
 /** Nome do atributo em PT, EN ou sigla, já sem acento. */
 function formasDoAtributo(nomePt: string, sigla: string): RegExp {
@@ -230,12 +230,12 @@ function parseRolagens(
   const nivel  = p.player_level ?? 3;
   const prof   = _prof(nivel);
   const sprofs = new Set((p.skill_profs ?? []).map(canonizarPericia));
-  const vprofs = new Set((p.save_profs  ?? []).map(_n));
+  const vprofs = new Set(p.save_profs ?? []);
 
   const dcM = n.match(/\b(?:cd|dc|dificuldade)\s*(\d+)/);
   const dc  = dcM ? parseInt(dcM[1]) : null;
 
-  // Modificador explícito no texto: "(CAR +2)" — usar se só 1 rolagem pedida
+  // Modificador explícito no texto: "(CHA +2)" — usar se só 1 rolagem pedida
   const explicitMod = (() => {
     const m = n.match(/\([a-z]{3}\s*([+-]\d+)\)/);
     return m ? parseInt(m[1]) : null;
@@ -245,14 +245,14 @@ function parseRolagens(
 
   for (const [sn, sl, ak] of SAVE_MAP) {
     if (_RE_SAVE.test(n) && formasDoAtributo(sn, sl).test(n))
-      found.push({ label: `Save ${sl}`, attrKey: ak, profKey: sn, isSave: true });
+      found.push({ label: `Save ${sl}`, attrKey: ak, profKey: sl, isSave: true });
   }
   for (const pericia of periciasCitadas(texto)) {
     found.push({ label: pericia, attrKey: ATRIBUTO_DA_PERICIA[pericia], profKey: pericia, isSave: false });
   }
 
   // Mestre pediu rolagem mas não nomeou perícia — sem chip (jogador usa d20 manual).
-  // Chip "Teste" com mod=0 era enganoso: mandava d20+0 mesmo com personagem FOR+4.
+  // Chip "Teste" com mod=0 era enganoso: mandava d20+0 mesmo com personagem STR+4.
   if (found.length === 0) return [];
 
   return found.slice(0, 4).map((f, i) => {
@@ -272,18 +272,22 @@ function parseRolagens(
   });
 }
 
-// Atributos citados por extenso. Perícia é com `periciasCitadas`.
-const _ATRIBUTOS_CHECK = [
-  "Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma",
-];
+// Atributos citados por extenso: o Mestre narra em português, a tela mostra em inglês.
+const _ATRIBUTOS_CHECK: Record<string, string> = {
+  "força": "Strength", "destreza": "Dexterity", "constituição": "Constitution",
+  "inteligência": "Intelligence", "sabedoria": "Wisdom", "carisma": "Charisma",
+  strength: "Strength", dexterity: "Dexterity", constitution: "Constitution",
+  intelligence: "Intelligence", wisdom: "Wisdom", charisma: "Charisma",
+};
 // \b do JS não entende acento, por isso a fronteira é escrita com \p{L}.
 const _RE_ATRIBUTO = new RegExp(
-  `(?<![\\p{L}])(${_ATRIBUTOS_CHECK.join("|")})(?![\\p{L}])`, "iu"
+  `(?<![\\p{L}])(${Object.keys(_ATRIBUTOS_CHECK).join("|")})(?![\\p{L}])`, "iu"
 );
 
 /** Perícia (em inglês) ou atributo citado no texto; "" se nenhum. */
 function atributoOuPericia(texto: string): string {
-  return periciasCitadas(texto)[0] ?? texto.match(_RE_ATRIBUTO)?.[1] ?? "";
+  const atributo = texto.match(_RE_ATRIBUTO)?.[1].toLowerCase() ?? "";
+  return periciasCitadas(texto)[0] ?? _ATRIBUTOS_CHECK[atributo] ?? "";
 }
 
 // Extrai da última frase de check: { motivo, atributo }.
@@ -474,7 +478,7 @@ function GolpeToast({
  * mestre diz, ele não tá rolando visível"*. O golpe que o JOGADOR causa já
  * aparecia (GolpeToast, logo acima); o do inimigo nunca apareceu.
  *
- * Mostra a CONTA, não só o resultado: `14 + 4 = 18 vs CA 15`. Sem os três
+ * Mostra a CONTA, não só o resultado: `14 + 4 = 18 vs AC 15`. Sem os três
  * números não dá pra conferir nada, e conferir é justamente o que ele pediu —
  * um "acertou" sozinho continua sendo palavra do Mestre.
  */
@@ -508,7 +512,7 @@ function AtaqueInimigoToast({
           <span className="ml-2 font-mono opacity-80">
             {a.d20}
             {a.atk_bonus >= 0 ? "+" : "−"}
-            {Math.abs(a.atk_bonus)} = {a.total} vs CA {a.ca_alvo}
+            {Math.abs(a.atk_bonus)} = {a.total} vs AC {a.ca_alvo}
           </span>
           <span className="ml-2 opacity-60">
             {a.acertou ? `−${a.dano}` : "errou"}
@@ -1282,7 +1286,7 @@ export default function Home() {
     const total = r + roll.modificador;
     const modStr = roll.modificador >= 0 ? `+${roll.modificador}` : `${roll.modificador}`;
     const critico = r === 20 ? " — CRÍTICO!" : r === 1 ? " — FALHA CRÍTICA!" : "";
-    const vsCD = roll.dc !== null ? ` vs CD ${roll.dc} — ${total >= roll.dc ? "Sucesso!" : "Falha!"}` : "";
+    const vsCD = roll.dc !== null ? ` vs DC ${roll.dc} — ${total >= roll.dc ? "Sucesso!" : "Falha!"}` : "";
     const label = roll.label !== "d20" ? `${roll.label} (${modStr}) ` : "";
     if (r === 20) dispararCritFlash("crit");
     else if (r === 1) dispararCritFlash("falha");
@@ -1317,8 +1321,8 @@ export default function Home() {
                 : modo === "desvantagem" ? Math.min(r1, r2)
                 : r1;
       const tipoLog = modo === "vantagem" ? "d20▲" : modo === "desvantagem" ? "d20▼" : "d20";
-      const sufixo = modo === "vantagem" ? " — VANTAGEM"
-                   : modo === "desvantagem" ? " — DESVANTAGEM" : "";
+      const sufixo = modo === "vantagem" ? " — ADVANTAGE"
+                   : modo === "desvantagem" ? " — DISADVANTAGE" : "";
       const critico = val === 20 ? " — CRÍTICO!" : val === 1 ? " — FALHA CRÍTICA!" : "";
       if (val === 20) dispararCritFlash("crit");
       else if (val === 1) dispararCritFlash("falha");
@@ -1997,7 +2001,7 @@ export default function Home() {
                     <button
                       key={roll.id}
                       onClick={() => handleRolagemContextual(roll)}
-                      title={`Rolar ${roll.label}${roll.atributo ? ` (${roll.atributo})` : ""}${roll.dc ? ` vs CD ${roll.dc}` : ""}`}
+                      title={`Rolar ${roll.label}${roll.atributo ? ` (${roll.atributo})` : ""}${roll.dc ? ` vs DC ${roll.dc}` : ""}`}
                       className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${ROLL_STYLE[roll.cor]}`}
                     >
                       🎲 {roll.label}
@@ -2006,7 +2010,7 @@ export default function Home() {
                       )}
                       <span className="font-normal text-[10px] opacity-80">
                         {roll.modificador >= 0 ? `+${roll.modificador}` : roll.modificador}
-                        {roll.dc ? ` / CD${roll.dc}` : ""}
+                        {roll.dc ? ` / DC ${roll.dc}` : ""}
                       </span>
                     </button>
                   ))
@@ -2025,14 +2029,14 @@ export default function Home() {
                 )}
                 <button
                   onClick={() => rolarD20("vantagem")}
-                  title="Vantagem: 2d20, usa o maior"
+                  title="Advantage: 2d20, usa o maior"
                   className="rounded-full border border-emerald-900 bg-vox-bg-base px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700 transition hover:border-emerald-600 hover:text-emerald-400"
                 >
                   ▲d20
                 </button>
                 <button
                   onClick={() => rolarD20("desvantagem")}
-                  title="Desvantagem: 2d20, usa o menor"
+                  title="Disadvantage: 2d20, usa o menor"
                   className="rounded-full border border-rose-950 bg-vox-bg-base px-2.5 py-1.5 text-[10px] font-semibold text-rose-800 transition hover:border-rose-700 hover:text-rose-500"
                 >
                   ▼d20
@@ -2096,7 +2100,7 @@ export default function Home() {
             { label: "💨 Dash",       comando: "Uso minha ação para Dash (disparar, correr).", cor: "mov" },
             { label: "⚡ Disengage",  comando: "Uso minha ação para Disengage (desengajar).",        cor: "def" },
             { label: "🤝 Help",       comando: "Uso minha ação para Help (ajudar um aliado).",  cor: "def" },
-            { label: "🎯 Mirar",      comando: "Uso minha ação para Mirar (vantagem no próximo ataque).", cor: "atk" },
+            { label: "🎯 Mirar",      comando: "Uso minha ação para Mirar (advantage no próximo ataque).", cor: "atk" },
           ];
           const cores: Record<"atk" | "def" | "mov", string> = {
             atk: "border-red-900/60 bg-red-950/30 text-red-300 hover:border-red-500 hover:bg-red-900/40",

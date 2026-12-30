@@ -12,17 +12,17 @@ import {
 import { Card, Chip } from "@/components/ui";
 
 const CLASSES_DND = [
-  "Bárbaro", "Bardo", "Clérigo", "Druida", "Guerreiro",
-  "Monge", "Paladino", "Ranger", "Ladino", "Feiticeiro", "Bruxo", "Mago",
+  "Barbarian", "Bard", "Cleric", "Druid", "Fighter",
+  "Monk", "Paladin", "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard",
 ];
 
-/** Atributo do ataque, em palavra de mesa. "MELHOR" é a licença de `finesse`:
+/** Atributo do ataque, em palavra de mesa. "FINESSE" é a licença de `finesse`:
  *  o SRD deixa o jogador ESCOLHER, e mostrar a sigla crua faria a ficha parecer
  *  um dump de tabela. */
 const ATRIBUTO_ARMA: Record<string, string> = {
-  FOR: "Força",
-  DES: "Destreza",
-  MELHOR: "Força ou Destreza",
+  STR: "Strength",
+  DEX: "Dexterity",
+  FINESSE: "Strength ou Dexterity",
 };
 
 /** Sugestões para as categorias abertas que NÃO são arma (foco, símbolo,
@@ -55,85 +55,85 @@ function armasPara(categoria: string, todas: ArmaOpcao[]): ArmaOpcao[] {
  *  Espelha `engine/alinhamento.alinhamentos()` — se um lado mudar, o outro
  *  acompanha. A descrição existe pra quem nunca jogou D&D de mesa. */
 const ALINHAMENTOS: { rotulo: string; nota: string }[] = [
-  { rotulo: "Leal e Bom",     nota: "honra e compaixão — a palavra vale" },
-  { rotulo: "Neutro e Bom",   nota: "faz o bem sem se prender a regras" },
-  { rotulo: "Caótico e Bom",  nota: "coração certo, métodos próprios" },
-  { rotulo: "Leal e Neutro",  nota: "a ordem acima do certo e do errado" },
-  { rotulo: "Neutro",         nota: "equilíbrio — ou indiferença" },
-  { rotulo: "Caótico e Neutro", nota: "liberdade acima de tudo" },
-  { rotulo: "Leal e Mau",     nota: "cruel dentro das regras que escreve" },
-  { rotulo: "Neutro e Mau",   nota: "sem causa, só interesse" },
-  { rotulo: "Caótico e Mau",  nota: "destruição sem freio nem plano" },
+  { rotulo: "Lawful Good",     nota: "honra e compaixão — a palavra vale" },
+  { rotulo: "Neutral Good",   nota: "faz o bem sem se prender a regras" },
+  { rotulo: "Chaotic Good",  nota: "coração certo, métodos próprios" },
+  { rotulo: "Lawful Neutral",  nota: "a ordem acima do certo e do errado" },
+  { rotulo: "True Neutral",         nota: "equilíbrio — ou indiferença" },
+  { rotulo: "Chaotic Neutral", nota: "liberdade acima de tudo" },
+  { rotulo: "Lawful Evil",     nota: "cruel dentro das regras que escreve" },
+  { rotulo: "Neutral Evil",   nota: "sem causa, só interesse" },
+  { rotulo: "Chaotic Evil",  nota: "destruição sem freio nem plano" },
 ];
 
 const SUBCLASSES: Record<string, string[]> = {
-  "Bárbaro":     ["Caminho do Berserker", "Caminho do Totem do Guerreiro"],
-  "Bardo":       ["Colégio do Saber", "Colégio da Valentia"],
-  "Clérigo":     ["Domínio da Vida", "Domínio da Luz", "Domínio da Guerra", "Domínio do Conhecimento", "Domínio do Truque"],
-  "Druida":      ["Círculo da Terra", "Círculo da Lua"],
-  "Feiticeiro":  ["Linhagem Dracônica", "Alma Selvagem"],
-  "Guerreiro":   ["Campeão", "Mestre de Batalha", "Cavaleiro Místico"],
-  "Ladino":      ["Ladrão", "Assassino", "Arquétipo Arcano"],
-  "Mago":        ["Escola da Abjuração", "Escola da Conjuração", "Escola da Evocação", "Escola da Ilusão", "Escola da Necromancia", "Escola da Transmutação"],
-  "Monge":       ["Caminho da Mão Aberta", "Caminho da Sombra"],
-  "Paladino":    ["Juramento da Devoção", "Juramento dos Anciões", "Juramento da Vingança"],
-  "Ranger":      ["Caçador", "Mestre das Bestas"],
-  "Bruxo":       ["O Arquifada", "O Imundo", "O Grande Antigo"],
+  "Barbarian":     ["Path of the Berserker", "Path of the Totem Warrior"],
+  "Bard":       ["College of Lore", "College of Valor"],
+  "Cleric":     ["Life Domain", "Light Domain", "War Domain", "Knowledge Domain", "Trickery Domain"],
+  "Druid":      ["Circle of the Land", "Circle of the Moon"],
+  "Sorcerer":  ["Draconic Bloodline", "Wild Magic"],
+  "Fighter":   ["Champion", "Battle Master", "Eldritch Knight"],
+  "Rogue":      ["Thief", "Assassin", "Arcane Trickster"],
+  "Wizard":        ["School of Abjuration", "School of Conjuration", "School of Evocation", "School of Illusion", "School of Necromancy", "School of Transmutation"],
+  "Monk":       ["Way of the Open Hand", "Way of Shadow"],
+  "Paladin":    ["Oath of Devotion", "Oath of the Ancients", "Oath of Vengeance"],
+  "Ranger":      ["Hunter", "Beast Master"],
+  "Warlock":       ["The Archfey", "The Fiend", "The Great Old One"],
 };
 
 const RACAS_DND = [
-  "Humano", "Elfo", "Anão", "Halfling", "Gnomo",
-  "Meio-Elfo", "Meio-Orc", "Tiefling", "Draconato",
+  "Human", "Elf", "Dwarf", "Halfling", "Gnome",
+  "Half-Elf", "Half-Orc", "Tiefling", "Dragonborn",
 ];
 
 const BACKGROUNDS_DND = [
-  "Acólito", "Artesão", "Criminoso", "Entretenedor",
-  "Herói do Povo", "Nobre", "Forasteiro", "Sábio",
-  "Marinheiro", "Soldado", "Vagabundo",
+  "Acolyte", "Guild Artisan", "Criminal", "Entertainer",
+  "Folk Hero", "Noble", "Outlander", "Sage",
+  "Sailor", "Soldier", "Urchin",
 ];
 
 const HIT_DICE: Record<string, number> = {
-  "Bárbaro": 12, "Guerreiro": 10, "Paladino": 10, "Ranger": 10,
-  "Bardo": 8, "Clérigo": 8, "Druida": 8, "Monge": 8, "Ladino": 8,
-  "Feiticeiro": 6, "Bruxo": 6, "Mago": 6,
+  "Barbarian": 12, "Fighter": 10, "Paladin": 10, "Ranger": 10,
+  "Bard": 8, "Cleric": 8, "Druid": 8, "Monk": 8, "Rogue": 8,
+  "Sorcerer": 6, "Warlock": 6, "Wizard": 6,
 };
 
 const CLASS_SAVES: Record<string, string[]> = {
-  "Bárbaro": ["FOR", "CON"], "Bardo": ["DES", "CAR"],
-  "Clérigo": ["SAB", "CAR"], "Druida": ["INT", "SAB"],
-  "Guerreiro": ["FOR", "CON"], "Monge": ["FOR", "DES"],
-  "Paladino": ["SAB", "CAR"], "Ranger": ["FOR", "DES"],
-  "Ladino": ["DES", "INT"], "Feiticeiro": ["CON", "CAR"],
-  "Bruxo": ["SAB", "CAR"], "Mago": ["INT", "SAB"],
+  "Barbarian": ["STR", "CON"], "Bard": ["DEX", "CHA"],
+  "Cleric": ["WIS", "CHA"], "Druid": ["INT", "WIS"],
+  "Fighter": ["STR", "CON"], "Monk": ["STR", "DEX"],
+  "Paladin": ["WIS", "CHA"], "Ranger": ["STR", "DEX"],
+  "Rogue": ["DEX", "INT"], "Sorcerer": ["CON", "CHA"],
+  "Warlock": ["WIS", "CHA"], "Wizard": ["INT", "WIS"],
 };
 
 const CLASS_SKILLS: Record<string, string[]> = {
-  "Bárbaro": ["Athletics", "Intimidation"],
-  "Bardo": ["Persuasion", "Performance"],
-  "Clérigo": ["Insight", "Religion"],
-  "Druida": ["Nature", "Perception"],
-  "Guerreiro": ["Athletics", "Perception"],
-  "Monge": ["Acrobatics", "Insight"],
-  "Paladino": ["Persuasion", "Religion"],
+  "Barbarian": ["Athletics", "Intimidation"],
+  "Bard": ["Persuasion", "Performance"],
+  "Cleric": ["Insight", "Religion"],
+  "Druid": ["Nature", "Perception"],
+  "Fighter": ["Athletics", "Perception"],
+  "Monk": ["Acrobatics", "Insight"],
+  "Paladin": ["Persuasion", "Religion"],
   "Ranger": ["Perception", "Survival"],
-  "Ladino": ["Stealth", "Deception"],
-  "Feiticeiro": ["Arcana", "Persuasion"],
-  "Bruxo": ["Arcana", "Deception"],
-  "Mago": ["Arcana", "History"],
+  "Rogue": ["Stealth", "Deception"],
+  "Sorcerer": ["Arcana", "Persuasion"],
+  "Warlock": ["Arcana", "Deception"],
+  "Wizard": ["Arcana", "History"],
 };
 
 const BACKGROUND_SKILLS: Record<string, string[]> = {
-  "Acólito": ["Insight", "Religion"],
-  "Artesão": ["History", "Persuasion"],
-  "Criminoso": ["Deception", "Stealth"],
-  "Entretenedor": ["Acrobatics", "Performance"],
-  "Herói do Povo": ["Animal Handling", "Survival"],
-  "Nobre": ["History", "Persuasion"],
-  "Forasteiro": ["Athletics", "Survival"],
-  "Sábio": ["Arcana", "History"],
-  "Marinheiro": ["Athletics", "Perception"],
-  "Soldado": ["Athletics", "Intimidation"],
-  "Vagabundo": ["Sleight of Hand", "Stealth"],
+  "Acolyte": ["Insight", "Religion"],
+  "Guild Artisan": ["History", "Persuasion"],
+  "Criminal": ["Deception", "Stealth"],
+  "Entertainer": ["Acrobatics", "Performance"],
+  "Folk Hero": ["Animal Handling", "Survival"],
+  "Noble": ["History", "Persuasion"],
+  "Outlander": ["Athletics", "Survival"],
+  "Sage": ["Arcana", "History"],
+  "Sailor": ["Athletics", "Perception"],
+  "Soldier": ["Athletics", "Intimidation"],
+  "Urchin": ["Sleight of Hand", "Stealth"],
 };
 
 const LOCAIS_INICIO = [
@@ -172,29 +172,29 @@ function rolar4d6DescartaMenor(): number {
 }
 
 // Distribui 6 rolagens nos atributos priorizando o que faz sentido pra classe.
-// Sem classe definida → distribui ordenado em FOR/DES/CON/INT/SAB/CAR.
+// Sem classe definida → distribui ordenado em STR/DEX/CON/INT/WIS/CHA.
 const PRIORIDADE_POR_CLASSE: Record<string, AtribKey[]> = {
-  "Bárbaro":   ["str", "con", "dex", "wis", "cha", "int"],
-  "Bardo":     ["cha", "dex", "con", "wis", "int", "str"],
-  "Clérigo":   ["wis", "con", "str", "cha", "dex", "int"],
-  "Druida":    ["wis", "con", "dex", "int", "cha", "str"],
-  "Guerreiro": ["str", "con", "dex", "wis", "cha", "int"],
-  "Monge":     ["dex", "wis", "con", "str", "int", "cha"],
-  "Paladino":  ["str", "cha", "con", "wis", "dex", "int"],
+  "Barbarian":   ["str", "con", "dex", "wis", "cha", "int"],
+  "Bard":     ["cha", "dex", "con", "wis", "int", "str"],
+  "Cleric":   ["wis", "con", "str", "cha", "dex", "int"],
+  "Druid":    ["wis", "con", "dex", "int", "cha", "str"],
+  "Fighter": ["str", "con", "dex", "wis", "cha", "int"],
+  "Monk":     ["dex", "wis", "con", "str", "int", "cha"],
+  "Paladin":  ["str", "cha", "con", "wis", "dex", "int"],
   "Ranger":    ["dex", "wis", "con", "str", "int", "cha"],
-  "Ladino":    ["dex", "cha", "con", "int", "wis", "str"],
-  "Feiticeiro":["cha", "con", "dex", "wis", "int", "str"],
-  "Bruxo":     ["cha", "con", "dex", "wis", "int", "str"],
-  "Mago":      ["int", "con", "dex", "wis", "cha", "str"],
+  "Rogue":    ["dex", "cha", "con", "int", "wis", "str"],
+  "Sorcerer":["cha", "con", "dex", "wis", "int", "str"],
+  "Warlock":     ["cha", "con", "dex", "wis", "int", "str"],
+  "Wizard":      ["int", "con", "dex", "wis", "cha", "str"],
 };
 
 const ATRIBS: { key: AtribKey; label: string; abrev: string }[] = [
-  { key: "str", label: "Força",        abrev: "FOR" },
-  { key: "dex", label: "Destreza",     abrev: "DES" },
-  { key: "con", label: "Constituição", abrev: "CON" },
-  { key: "int", label: "Inteligência", abrev: "INT" },
-  { key: "wis", label: "Sabedoria",    abrev: "SAB" },
-  { key: "cha", label: "Carisma",      abrev: "CAR" },
+  { key: "str", label: "Strength",        abrev: "STR" },
+  { key: "dex", label: "Dexterity",     abrev: "DEX" },
+  { key: "con", label: "Constitution", abrev: "CON" },
+  { key: "int", label: "Intelligence", abrev: "INT" },
+  { key: "wis", label: "Wisdom",    abrev: "WIS" },
+  { key: "cha", label: "Charisma",      abrev: "CHA" },
 ];
 
 function fmtMod(score: number): string {
@@ -212,8 +212,8 @@ function calcHP(classe: string, nivel: number, conScore: number): number {
 
 function calcCA(classe: string, dex: number, con: number, wis: number): number {
   const dexMod = Math.floor((dex - 10) / 2);
-  if (classe === "Bárbaro") return 10 + dexMod + Math.floor((con - 10) / 2);
-  if (classe === "Monge")   return 10 + dexMod + Math.floor((wis - 10) / 2);
+  if (classe === "Barbarian") return 10 + dexMod + Math.floor((con - 10) / 2);
+  if (classe === "Monk")   return 10 + dexMod + Math.floor((wis - 10) / 2);
   return 10 + dexMod;
 }
 
@@ -236,7 +236,7 @@ export function CharacterForm({ onChange }: Props) {
   const [raca, setRaca] = useState("");
   const [classe, setClasse] = useState("");
   const [subclasse, setSubclasse] = useState("");
-  const [alinhamento, setAlinhamento] = useState("Neutro");
+  const [alinhamento, setAlinhamento] = useState("True Neutral");
   const [background, setBackground] = useState("");
   // Descrição livre do personagem — opcional. Quando preenchida, o Mestre
   // usa pra moldar a abertura narrativa (motivação, segredos, aparência).
@@ -310,7 +310,7 @@ export function CharacterForm({ onChange }: Props) {
   };
 
   // Rola 6× 4d6-drop-lowest e distribui prioritariamente pra classe atual.
-  // Em ausência de classe, ordem FOR/DES/CON/INT/SAB/CAR.
+  // Em ausência de classe, ordem STR/DEX/CON/INT/WIS/CHA.
   const rolarAtributos = () => {
     const rolados = Array.from({ length: 6 }, () => rolar4d6DescartaMenor())
       .sort((a, b) => b - a); // maior → menor
@@ -590,7 +590,7 @@ export function CharacterForm({ onChange }: Props) {
       {classe && (SUBCLASSES[classe]?.length ?? 0) > 0 && (
         <div>
           <label className="mb-1 block text-xs text-vox-text-secondary">
-            Subclasse
+            Subclass
             <span className="ml-1 text-[10px] text-vox-text-muted">(opcional)</span>
           </label>
           <select
@@ -598,7 +598,7 @@ export function CharacterForm({ onChange }: Props) {
             onChange={e => setSubclasse(e.target.value)}
             className="w-full rounded border border-vox-border-soft bg-vox-bg-elevated px-2 py-1.5 text-xs text-vox-text-primary outline-none focus:border-vox-accent-primary"
           >
-            <option value="">— Sem subclasse —</option>
+            <option value="">— Sem subclass —</option>
             {(SUBCLASSES[classe] ?? []).map(s => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -878,7 +878,7 @@ export function CharacterForm({ onChange }: Props) {
 
       {/* Seleção de Magias — só para classes conjuradoras */}
       {(() => {
-        const CLASSES_SPELLCASTERS = ["Mago", "Clérigo", "Druida", "Bardo", "Feiticeiro", "Bruxo", "Paladino", "Ranger"];
+        const CLASSES_SPELLCASTERS = ["Wizard", "Cleric", "Druid", "Bard", "Sorcerer", "Warlock", "Paladin", "Ranger"];
         if (!classe || !CLASSES_SPELLCASTERS.includes(classe)) return null;
         const classeLower = classe.toLowerCase();
         const limites = limiteProgressao(classeLower, nivel);
@@ -1160,7 +1160,7 @@ export function CharacterForm({ onChange }: Props) {
               <span className="font-semibold text-vox-accent-glow">{hp}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-vox-text-muted">CA</span>
+              <span className="text-vox-text-muted">AC</span>
               <span className="font-semibold text-vox-text-primary">{ca}</span>
             </div>
             <div className="flex justify-between">

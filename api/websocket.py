@@ -492,14 +492,14 @@ def _resolver_ataque_engine(
             "(O COMBATE ACABOU neste golpe — não sobrou inimigo de pé. Narre o "
             "desfecho da luta e devolva a cena ao normal: nada de próximo turno, "
             "de iniciativa, nem de inimigo agindo. NÃO invente nem repita "
-            "números crus de rolagem/CA/HP — são finais. 2-4 frases, deixe o "
+            "números crus de rolagem/AC/HP — são finais. 2-4 frases, deixe o "
             "silêncio depois da briga pesar.)\n"
             + str(_res.get("contexto", ""))
         )
     return (
         "(Narre este turno de combate dando corpo às decisões da "
         "ENGINE abaixo. NÃO invente nem repita números crus de "
-        "rolagem/CA/HP — são finais. " + _instrucao_tier + ")\n"
+        "rolagem/AC/HP — são finais. " + _instrucao_tier + ")\n"
         + str(_res.get("contexto", ""))
     )
 
@@ -1234,7 +1234,7 @@ async def _beat_turno_inimigo(
             f"fale por {nome_pj}, e NUNCA escreva 'o jogador' (refira-se sempre "
             f"a {nome_pj} pelo nome ou em 2ª pessoa).\n"
             f"{wm.para_texto()}\n"
-            f"CA de {nome_pj}: {wm.ca}. HP: {wm.player_hp}/{wm.player_hp_max}.\n"
+            f"AC de {nome_pj}: {wm.ca}. HP: {wm.player_hp}/{wm.player_hp_max}.\n"
             + (
                 "=== JÁ RESOLVIDO PELA ENGINE ===" + chr(10) + _fato_inimigos + chr(10)
                 + "Narre EXATAMENTE isto. NÃO role nada e NÃO emita [DANO:] — o dano "

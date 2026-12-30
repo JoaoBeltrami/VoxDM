@@ -8,13 +8,18 @@ Armadilha: a paridade com o frontend é lida do .ts por regex; mudar o formato
     daquelas tabelas quebra o teste, e é pra quebrar mesmo.
 """
 
+import ast
 import re
 from pathlib import Path
 
 import pytest
 
+from engine.alinhamento import alinhamentos, rotulo_para_eixos
 from engine.authority.checks import bonus_de_check
+from engine.chargen import PRIORIDADE_POR_CLASSE, hit_die, normalizar_classe
 from engine.combat.intent import eh_teste_pericia, menciona_magia_ofensiva
+from engine.combat.stats import parse_ficha
+from engine.llm.extractor import _espelhos_do_jogador
 from engine.llm.prompt_builder import montar_mensagens
 from engine.magic.casting import detectar_conjuracao
 from engine.magic.nomes_magia import (
@@ -30,7 +35,19 @@ from engine.magic.slot_tracker import detectar_descanso
 from engine.magic.spell_list import SPELLS_POR_CLASSE
 from engine.memory.working_memory import WorkingMemory
 from engine.pericias import APELIDOS_PT, ATRIBUTO_DA_PERICIA, canonizar_pericia
+from engine.persistence.save_envelope import _codificar, _decodificar
 from engine.state.feature_uso import _NOME_EN, detectar_features, nomear_em_ingles
+from engine.termos import (
+    _TABELAS,
+    ATRIBUTOS,
+    BACKGROUNDS,
+    CLASSES,
+    CONDICOES,
+    RACAS,
+    SIGLAS,
+    SUBCLASSES,
+    em_ingles,
+)
 from engine.voice.tts import _aplicar_pronuncias, _get_dicionario
 
 _RAIZ = Path(__file__).resolve().parent.parent
@@ -186,9 +203,8 @@ def test_as_18_pericias_entendem_os_dois_idiomas():
 
 def test_pericias_do_frontend_espelham_a_engine():
     assert _tabela_ts(_PERICIAS_TS, "APELIDOS_PT") == APELIDOS_PT
-    chave = {"for": "str", "des": "dex", "con": "con", "int": "int", "sab": "wis", "car": "cha"}
     for en, attr in ATRIBUTO_DA_PERICIA.items():
-        assert f'"{en}": "{chave[attr]}_score"' in _PERICIAS_TS
+        assert f'"{en}": "{attr}_score"' in _PERICIAS_TS
 
 
 def test_nenhuma_tela_guarda_lista_propria_em_portugues():
@@ -271,10 +287,10 @@ def test_descanso_vale_nos_dois_idiomas(fala: str, tipo: str):
 
 
 @pytest.mark.parametrize(("fala", "atributo"), [
-    ("Faz um save de Destreza.", "Destreza"), ("Role um DEX save!", "Destreza"),
-    ("Saving throw de Constituição.", "Constituição"), ("Save de FOR, agora.", "Força"),
-    ("Role uma salvaguarda de Sabedoria.", "Sabedoria"),
-    ("Um teste de resistência de Carisma.", "Carisma"),
+    ("Faz um save de Destreza.", "Dexterity"), ("Role um DEX save!", "Dexterity"),
+    ("Saving throw de Constituição.", "Constitution"), ("Save de FOR, agora.", "Strength"),
+    ("Role uma salvaguarda de Sabedoria.", "Wisdom"),
+    ("Um teste de resistência de Carisma.", "Charisma"),
 ])
 def test_pedido_de_save_e_reconhecido(fala: str, atributo: str):
     assert eh_teste_pericia(fala) == atributo
@@ -301,3 +317,114 @@ def test_pronuncia_nao_mexe_dentro_de_palavra():
 
 def test_pronuncia_usa_o_nome_inteiro():
     assert _aplicar_pronuncias("Shield of Faith") == _get_dicionario()["Shield of Faith"]
+
+
+# ── A engine trabalha em inglês; o português fica na borda ───────────────────
+
+_FORM = (_RAIZ / "frontend/components/CharacterForm.tsx").read_text(encoding="utf-8")
+# Só quem LÊ fala, texto do LLM ou dado antigo pode conhecer a palavra em PT.
+_BORDA = {"termos.py", "chargen.py", "stats.py", "intent.py", "extractor.py", "retratos.py",
+          "npc_statblocks.py", "alinhamento.py"}
+
+
+def _ficha(**campos: object) -> WorkingMemory:
+    return WorkingMemory.nova_sessao(
+        session_id="t", location_id="x", location_nome="X", **campos)
+
+
+def test_nenhuma_chave_de_regra_em_portugues_na_engine():
+    proibidas = {pt for tabela in _TABELAS for pt, en in tabela.items() if pt != en}
+    proibidas |= {pt.lower() for pt, en in CLASSES.items() if pt != en}
+    # "Neutro" é o default de um save sem alinhamento, lido já com `em_ingles`.
+    proibidas -= {"Neutro"}
+    achados = []
+    for pasta in ("engine", "api"):
+        for arquivo in (_RAIZ / pasta).rglob("*.py"):
+            if arquivo.name in _BORDA:
+                continue
+            achados += [
+                (arquivo.name, no.lineno, no.value)
+                for no in ast.walk(ast.parse(arquivo.read_text(encoding="utf-8")))
+                if isinstance(no, ast.Constant) and no.value in proibidas
+            ]
+    assert achados == []
+
+
+def test_ficha_em_portugues_e_guardada_em_ingles():
+    wm = _ficha(player_class="Bárbaro", player_race="Anão", player_background="Herói do Povo",
+                player_subclass="Caminho do Berserker", save_profs=["FOR", "CON"])
+    wm.player_conditions = ["Envenenado", "Prone", "Bênção da Vila"]
+    assert (wm.player_class, wm.player_race) == ("Barbarian", "Dwarf")
+    assert wm.player_background == "Folk Hero"
+    assert wm.player_subclass == "Path of the Berserker"
+    assert wm.save_profs == ["STR", "CON"]
+    assert wm.player_conditions == ["Poisoned", "Prone", "Bênção da Vila"]
+    assert "rage" in wm.class_features
+
+
+def test_save_antigo_em_portugues_se_converte_ao_carregar():
+    dados = _codificar(_ficha(player_class="Wizard", save_profs=["INT", "WIS"]).character)
+    texto = repr(dados).replace("'Wizard'", "'Mago'").replace("'WIS'", "'SAB'")
+    antigo = ast.literal_eval(texto)
+    assert "'Mago'" in repr(antigo) and "'SAB'" in repr(antigo)
+    personagem = _decodificar(antigo)
+    assert personagem.player_class == "Wizard"
+    assert personagem.save_profs == ["INT", "WIS"]
+
+
+@pytest.mark.parametrize("pt", sorted(CLASSES))
+def test_classe_vale_igual_nos_dois_idiomas(pt: str):
+    en = CLASSES[pt]
+    assert normalizar_classe(pt) == normalizar_classe(en.lower()) == en
+    a, b = _ficha(player_class=pt, player_level=5), _ficha(player_class=en, player_level=5)
+    assert hit_die(pt) == hit_die(en)
+    for campo in ("spell_slots", "class_features", "player_inventory", "ca"):
+        assert getattr(a, campo) == getattr(b, campo), campo
+
+
+def test_ficha_de_monstro_le_os_dois_idiomas():
+    """O bestiário já ingerido no Qdrant está em português e continua lá."""
+    pt = parse_ficha("Guard. CA 16 | PV 11 (2d8). FOR 16 (+3) SAB 8 (-1). Ataques: Spear +3 (1d6+1)")
+    en = parse_ficha("Guard. AC 16 | HP 11 (2d8). STR 16 (+3) WIS 8 (-1). Ataques: Spear +3 (1d6+1)")
+    assert pt == en
+    assert en.mod("wis") == en.mod("sab") == -1
+
+
+def test_alinhamento_nos_dois_idiomas():
+    for rotulo in alinhamentos():
+        assert em_ingles(rotulo) == rotulo
+        assert rotulo_para_eixos(rotulo) is not None
+    assert rotulo_para_eixos("Leal e Mau") == rotulo_para_eixos("Lawful Evil")
+
+
+def test_eco_da_classe_em_portugues_nao_vira_npc():
+    """A ficha diz "Monk" e o Mestre narra "o monge": continua sendo o jogador."""
+    assert {"monk", "monge", "monja", "anao"} <= _espelhos_do_jogador(
+        _ficha(player_class="Monk", player_race="Dwarf"))
+
+
+def test_tela_de_criacao_so_oferece_o_que_a_engine_conhece():
+    def bloco(nome: str) -> set[str]:
+        corpo = re.search(rf"const {nome}[^=]*= [\[{{](.*?)\n[\]}}];", _FORM, re.S)
+        assert corpo, nome
+        return set(re.findall(r'"([^"]+)"', corpo[1]))
+
+    assert bloco("HIT_DICE") == set(PRIORIDADE_POR_CLASSE) == set(CLASSES.values())
+    assert bloco("RACAS_DND") == set(RACAS.values())
+    assert bloco("BACKGROUNDS_DND") == set(BACKGROUNDS.values())
+    assert bloco("SUBCLASSES") == set(SUBCLASSES.values()) | {
+        c for c in CLASSES.values() if f'"{c}":' in _FORM}
+    assert bloco("CLASS_SAVES") == set(SIGLAS.values()) | set(CLASSES.values())
+
+
+def test_condicao_detectada_na_tela_e_a_que_a_ficha_guarda():
+    hook = (_RAIZ / "frontend/hooks/useGameSession.ts").read_text(encoding="utf-8")
+    trecho = hook[hook.index("const CONDICOES_DETECTAR"):hook.index("function detectarCondicoes")]
+    detectadas = set(re.findall(r'\["([^"]+)"', trecho))
+    assert detectadas and detectadas <= set(CONDICOES.values())
+
+
+def test_atributo_e_condicao_tem_pronuncia():
+    falados = {t.lower() for t in _get_dicionario()}
+    termos = (*ATRIBUTOS.values(), *CONDICOES.values(), *CLASSES.values())
+    assert [t for t in termos if t.lower() not in falados] == []

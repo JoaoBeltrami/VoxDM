@@ -11,7 +11,7 @@ Por que existe: os NPCs do módulo (Bjorn, Runa, Halvard…) não tinham stat bl
     NÃO precisa de re-ingest.
 Dependências: config (DEFAULT_MODULE_PATH). Dados dos statblocks: SRD 5.1 (OGL).
 Armadilha: o retorno é a FICHA EM TEXTO no formato que `engine/combat/stats.py:
-    parse_ficha` e `engine/progression.py: xp_do_inimigo` parseiam ("CA N | PV N",
+    parse_ficha` e `engine/progression.py: xp_do_inimigo` parseiam ("AC N | HP N",
     "Ataques: … +N (NdM+K)", "(N XP)") — mudar o formato quebra CA/HP, o ataque
     do inimigo no enemy_turn E o XP de abate ao mesmo tempo.
 
@@ -61,15 +61,15 @@ STATBLOCKS_SRD: dict[str, dict[str, Any]] = {
     # Valores do SRD 5.1, com os MODIFICADORES de atributo, que a engine agora
     # usa em iniciativa e salvaguarda.
     "ogre":           {"nome": "Ogro",                 "cr": "2",  "xp": 450,  "ca": 11, "hp": 59,  "atk": 6,  "dano": "2d8",  "dano_bonus": 4,
-                       "mods": {"for": 4, "des": -1, "con": 3, "int": -3, "sab": -2, "car": -2}},
+                       "mods": {"str": 4, "dex": -1, "con": 3, "int": -3, "wis": -2, "cha": -2}},
     "owlbear":        {"nome": "Urso-Coruja",          "cr": "3",  "xp": 700,  "ca": 13, "hp": 59,  "atk": 7,  "dano": "1d10", "dano_bonus": 5,
-                       "mods": {"for": 5, "des": 1, "con": 3, "int": -4, "sab": 1, "car": -2}},
+                       "mods": {"str": 5, "dex": 1, "con": 3, "int": -4, "wis": 1, "cha": -2}},
     "troll":          {"nome": "Troll",                "cr": "5",  "xp": 1800, "ca": 15, "hp": 84,  "atk": 7,  "dano": "2d6",  "dano_bonus": 4,
-                       "mods": {"for": 4, "des": 1, "con": 5, "int": -2, "sab": -1, "car": -2}},
+                       "mods": {"str": 4, "dex": 1, "con": 5, "int": -2, "wis": -1, "cha": -2}},
     "young-red-dragon": {"nome": "Dragão Vermelho Jovem", "cr": "10", "xp": 5900, "ca": 18, "hp": 178, "atk": 10, "dano": "2d10", "dano_bonus": 6,
-                       "mods": {"for": 6, "des": 0, "con": 5, "int": 2, "sab": 0, "car": 4}},
+                       "mods": {"str": 6, "dex": 0, "con": 5, "int": 2, "wis": 0, "cha": 4}},
     "adult-red-dragon": {"nome": "Dragão Vermelho Adulto", "cr": "17", "xp": 18000, "ca": 19, "hp": 256, "atk": 14, "dano": "2d10", "dano_bonus": 8,
-                       "mods": {"for": 8, "des": 0, "con": 7, "int": 3, "sab": 1, "car": 5}},
+                       "mods": {"str": 8, "dex": 0, "con": 7, "int": 3, "wis": 1, "cha": 5}},
 }
 
 # Campos numéricos/textuais que o `combat` do NPC pode sobrescrever no análogo.
@@ -92,13 +92,13 @@ def _ficha_texto(campos: dict[str, Any]) -> str:
     bonus = int(campos.get("dano_bonus", 0) or 0)
     sufixo_bonus = f"+{bonus}" if bonus > 0 else ""
     # Atributos no MESMO formato que o bestiário do Qdrant escreve
-    # ("FOR 27 (+8) DES 10 (+0) ..."), porque `parse_atributos` lê esse formato —
+    # ("STR 27 (+8) DEX 10 (+0) ..."), porque `parse_atributos` lê esse formato —
     # emitir diferente aqui faria a engine ignorar os atributos da ficha autoral.
     mods = campos.get("mods") or {}
     linha_attr = ""
     if mods:
-        siglas = (("for", "FOR"), ("des", "DES"), ("con", "CON"),
-                  ("int", "INT"), ("sab", "SAB"), ("car", "CAR"))
+        siglas = (("str", "STR"), ("dex", "DEX"), ("con", "CON"),
+                  ("int", "INT"), ("wis", "WIS"), ("cha", "CHA"))
         partes = [
             f"{sigla} {10 + 2 * int(mods[k])} ({int(mods[k]):+d})"
             for k, sigla in siglas if k in mods
@@ -106,7 +106,7 @@ def _ficha_texto(campos: dict[str, Any]) -> str:
         linha_attr = " " + " ".join(partes) + "."
     return (
         f"{campos['nome']} — CR {campos['cr']} ({int(campos['xp'])} XP). "
-        f"CA {int(campos['ca'])} | PV {int(campos['hp'])}.{linha_attr} "
+        f"AC {int(campos['ca'])} | HP {int(campos['hp'])}.{linha_attr} "
         f"Ataques: golpe +{int(campos['atk'])} ({campos['dano']}{sufixo_bonus})"
     )
 

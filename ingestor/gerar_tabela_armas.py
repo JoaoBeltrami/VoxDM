@@ -82,18 +82,18 @@ _PT: dict[str, tuple[str, ...]] = {
 
 
 def _atributo(arma: dict[str, Any]) -> str:
-    """"DES" | "FOR" | "MELHOR" — o vocabulário é FECHADO.
+    """"DEX" | "STR" | "FINESSE" — o vocabulário é FECHADO.
 
     Regra do SRD: arma à distância usa Destreza; corpo a corpo usa Força; e
-    `finesse` deixa o jogador ESCOLHER, que é o "MELHOR" — não é um atributo, é
+    `finesse` deixa o jogador ESCOLHER, que é o "FINESSE" — não é um atributo, é
     uma licença, e tratá-lo como atributo fixo puniria metade das fichas.
     """
     props = {p.get("index") for p in (arma.get("properties") or [])}
     if "finesse" in props:
-        return "MELHOR"
+        return "FINESSE"
     if str(arma.get("weapon_range") or "").lower() == "ranged":
-        return "DES"
-    return "FOR"
+        return "DEX"
+    return "STR"
 
 
 def _dado(arma: dict[str, Any]) -> str:

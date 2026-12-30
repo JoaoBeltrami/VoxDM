@@ -45,12 +45,12 @@ interface Props {
 type ChaveScore = "str_score" | "dex_score" | "con_score" | "int_score" | "wis_score" | "cha_score";
 
 const SCORES: { key: ChaveScore; abrev: string; nome: string }[] = [
-  { key: "str_score", abrev: "FOR", nome: "Força" },
-  { key: "dex_score", abrev: "DES", nome: "Destreza" },
-  { key: "con_score", abrev: "CON", nome: "Constituição" },
-  { key: "int_score", abrev: "INT", nome: "Inteligência" },
-  { key: "wis_score", abrev: "SAB", nome: "Sabedoria" },
-  { key: "cha_score", abrev: "CAR", nome: "Carisma" },
+  { key: "str_score", abrev: "STR", nome: "Strength" },
+  { key: "dex_score", abrev: "DEX", nome: "Dexterity" },
+  { key: "con_score", abrev: "CON", nome: "Constitution" },
+  { key: "int_score", abrev: "INT", nome: "Intelligence" },
+  { key: "wis_score", abrev: "WIS", nome: "Wisdom" },
+  { key: "cha_score", abrev: "CHA", nome: "Charisma" },
 ];
 
 /** Perícias governadas por um atributo. Os nomes vêm de lib/pericias.ts. */
@@ -60,11 +60,11 @@ function periciasDe(chave: ChaveScore): string[] {
 
 // Atributo-chave por classe — ganha o realce no trilho.
 const CHAVE_POR_CLASSE: Record<string, ChaveScore> = {
-  "Bárbaro": "str_score", "Guerreiro": "str_score", "Paladino": "str_score",
-  "Monge": "dex_score", "Ladino": "dex_score", "Ranger": "dex_score",
-  "Mago": "int_score",
-  "Clérigo": "wis_score", "Druida": "wis_score",
-  "Bardo": "cha_score", "Feiticeiro": "cha_score", "Bruxo": "cha_score",
+  "Barbarian": "str_score", "Fighter": "str_score", "Paladin": "str_score",
+  "Monk": "dex_score", "Rogue": "dex_score", "Ranger": "dex_score",
+  "Wizard": "int_score",
+  "Cleric": "wis_score", "Druid": "wis_score",
+  "Bard": "cha_score", "Sorcerer": "cha_score", "Warlock": "cha_score",
 };
 
 // Tabela SRD de XP acumulado por nível (índice = nível).
@@ -182,10 +182,10 @@ export function FichaViva({ personagem, hpAtual, spellSlots, conditions = [], ci
         )}
       </div>
 
-      {/* CA · Prof · Iniciativa */}
+      {/* AC · Prof · Iniciativa */}
       <div className="grid grid-cols-3 gap-1.5 text-center">
         {[
-          { r: "CA", v: String(ca) },
+          { r: "AC", v: String(ca) },
           { r: "Prof", v: fmt(profBon) },
           { r: "Inic", v: fmt(modNum(dex_score)) },
         ].map(({ r, v }) => (

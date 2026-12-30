@@ -112,7 +112,7 @@ export default function PreviewPage() {
   const [checkDemo, setCheckDemo] = useState<import('@/lib/api').CheckResolvido | null>(null);
   const [scoresMock, setScoresMock] = useState<Record<string, number>>({
     str_score: 16, dex_score: 14, con_score: 13,
-    int_score: 10, wis_score: 12, cha_score: 20,   // CAR no teto: testa o disabled
+    int_score: 10, wis_score: 12, cha_score: 20,   // CHA no teto: testa o disabled
   });
   // Verificação do launcher BG1 sem precisar de sessão in-game.
   const [painelPreview, setPainelPreview] = useState<string | null>("cronica");
@@ -158,7 +158,7 @@ export default function PreviewPage() {
     const bonus = 5;
     const total = natural + bonus;
     setTimeout(() => setCheckOverlayDemo({
-      pericia: "Stealth", d20: natural, bonus, detalhe: "DES +3, prof +2", total,
+      pericia: "Stealth", d20: natural, bonus, detalhe: "DEX +3, prof +2", total,
       critico: natural === 20, falha_critica: natural === 1, cd: 14,
       sucesso: total >= 14, margem: total - 14,
     }), 900);
@@ -173,8 +173,8 @@ export default function PreviewPage() {
           <button onClick={() => setFichaV2(false)} className="absolute right-2 top-1 text-xs text-vox-text-muted">✕</button>
           <FichaViva
             personagem={{
-              player_name: "Vex Cinzarrubra", player_race: "Tiefling", player_class: "Bruxo",
-              player_subclass: "O Grande Antigo", player_level: 3, player_hp: 17, player_hp_max: 24,
+              player_name: "Vex Cinzarrubra", player_race: "Tiefling", player_class: "Warlock",
+              player_subclass: "The Great Old One", player_level: 3, player_hp: 17, player_hp_max: 24,
               player_gender: "feminino", player_age: 27,
               player_appearance_en: "scar across left eye, long white braided hair, dark red skin, small curved horns, hooded black cloak",
               str_score: 8, dex_score: 14, con_score: 13, int_score: 12, wis_score: 10, cha_score: 17,
@@ -182,7 +182,7 @@ export default function PreviewPage() {
             }}
             spellSlots={{ 1: { max: 2, current: 1 }, 2: { max: 2, current: 2 } }}
             xp={1450}
-            conditions={["Envenenado"]}
+            conditions={["Poisoned"]}
           />
         </div>
       )}
@@ -339,21 +339,21 @@ export default function PreviewPage() {
                 (CHECK-SEM-DC-1, 01/08). Preview sem os campos novos deixa de
                 exercitar justamente o que mudou. */}
             <button onClick={() => setCheckDemo({
-              pericia: 'Insight', d20: 14, bonus: 5, detalhe: 'SAB +2, proficiência +3',
+              pericia: 'Insight', d20: 14, bonus: 5, detalhe: 'WIS +2, proficiência +3',
               total: 19, critico: false, falha_critica: false,
               cd: 15, sucesso: true, margem: 4 })}
               className="rounded border border-vox-accent-primary/50 px-3 py-1 text-xs text-vox-accent-glow">
               ✦ demo check
             </button>
             <button onClick={() => setCheckDemo({
-              pericia: 'Stealth', d20: 4, bonus: 3, detalhe: 'DES +3',
+              pericia: 'Stealth', d20: 4, bonus: 3, detalhe: 'DEX +3',
               total: 7, critico: false, falha_critica: false,
               cd: 15, sucesso: false, margem: -8 })}
               className="rounded border border-red-800/50 px-3 py-1 text-xs text-red-300">
               ✦ demo falha
             </button>
             <button onClick={() => setCheckDemo({
-              pericia: 'Perception', d20: 20, bonus: 4, detalhe: 'SAB +2, proficiência +2',
+              pericia: 'Perception', d20: 20, bonus: 4, detalhe: 'WIS +2, proficiência +2',
               total: 24, critico: true, falha_critica: false,
               cd: 20, sucesso: true, margem: 4 })}
               className="rounded border border-vox-gold/50 px-3 py-1 text-xs text-vox-gold">
@@ -389,7 +389,7 @@ export default function PreviewPage() {
               />
 
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                {["FOR 14", "DES 16", "CON 12", "INT 10", "SAB 13", "CAR 8"].map((s) => (
+                {["STR 14", "DEX 16", "CON 12", "INT 10", "WIS 13", "CHA 8"].map((s) => (
                   <Card key={s} variant="subtle" padding="sm" rounded="md" elevation="none">
                     <div className="font-display text-[10px] uppercase tracking-wider text-vox-text-muted">
                       {s.split(" ")[0]}
@@ -406,7 +406,7 @@ export default function PreviewPage() {
                   Condições ativas
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  <Chip tone="red">⚠ Envenenado</Chip>
+                  <Chip tone="red">⚠ Poisoned</Chip>
                   <Chip tone="amber">Inspirado</Chip>
                 </div>
               </div>

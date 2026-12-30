@@ -30,9 +30,9 @@ function formatarData(timestamp: number): string {
 
 // Emoji por classe — substitui o avatar-de-letra (Palco v2). Chave sem acento.
 const CLASSE_EMOJI: Record<string, string> = {
-  guerreiro: "⚔️", barbaro: "🪓", mago: "🔮", feiticeiro: "🔥", bruxo: "👁️",
-  clerigo: "✨", druida: "🍃", ladino: "🗡️", bardo: "🎵", paladino: "🛡️",
-  patrulheiro: "🏹", ranger: "🏹", monge: "👊",
+  fighter: "⚔️", barbarian: "🪓", wizard: "🔮", sorcerer: "🔥", warlock: "👁️",
+  cleric: "✨", druid: "🍃", rogue: "🗡️", bard: "🎵", paladin: "🛡️",
+  patrulheiro: "🏹", ranger: "🏹", monk: "👊",
 };
 function classeEmoji(classe: string): string {
   const k = (classe ?? "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

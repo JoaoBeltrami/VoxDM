@@ -10,7 +10,7 @@ Armadilha: save antigo e fala do jogador ainda chegam em português — passe po
 
 Exemplo:
     canonizar_pericia("Furtividade")   # → "Stealth"
-    ATRIBUTO_DA_PERICIA["Stealth"]     # → "des"
+    ATRIBUTO_DA_PERICIA["Stealth"]     # → "dex"
 """
 
 import unicodedata
@@ -19,12 +19,12 @@ from typing import Final
 
 #: Perícia (EN) → atributo abreviado. As 18 do SRD 5.1.
 ATRIBUTO_DA_PERICIA: Final[dict[str, str]] = {
-    "Acrobatics": "des", "Animal Handling": "sab", "Arcana": "int",
-    "Athletics": "for", "Deception": "car", "History": "int",
-    "Insight": "sab", "Intimidation": "car", "Investigation": "int",
-    "Medicine": "sab", "Nature": "int", "Perception": "sab",
-    "Performance": "car", "Persuasion": "car", "Religion": "int",
-    "Sleight of Hand": "des", "Stealth": "des", "Survival": "sab",
+    "Acrobatics": "dex", "Animal Handling": "wis", "Arcana": "int",
+    "Athletics": "str", "Deception": "cha", "History": "int",
+    "Insight": "wis", "Intimidation": "cha", "Investigation": "int",
+    "Medicine": "wis", "Nature": "int", "Perception": "wis",
+    "Performance": "cha", "Persuasion": "cha", "Religion": "int",
+    "Sleight of Hand": "dex", "Stealth": "dex", "Survival": "wis",
 }
 
 #: O que a mesa brasileira fala. O primeiro é o nome que a UI usava até 30/12/2026.

@@ -392,7 +392,7 @@ async def test_listar_por_owner_retorna_personagem(store: CharacterStore) -> Non
     result = await store.listar_por_owner("jogador@voxdm.test")
     assert len(result) == 1
     assert result[0]["player_name"] == "Arindal"
-    assert result[0]["player_class"] == "Mago"
+    assert result[0]["player_class"] == "Wizard"
     assert result[0]["player_level"] == 5
     assert result[0]["hp_atual"] == 28
     assert result[0]["hp_max"] == 40

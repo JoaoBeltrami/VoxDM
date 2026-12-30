@@ -43,7 +43,7 @@ def test_a_arma_inicial_ja_vem_EQUIPADA():
     em pegadinha — e o caminho "ataco o goblin" (sem nomear a arma) depende
     justamente da arma equipada pra usar o atributo certo."""
     assert _wm("Ranger").character.arma_equipada() == "longbow"
-    assert _wm("Ladino").character.arma_equipada() == "dagger"
+    assert _wm("Rogue").character.arma_equipada() == "dagger"
 
 
 def test_o_ranger_ataca_por_destreza_de_saida():
@@ -53,12 +53,12 @@ def test_o_ranger_ataca_por_destreza_de_saida():
     wm = _wm("Ranger")
     wm.character.dex_score = 16
     wm.character.str_score = 10
-    assert atributo_do_ataque(wm, wm.character.arma_equipada()) == ("DES", 5)
+    assert atributo_do_ataque(wm, wm.character.arma_equipada()) == ("DEX", 5)
 
 
 def test_classe_sem_acento_tambem_recebe():
     """`slots_padrao("clerigo")` já mordeu por isso — passa pelo normalizador."""
-    assert _wm("clerigo").player_inventory == _wm("Clérigo").player_inventory
+    assert _wm("clerigo").player_inventory == _wm("Cleric").player_inventory
 
 
 def test_guerreiro_nasce_vazio_e_isso_e_CORRETO():
@@ -67,7 +67,7 @@ def test_guerreiro_nasce_vazio_e_isso_e_CORRETO():
     O teste existe pra que ninguém "conserte" isso inventando itens: é débito
     declarado, e o conserto é a UI de escolha na criação.
     """
-    assert EQUIPAMENTO_INICIAL["Guerreiro"] == []
+    assert EQUIPAMENTO_INICIAL["Fighter"] == []
 
 
 def test_inventario_do_cliente_tem_precedencia():

@@ -50,14 +50,14 @@ _RE_PARENTESES = re.compile(r"\(([^()]*)\)")
 # gate em SAVE_MAP do frontend: "força"/"destreza" sozinhos aparecem demais na
 # narração comum sem ser pedido de rolagem).
 _NOME_SALVAGUARDA: dict[str, str] = {
-    "forca": "Força", "destreza": "Destreza", "constituicao": "Constituição",
-    "inteligencia": "Inteligência", "sabedoria": "Sabedoria", "carisma": "Carisma",
-    "strength": "Força", "dexterity": "Destreza", "constitution": "Constituição",
-    "intelligence": "Inteligência", "wisdom": "Sabedoria", "charisma": "Carisma",
+    "forca": "Strength", "destreza": "Dexterity", "constituicao": "Constitution",
+    "inteligencia": "Intelligence", "sabedoria": "Wisdom", "carisma": "Charisma",
+    "strength": "Strength", "dexterity": "Dexterity", "constitution": "Constitution",
+    "intelligence": "Intelligence", "wisdom": "Wisdom", "charisma": "Charisma",
     # "FOR" fica fora: é verbo comum em português. Ver `_RE_SAVE_DE_FOR`.
-    "str": "Força", "des": "Destreza", "dex": "Destreza", "con": "Constituição",
-    "int": "Inteligência", "sab": "Sabedoria", "wis": "Sabedoria",
-    "car": "Carisma", "cha": "Carisma",
+    "str": "Strength", "des": "Dexterity", "dex": "Dexterity", "con": "Constitution",
+    "int": "Intelligence", "sab": "Wisdom", "wis": "Wisdom",
+    "car": "Charisma", "cha": "Charisma",
 }
 
 # "save de FOR": aqui a sigla vem colada no pedido e não se confunde com o verbo.
@@ -109,7 +109,7 @@ def eh_teste_pericia(ultima_fala_mestre: str) -> str | None:
             if re.search(rf"\b{forma}\b", norm):
                 return nome
         if _RE_SAVE_DE_FOR.search(norm):
-            return "Força"
+            return "Strength"
     # O prompt manda nomear a perícia entre parênteses no fim: é o sinal mais
     # forte, e ganha de "uma velha história" solta no meio da narração.
     for trecho in reversed(_RE_PARENTESES.findall(norm)):

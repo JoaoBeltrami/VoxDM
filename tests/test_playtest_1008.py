@@ -95,13 +95,13 @@ def test_arco_ataca_por_destreza():
     wm = _ranger()
     idx, _ = identificar_arma("ataco o bandido com meu arco longo")
     assert idx == "longbow"
-    assert atributo_do_ataque(wm, idx) == ("DES", 5)   # +3 DES, +2 prof
+    assert atributo_do_ataque(wm, idx) == ("DEX", 5)   # +3 DES, +2 prof
 
 
 def test_arma_pesada_ataca_por_forca():
     wm = _ranger()
     idx, _ = identificar_arma("ergo a espada grande e ataco")
-    assert atributo_do_ataque(wm, idx) == ("FOR", 2)   # +0 FOR, +2 prof
+    assert atributo_do_ataque(wm, idx) == ("STR", 2)   # +0 FOR, +2 prof
 
 
 def test_finesse_escolhe_o_MELHOR_nao_a_destreza():
@@ -109,9 +109,9 @@ def test_finesse_escolhe_o_MELHOR_nao_a_destreza():
     punia o arqueiro. A rapieira é o caso canônico."""
     wm = _ranger()
     idx, _ = identificar_arma("saco a rapieira")
-    assert atributo_do_ataque(wm, idx) == ("DES", 5)
+    assert atributo_do_ataque(wm, idx) == ("DEX", 5)
     wm.character.str_score = 18   # +4, agora a Força é melhor
-    assert atributo_do_ataque(wm, idx) == ("FOR", 6)
+    assert atributo_do_ataque(wm, idx) == ("STR", 6)
 
 
 def test_o_dado_de_dano_vem_da_arma():
@@ -131,14 +131,14 @@ def test_sem_arma_reconhecida_volta_ao_comportamento_antigo():
     wm = _ranger()
     wm.character.cha_score = 20   # +5
     assert identificar_arma("eu ataco o guarda") == ("", "")
-    assert atributo_do_ataque(wm, "") == ("CAR", 7)
+    assert atributo_do_ataque(wm, "") == ("CHA", 7)
 
 
 def test_a_arma_pode_vir_do_inventario():
     wm = _ranger()
     idx, _ = identificar_arma("ataco o guarda", ["Arco longo", "Corda de cânhamo"])
     assert idx == "longbow"
-    assert atributo_do_ataque(wm, idx)[0] == "DES"
+    assert atributo_do_ataque(wm, idx)[0] == "DEX"
 
 
 # ══ MORTE-SEM-DESFECHO-1 ═════════════════════════════════════════════════════

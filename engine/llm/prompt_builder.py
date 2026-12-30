@@ -1118,10 +1118,10 @@ def montar_mensagens(
     wm_texto = contexto.working_memory.para_texto(incluir_dialogo=False)
     player_subclass = getattr(contexto.working_memory, "player_subclass", "")
     if player_subclass:
-        # Insere "Subclasse: X" logo após a linha "Personagem: ..." no para_texto()
+        # Insere "Subclass: X" logo após a linha "Personagem: ..." no para_texto()
         wm_texto = wm_texto.replace(
             "\nLocal:",
-            f"\nSubclasse: {player_subclass}\nLocal:",
+            f"\nSubclass: {player_subclass}\nLocal:",
             1,
         )
     secoes.append(wm_texto)

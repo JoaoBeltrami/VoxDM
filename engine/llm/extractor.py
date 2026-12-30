@@ -27,6 +27,7 @@ from typing import Any
 import structlog
 
 from config import settings
+from engine.chargen import formas_em_portugues
 from engine.llm.tasks import TaskType
 
 log = structlog.get_logger()
@@ -649,6 +650,9 @@ def _espelhos_do_jogador(wm: Any) -> set[str]:
         canon = _canonico(str(getattr(wm, attr, "") or ""))
         if canon:
             espelhos.add(canon)
+    # A ficha guarda "Monk" e o Mestre narra "o monge": o eco vem em português.
+    ficha = (getattr(wm, "player_class", ""), getattr(wm, "player_race", ""))
+    espelhos |= {_canonico(f) for termo in ficha for f in formas_em_portugues(termo)}
     return espelhos
 
 

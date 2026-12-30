@@ -14,9 +14,9 @@ Armadilha: escolha por CATEGORIA ("uma arma marcial") não resolve sozinha — e
     não entram no equipamento fixo.
 
 Exemplo:
-    perguntas_de("Guerreiro")[0].texto
+    perguntas_de("Fighter")[0].texto
     # → 'Cota de malha, ou Armadura de couro, Arco longo, Flecha ×20?'
-    resolver("Guerreiro", [0, 1, 1, 0])
+    resolver("Fighter", [0, 1, 1, 0])
     # → (["Cota de malha", "Machadinha", "Machadinha", "Mochila de masmorra"], [...])
 """
 

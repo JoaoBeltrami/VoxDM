@@ -15,7 +15,7 @@ Armadilha: truque e magia de slot escalam por coisas DIFERENTES — truque pelo
 
 Exemplo:
     r = resolver_ataque_de_magia(wm, "Sacred Flame", "goblin-1", d20=17)
-    r["contexto"]   # → "ENGINE: Sacred Flame acerta o Goblin — 7 de dano radiante."
+    r["contexto"]   # → "ENGINE: Sacred Flame acerta o Goblin — 7 de dano radiant."
 """
 
 from __future__ import annotations
@@ -33,16 +33,6 @@ from engine.magic.spell_mechanics import MECANICA_MAGIA, POR_NOME_EN
 # Nível de personagem em que cada degrau de truque entra (SRD 5.1): o dano de
 # truque escala em 5/11/17. As chaves da tabela são exatamente esses degraus.
 _DEGRAUS_TRUQUE: tuple[int, ...] = (1, 5, 11, 17)
-
-# A tabela vem do SRD em inglês; a linha vai pro Mestre, que narra em PT-BR.
-# Sem isto o prompt recebia "3 de dano fire" — inglês no meio da narração.
-_TIPO_DANO_PT: dict[str, str] = {
-    "acid": "ácido", "bludgeoning": "concussão", "cold": "frio",
-    "fire": "fogo", "force": "energia", "lightning": "elétrico",
-    "necrotic": "necrótico", "piercing": "perfurante", "poison": "veneno",
-    "psychic": "psíquico", "radiant": "radiante", "slashing": "cortante",
-    "thunder": "trovejante",
-}
 
 
 def _normalizar(texto: str) -> str:
@@ -130,8 +120,7 @@ def resolver_ataque_de_magia(
     nome_alvo = str(alvo.get("nome") or alvo_id)
     dano = 0
     estado = str(alvo.get("estado", ""))
-    tipo_bruto = str((mecanica.get("dano") or {}).get("tipo") or "").lower()
-    tipo_dano = _TIPO_DANO_PT.get(tipo_bruto, tipo_bruto)
+    tipo_dano = str((mecanica.get("dano") or {}).get("tipo") or "").lower()
 
     if r.acertou:
         dado = _dado_de_dano(
@@ -209,8 +198,7 @@ def bloco_mecanico_local(nome_pt: str, wm: Any = None) -> dict[str, Any] | None:
     dados: dict[str, Any] = {
         "nome": canonizar_magia(nome_pt),
         "nivel": int(mecanica.get("nivel", 0) or 0),
-        "escola": _ESCOLA_PT.get(str(mecanica.get("escola") or "").lower(),
-                                 str(mecanica.get("escola") or "")),
+        "escola": str(mecanica.get("escola") or "").capitalize(),
         "alcance": _traduzir_medida(str(mecanica.get("alcance") or "")),
         "duracao": _traduzir_medida(str(mecanica.get("duracao") or "")),
         "area": str(mecanica.get("area") or ""),
@@ -223,33 +211,17 @@ def bloco_mecanico_local(nome_pt: str, wm: Any = None) -> dict[str, Any] | None:
         # é da engine, e mostrá-la inteira no prompt seria a tabela de volta.
         chave = str(dados["nivel"] or min(por, key=lambda k: int(k)))
         formula = por.get(chave) or next(iter(por.values()))
-        _t = str(dano.get("tipo") or "")
-        dados["dano"] = f"{formula} {_TIPO_DANO_PT.get(_t.lower(), _t)}".strip()
+        _t = str(dano.get("tipo") or "").lower()
+        dados["dano"] = f"{formula} {_t}".strip()
 
     atributo = str(mecanica.get("save_atributo") or "")
     if atributo:
-        rotulo = _ATRIBUTO_SAVE_PT.get(atributo, atributo)
         if wm is not None:
             from engine.magic.salvaguarda import cd_de_magia
-            dados["cd_save"] = f"{rotulo} CD {cd_de_magia(wm)}"
+            dados["cd_save"] = f"{atributo} DC {cd_de_magia(wm)}"
         else:
-            dados["cd_save"] = rotulo
+            dados["cd_save"] = atributo
     return dados
-
-
-# Códigos do SRD → o rótulo que o Mestre lê em PT-BR.
-_ATRIBUTO_SAVE_PT: dict[str, str] = {
-    "STR": "FOR", "DEX": "DES", "CON": "CON",
-    "INT": "INT", "WIS": "SAB", "CHA": "CAR",
-}
-
-
-_ESCOLA_PT: dict[str, str] = {
-    "abjuration": "Abjuração", "conjuration": "Conjuração",
-    "divination": "Adivinhação", "enchantment": "Encantamento",
-    "evocation": "Evocação", "illusion": "Ilusão",
-    "necromancy": "Necromancia", "transmutation": "Transmutação",
-}
 
 # O SRD escreve alcance e duração em prosa curta e repetitiva ("150 feet",
 # "Instantaneous", "Up to 1 hour"). Substituição por termo, não tradução de

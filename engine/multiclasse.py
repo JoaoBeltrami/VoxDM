@@ -26,57 +26,49 @@ Exemplo:
 from typing import Any
 
 from config import settings
+from engine.chargen import normalizar_classe
 
 # Pré-requisito de atributo por classe (SRD 5.1, tabela de Multiclasse).
 # Lista de listas = OU dentro da lista interna, E entre as externas.
 # Guerreiro é ["str_score", "dex_score"] → FOR **ou** DES 13.
 # Paladino é [["str_score"], ["cha_score"]] → FOR 13 **e** CAR 13.
 _PRE_REQUISITOS: dict[str, list[list[str]]] = {
-    "barbaro":    [["str_score"]],
-    "bardo":      [["cha_score"]],
-    "clerigo":    [["wis_score"]],
-    "druida":     [["wis_score"]],
-    "feiticeiro": [["cha_score"]],
-    "guerreiro":  [["str_score", "dex_score"]],
-    "ladino":     [["dex_score"]],
-    "mago":       [["int_score"]],
-    "monge":      [["dex_score"], ["wis_score"]],
-    "paladino":   [["str_score"], ["cha_score"]],
+    "barbarian":    [["str_score"]],
+    "bard":      [["cha_score"]],
+    "cleric":    [["wis_score"]],
+    "druid":     [["wis_score"]],
+    "sorcerer": [["cha_score"]],
+    "fighter":  [["str_score", "dex_score"]],
+    "rogue":     [["dex_score"]],
+    "wizard":       [["int_score"]],
+    "monk":      [["dex_score"], ["wis_score"]],
+    "paladin":   [["str_score"], ["cha_score"]],
     "ranger":     [["dex_score"], ["wis_score"]],
-    "bruxo":      [["cha_score"]],
+    "warlock":      [["cha_score"]],
 }
 
 _MINIMO = 13
 
 _NOME_ATRIBUTO: dict[str, str] = {
-    "str_score": "Força", "dex_score": "Destreza", "con_score": "Constituição",
-    "int_score": "Inteligência", "wis_score": "Sabedoria", "cha_score": "Carisma",
+    "str_score": "Strength", "dex_score": "Dexterity", "con_score": "Constitution",
+    "int_score": "Intelligence", "wis_score": "Wisdom", "cha_score": "Charisma",
 }
 
 # Dado de vida por classe — o que o personagem ganha ao pegar o 1º nível nela.
 _HIT_DIE: dict[str, int] = {
-    "barbaro": 12, "guerreiro": 10, "paladino": 10, "ranger": 10,
-    "bardo": 8, "clerigo": 8, "druida": 8, "ladino": 8, "monge": 8, "bruxo": 8,
-    "feiticeiro": 6, "mago": 6,
+    "barbarian": 12, "fighter": 10, "paladin": 10, "ranger": 10,
+    "bard": 8, "cleric": 8, "druid": 8, "rogue": 8, "monk": 8, "warlock": 8,
+    "sorcerer": 6, "wizard": 6,
 }
 
 # Nome canônico exibido, a partir da chave normalizada.
-_EXIBICAO: dict[str, str] = {
-    "barbaro": "Bárbaro", "bardo": "Bardo", "clerigo": "Clérigo",
-    "druida": "Druida", "feiticeiro": "Feiticeiro", "guerreiro": "Guerreiro",
-    "ladino": "Ladino", "mago": "Mago", "monge": "Monge",
-    "paladino": "Paladino", "ranger": "Ranger", "bruxo": "Bruxo",
-}
+_EXIBICAO: dict[str, str] = {chave: chave.capitalize() for chave in _HIT_DIE}
 
 
 def _normalizar(classe: str) -> str:
-    """Chave sem acento e em minúsculas — o jogador digita/fala de tudo."""
-    txt = (classe or "").strip().lower()
-    for de, para in (("á", "a"), ("â", "a"), ("ã", "a"), ("é", "e"), ("ê", "e"),
-                     ("í", "i"), ("ó", "o"), ("ô", "o"), ("õ", "o"), ("ú", "u"),
-                     ("ç", "c")):
-        txt = txt.replace(de, para)
-    return txt
+    """Chave da classe ("wizard") — o jogador digita/fala de tudo, em PT ou EN."""
+    limpo = (classe or "").strip()
+    return (normalizar_classe(limpo) or limpo).lower()
 
 
 def classes_srd() -> list[str]:

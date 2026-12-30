@@ -68,23 +68,23 @@ type Dado = typeof DADOS_DND[number];
 const MAX_ITENS = 20;
 
 const CONDICOES_DND = [
-  "Amedrontado", "Agarrado", "Atordoado", "Cego",
-  "Envenenado", "Exausto", "Incapacitado", "Invisível",
-  "Paralisado", "Petrificado", "Prone", "Surdo",
+  "Frightened", "Grappled", "Stunned", "Blinded",
+  "Poisoned", "Exhaustion", "Incapacitated", "Invisible",
+  "Paralyzed", "Petrified", "Prone", "Deafened",
 ];
 
 const SCORES_DISPLAY = [
-  { key: "str_score" as const, abrev: "FOR" },
-  { key: "dex_score" as const, abrev: "DES" },
+  { key: "str_score" as const, abrev: "STR" },
+  { key: "dex_score" as const, abrev: "DEX" },
   { key: "con_score" as const, abrev: "CON" },
   { key: "int_score" as const, abrev: "INT" },
-  { key: "wis_score" as const, abrev: "SAB" },
-  { key: "cha_score" as const, abrev: "CAR" },
+  { key: "wis_score" as const, abrev: "WIS" },
+  { key: "cha_score" as const, abrev: "CHA" },
 ];
 
 const SCORE_KEY_TO_SAVE: Record<string, string> = {
-  str_score: "FOR", dex_score: "DES", con_score: "CON",
-  int_score: "INT", wis_score: "SAB", cha_score: "CAR",
+  str_score: "STR", dex_score: "DEX", con_score: "CON",
+  int_score: "INT", wis_score: "WIS", cha_score: "CHA",
 };
 
 const TRUST_LABEL: Record<number, string> = { 0: "Neutro", 1: "Amigável", 2: "Confiante", 3: "Aliado" };
@@ -105,15 +105,15 @@ const SLOTS_MEIO_CONJURADOR: number[][] = [
 const SLOTS_BRUXO: [number, number][] = [
   [1,1],[1,2],[2,2],[2,2],[3,2],[3,2],[4,2],[4,2],[5,2],[5,2],
 ];
-const CONJURADORES_PLENOS = new Set(["Bardo","Clérigo","Druida","Feiticeiro","Mago"]);
-const MEIO_CONJURADORES  = new Set(["Paladino","Ranger"]);
+const CONJURADORES_PLENOS = new Set(["Bard","Cleric","Druid","Sorcerer","Wizard"]);
+const MEIO_CONJURADORES  = new Set(["Paladin","Ranger"]);
 
 // Valor vem da engine em português; é chave, não texto de tela.
 const RESTAURA_EM: Record<string, string> = { curto: "short rest", longo: "long rest", turno: "todo turno" };
 
 function getSlotsPadrao(classe: string, nivel: number): Record<number, SpellSlot> {
   const idx = Math.max(0, Math.min(9, nivel - 1));
-  if (classe === "Bruxo") {
+  if (classe === "Warlock") {
     const [slotNivel, qtd] = SLOTS_BRUXO[idx];
     return { [slotNivel]: { current: qtd, max: qtd } };
   }
@@ -130,7 +130,7 @@ function getSlotsPadrao(classe: string, nivel: number): Record<number, SpellSlot
 }
 
 function ehConjurador(classe: string): boolean {
-  return CONJURADORES_PLENOS.has(classe) || MEIO_CONJURADORES.has(classe) || classe === "Bruxo";
+  return CONJURADORES_PLENOS.has(classe) || MEIO_CONJURADORES.has(classe) || classe === "Warlock";
 }
 
 // ── XP thresholds (SRD 5e) ───────────────────────────────────────────────────
@@ -352,9 +352,9 @@ export function CharacterSheet({
   // ── Hit Dice ──────────────────────────────────────────────────────────────
   const hitDiceType = (() => {
     const HD: Record<string, number> = {
-      "Bárbaro": 12, "Guerreiro": 10, "Paladino": 10, "Ranger": 10,
-      "Bardo": 8, "Clérigo": 8, "Druida": 8, "Monge": 8, "Ladino": 8, "Bruxo": 8,
-      "Feiticeiro": 6, "Mago": 6,
+      "Barbarian": 12, "Fighter": 10, "Paladin": 10, "Ranger": 10,
+      "Bard": 8, "Cleric": 8, "Druid": 8, "Monk": 8, "Rogue": 8, "Warlock": 8,
+      "Sorcerer": 6, "Wizard": 6,
     };
     return HD[player_class ?? ""] ?? 8;
   })();
@@ -378,7 +378,7 @@ export function CharacterSheet({
   // ── Descanso ──────────────────────────────────────────────────────────────
   const descansoCurto = () => {
     // Bruxo recupera todos os spell slots no descanso curto
-    if (player_class === "Bruxo") {
+    if (player_class === "Warlock") {
       const novosSlots: Record<number, SpellSlot> = {};
       for (const [k, v] of Object.entries(spellSlots)) {
         novosSlots[Number(k)] = { ...v, current: v.max };
@@ -404,8 +404,8 @@ export function CharacterSheet({
     // Death saves: reset
     setDeathSaves({ successes: 0, failures: 0, stable: false });
     onSyncDeathSaves?.({ successes: 0, failures: 0, stable: false });
-    // Condições: limpar "Exausto" (simplificado)
-    const semExausto = condicoes.filter(c => c !== "Exausto");
+    // Condições: limpar "Exhaustion" (simplificado)
+    const semExausto = condicoes.filter(c => c !== "Exhaustion");
     if (semExausto.length !== condicoes.length) { setCondicoes(semExausto); onSyncConditions?.(semExausto); }
   };
 
@@ -753,7 +753,7 @@ export function CharacterSheet({
               </button>
               <button onClick={descansoCurto}
                 className="flex-1 rounded border border-vox-border-soft bg-vox-bg-elevated py-1 text-xs text-vox-text-secondary transition hover:border-amber-500 hover:text-amber-300"
-                title="Short Rest — recupera slots do Bruxo"
+                title="Short Rest — recupera slots do Warlock"
               >
                 Short Rest
               </button>
@@ -1003,8 +1003,8 @@ export function CharacterSheet({
                   })}
                 </div>
                 <div className="flex items-center gap-3 text-xs text-vox-text-muted">
-                  <span>CA {10 + fmodNum(dex_score)}</span>
-                  <span>Proef +{profBon}</span>
+                  <span>AC {10 + fmodNum(dex_score)}</span>
+                  <span>Prof +{profBon}</span>
                 </div>
                 {skill_profs.length > 0 && (
                   <div>

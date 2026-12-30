@@ -301,7 +301,7 @@ def test_combat_md_tem_conteudo_minimo():
 
 def test_combat_md_menciona_lente_de_classe():
     conteudo = _COMBAT_PATH.read_text(encoding="utf-8")
-    assert "guerreiro" in conteudo.lower() or "ladino" in conteudo.lower()
+    assert "fighter" in conteudo.lower() and "rogue" in conteudo.lower()
 
 
 def test_combat_md_menciona_critico():
@@ -486,7 +486,7 @@ def test_saves_md_tem_conteudo_minimo():
 
 def test_saves_md_cobre_seis_atributos():
     conteudo = _SAVES_PATH.read_text(encoding="utf-8").lower()
-    for atrib in ["força", "destreza", "constituição", "inteligência", "sabedoria", "carisma"]:
+    for atrib in ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]:
         assert atrib in conteudo, f"saves.md não menciona '{atrib}'"
 
 

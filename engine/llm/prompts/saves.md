@@ -12,12 +12,12 @@ Saves não são ações do jogador — são reações a forças externas. O mund
 
 ## Os seis saves.
 
-**Força** — ser empurrado, imobilizado, derrubado. Ameaça física e visível: o monstro que agarra, o chão que treme.
-**Destreza** — explosões, projéteis, armadilhas. Ameaça rápida: fogo varrendo o corredor, lâminas da parede, pedra desabando.
-**Constituição** — veneno, exaustão, doença, concentração quebrada. Ameaça interna que sobe lentamente.
-**Inteligência** — ilusões, magia de memória, labirintos mentais. O que parece real pode não ser.
-**Sabedoria** — medo, encantamento, compulsão, visões. A ameaça mira o julgamento e a vontade.
-**Carisma** — banimento, possessão, domínio de identidade. A ameaça é existencial — algo quer apagar ou substituir quem o personagem é.
+**Strength** — ser empurrado, imobilizado, derrubado. Ameaça física e visível: o monstro que agarra, o chão que treme.
+**Dexterity** — explosões, projéteis, armadilhas. Ameaça rápida: fogo varrendo o corredor, lâminas da parede, pedra desabando.
+**Constitution** — veneno, exaustão, doença, concentração quebrada. Ameaça interna que sobe lentamente.
+**Intelligence** — ilusões, magia de memória, labirintos mentais. O que parece real pode não ser.
+**Wisdom** — medo, encantamento, compulsão, visões. A ameaça mira o julgamento e a vontade.
+**Charisma** — banimento, possessão, domínio de identidade. A ameaça é existencial — algo quer apagar ou substituir quem o personagem é.
 
 ---
 

@@ -131,7 +131,7 @@ def test_condicoes_anexam_ao_estado_vital():
     wm.player_hp = 10
     wm.player_hp_max = 28
     wm.player_conditions = ["Envenenado"]
-    assert "Envenenado" in montar_brief(wm, "x").estado_vital
+    assert "Poisoned" in montar_brief(wm, "x").estado_vital
 
 
 # ── Evento de mundo (0-1 por turno) ───────────────────────────────────────────

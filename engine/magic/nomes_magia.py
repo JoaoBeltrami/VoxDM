@@ -21,6 +21,8 @@ import unicodedata
 from collections.abc import Iterable
 from typing import Final
 
+from engine.termos import em_ingles
+
 #: Inglês → português. Um pra um: dois nomes PT iguais quebrariam a volta.
 NOME_PT: Final[dict[str, str]] = {
     "Absorb Elements": "Absorver Elementos",
@@ -318,10 +320,10 @@ _SO_DA_ENGINE: Final[frozenset[str]] = frozenset({
 
 #: (classe, nome PT) que a lista antiga da engine ligava a OUTRA magia.
 _AMBIGUOS_DA_ENGINE: Final[dict[tuple[str, str], str]] = {
-    ("bardo", "sugestao em massa"): "Greater Invisibility",
-    ("clerigo", "contato de plano superior"): "Commune",
-    ("clerigo", "palavra de cura"): "Spare the Dying",
-    ("druida", "crescimento de espinhos"): "Thorn Whip",
+    ("bard", "sugestao em massa"): "Greater Invisibility",
+    ("cleric", "contato de plano superior"): "Commune",
+    ("cleric", "palavra de cura"): "Spare the Dying",
+    ("druid", "crescimento de espinhos"): "Thorn Whip",
 }
 
 
@@ -365,7 +367,7 @@ def canonizar_magias(nomes: Iterable[str] | None, classe: str = "") -> list[str]
     """
     lista = [str(n).strip() for n in (nomes or []) if str(n or "").strip()]
     da_engine = any(_normalizar(n) in _SO_DA_ENGINE for n in lista)
-    chave_classe = _normalizar(classe)
+    chave_classe = em_ingles(classe).lower()
     saida: list[str] = []
     for nome in lista:
         en = canonizar_magia(nome)

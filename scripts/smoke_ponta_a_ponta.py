@@ -178,7 +178,7 @@ async def rodar(manter: bool) -> Relatorio:
             afeto_antes = await _afeto_do_dono(driver, dono)
 
             r = await http.post("/session/start", json={
-                "player_name": "Smoke", "player_race": "Humano", "player_class": "Guerreiro",
+                "player_name": "Smoke", "player_race": "Humano", "player_class": "Fighter",
                 "location_id": "tharnvik", "location_nome": "Tharnvik",
             })
             rel.marcar("sessao_criada", r.status_code == 201, status=r.status_code)

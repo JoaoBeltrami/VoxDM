@@ -184,7 +184,7 @@ def test_atacar_sem_dizer_a_arma_usa_a_equipada():
     wm.character.str_score = 10
     wm.player_inventory = ["Arco longo"]
     wm.character.equipar_item("Arco longo")
-    assert atributo_do_ataque(wm, wm.character.arma_equipada()) == ("DES", 5)
+    assert atributo_do_ataque(wm, wm.character.arma_equipada()) == ("DEX", 5)
 
 
 def test_sem_nada_equipado_volta_ao_comportamento_antigo():

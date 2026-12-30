@@ -15,7 +15,7 @@ Exemplo:
     identificar_arma("ataco o bandido com meu arco longo")
     # → ("longbow", "arco longo")
     atributo_do_ataque(wm, "longbow")
-    # → ("DES", 5)   # Destreza, +5 no d20
+    # → ("DEX", 5)   # Destreza, +5 no d20
 """
 
 import re
@@ -26,7 +26,7 @@ from engine.combat.weapon_table import ARMAS
 
 # Ataque desarmado / arma improvisada: o SRD manda Força, e é o padrão certo
 # quando o jogador não nomeia nada. Não é fallback silencioso — é a regra.
-_PADRAO_SEM_ARMA = "FOR"
+_PADRAO_SEM_ARMA = "STR"
 
 
 def _normalizar(texto: str) -> str:
@@ -81,19 +81,19 @@ def atributo_do_ataque(wm: Any, arma_idx: str = "") -> tuple[str, int]:
     dados = ARMAS.get(arma_idx or "")
     if not dados:
         melhor = max(
-            ("FOR", c.mod_for), ("DES", c.mod_des), ("INT", c.mod_int),
-            ("SAB", c.mod_sab), ("CAR", c.mod_car), key=lambda p: p[1],
+            ("STR", c.mod_str), ("DEX", c.mod_dex), ("INT", c.mod_int),
+            ("WIS", c.mod_wis), ("CHA", c.mod_cha), key=lambda p: p[1],
         )
         return melhor[0], melhor[1] + prof
     regra = str(dados.get("atributo") or _PADRAO_SEM_ARMA)
-    if regra == "DES":
-        return "DES", int(c.mod_des) + prof
-    if regra == "FOR":
-        return "FOR", int(c.mod_for) + prof
-    # MELHOR = finesse: o jogador escolhe, e escolher o pior nunca é a intenção.
-    if int(c.mod_des) > int(c.mod_for):
-        return "DES", int(c.mod_des) + prof
-    return "FOR", int(c.mod_for) + prof
+    if regra == "DEX":
+        return "DEX", int(c.mod_dex) + prof
+    if regra == "STR":
+        return "STR", int(c.mod_str) + prof
+    # FINESSE: o jogador escolhe, e escolher o pior nunca é a intenção.
+    if int(c.mod_dex) > int(c.mod_str):
+        return "DEX", int(c.mod_dex) + prof
+    return "STR", int(c.mod_str) + prof
 
 
 def dado_de_dano(arma_idx: str, padrao: int = 6) -> int:

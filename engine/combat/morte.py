@@ -135,7 +135,7 @@ def linha_de_morte(fato: dict[str, Any], nome: str = "") -> str:
         rotulo = {"sucesso": "SUCESSO", "falha": "FALHA", "falha_dupla": "FALHA DUPLA (nat 1)"}[r]
         base = (
             f"ENGINE: death save de {quem} — "
-            f"{fato.get('d20')} vs CD {fato.get('cd')}: {rotulo}. "
+            f"{fato.get('d20')} vs DC {fato.get('cd')}: {rotulo}. "
             f"Sucessos {fato.get('sucessos')}/3, falhas {fato.get('falhas')}/3."
         )
         if fato.get("estado") == "morto":

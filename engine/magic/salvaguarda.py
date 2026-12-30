@@ -15,7 +15,7 @@ Armadilha: o inimigo soma o modificador do atributo QUANDO A FICHA O TRAZ, e
 
 Exemplo:
     r = resolver_resistencia(wm, "Fireball", "goblin-1")
-    r["contexto"]   # → "ENGINE: Goblin resiste a Fireball (CD 13) — metade..."
+    r["contexto"]   # → "ENGINE: Goblin resiste a Fireball (DC 13) — metade..."
 """
 
 from __future__ import annotations
@@ -23,35 +23,30 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from engine.chargen import normalizar_classe
 from engine.combat.enemy_turn import rolar_dado
 from engine.magic.nomes_magia import canonizar_magia
-from engine.magic.resolucao import _TIPO_DANO_PT, _dado_de_dano, mecanica_da_magia
+from engine.magic.resolucao import _dado_de_dano, mecanica_da_magia
 
 # Atributo de conjuração por classe (SRD 5.1). Não existia no repo — a CD de
 # magia depende dele, e derivar do "melhor modificador" (como `mod_ataque` faz)
-# seria errado aqui: um clérigo com CAR alto teria CD de Carisma.
+# seria errado aqui: um cleric com CHA alto teria DC de Charisma.
 _ATRIBUTO_CONJURACAO: dict[str, str] = {
-    "mago": "int", "artifice": "int", "artífice": "int",
-    "clerigo": "sab", "clérigo": "sab", "druida": "sab", "ranger": "sab",
-    "patrulheiro": "sab",
-    "bardo": "car", "feiticeiro": "car", "bruxo": "car", "paladino": "car",
+    "wizard": "int", "artificer": "int", "artífice": "int", "artifice": "int",
+    "cleric": "wis", "druid": "wis", "ranger": "wis",
+    "bard": "cha", "sorcerer": "cha", "warlock": "cha", "paladin": "cha",
 }
-_ATRIBUTO_PADRAO = "sab"
+_ATRIBUTO_PADRAO = "wis"
 
 # Metade do dano em sucesso, quando a magia diz "half" (SRD).
 _SUCESSO_METADE = "half"
 
-# A tabela de magias nomeia o atributo do save em inglês ("DEX", "WIS"); o
-# `StatsInimigo` guarda em PT-BR. Este é o único ponto onde os dois se encontram.
-_SAVE_PARA_ATRIBUTO: dict[str, str] = {
-    "STR": "for", "DEX": "des", "CON": "con",
-    "INT": "int", "WIS": "sab", "CHA": "car",
-}
-
 
 def atributo_de_conjuracao(classe: str) -> str:
-    """'sab' | 'int' | 'car' pela classe. Cai no padrão quando desconhecida."""
-    return _ATRIBUTO_CONJURACAO.get(str(classe or "").strip().lower(), _ATRIBUTO_PADRAO)
+    """'wis' | 'int' | 'cha' pela classe. Cai no padrão quando desconhecida."""
+    limpo = str(classe or "").strip()
+    chave = (normalizar_classe(limpo) or limpo).lower()
+    return _ATRIBUTO_CONJURACAO.get(chave, _ATRIBUTO_PADRAO)
 
 
 def cd_de_magia(wm: Any) -> int:
@@ -94,9 +89,7 @@ def resolver_resistencia(
     # dragoa CR 17 resistia como um goblin — a ficha melhor não valia nada.
     from engine.combat.stats import stats_inimigo
     _st = stats_inimigo(ficha=str(alvo.get("ficha", "")), nome=str(alvo.get("nome", "")))
-    _attr = _SAVE_PARA_ATRIBUTO.get(
-        str(mecanica.get("save_atributo") or "").upper(), ""
-    )
+    _attr = str(mecanica.get("save_atributo") or "")
     mod_alvo = _st.mod(_attr) if _attr else 0
     d20 = rng.randint(1, 20)
     resistiu = (d20 + mod_alvo) >= cd
@@ -130,9 +123,7 @@ def resolver_resistencia(
             f"e {cauda}. Narre o esquivo, não a rolagem."
         )
     else:
-        tipo = _TIPO_DANO_PT.get(
-            str((mecanica.get("dano") or {}).get("tipo") or "").lower(), ""
-        )
+        tipo = str((mecanica.get("dano") or {}).get("tipo") or "").lower()
         contexto = (
             f"ENGINE: {nome_alvo} FALHA o save de {atributo} contra "
             f"{magia} — {dano} de dano{(' ' + tipo) if tipo else ''}. "

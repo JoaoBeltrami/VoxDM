@@ -87,8 +87,8 @@ def _combate_com_berserker() -> CombatState:
 
 def test_prompt_de_combate_nao_injeta_mais_a_ficha():
     prompt = _combate_com_berserker().to_prompt()
-    assert "CA 13" not in prompt
-    assert "PV 67" not in prompt
+    assert "AC 13" not in prompt
+    assert "HP 67" not in prompt
     assert "1d12" not in prompt
 
 

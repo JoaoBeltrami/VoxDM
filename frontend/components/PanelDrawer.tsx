@@ -152,7 +152,7 @@ function CompanionFicha({
       {/* Stats gravados — CA / ataque / dano */}
       <div className="mt-2.5 grid grid-cols-3 gap-1.5">
         {[
-          { rotulo: "CA", valor: String(c.ca) },
+          { rotulo: "AC", valor: String(c.ca) },
           { rotulo: "ATQ", valor: c.atq },
           { rotulo: "DANO", valor: c.dano },
         ].map(({ rotulo, valor }) => (

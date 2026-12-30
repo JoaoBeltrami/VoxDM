@@ -5,7 +5,7 @@ import type { CheckResolvido } from "@/lib/api";
 
 /** A conta do teste, visível pro jogador.
  *
- *  CHECK-INVISIVEL-1 (29/07): a engine já somava `14 no dado +5 (SAB +2, prof
+ *  CHECK-INVISIVEL-1 (29/07): a engine já somava `14 no dado +5 (WIS +2, prof
  *  +3) = 19` e mandava SÓ pro LLM — o `texto_jogador` é substituído pela linha
  *  "ENGINE:" e o jogador continua vendo apenas o `[Rolagem: d20 = 14]` que ele
  *  mesmo mandou. Daí a queixa do playtest 26/07, "alguns não aplicaram o
@@ -59,7 +59,7 @@ export function CheckResultado({ check }: { check: CheckResolvido }) {
           <span className="mx-1.5 opacity-50">=</span>
           <span className="text-base font-semibold">{check.total}</span>
           {temVeredito && (
-            <span className="ml-1.5 opacity-60">{" "}vs CD {check.cd}</span>
+            <span className="ml-1.5 opacity-60">{" "}vs DC {check.cd}</span>
           )}
         </span>
         {temVeredito && (

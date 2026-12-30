@@ -20,7 +20,7 @@ import { Button } from "@/components/ui";
 interface Props {
   /** True quando o Mestre pediu uma rolagem e o jogador ainda não rolou. */
   visible: boolean;
-  /** Atributo extraído da última fala do mestre — ex: "Perception", "FOR". */
+  /** Atributo extraído da última fala do mestre — ex: "Perception", "STR". */
   atributo: string;
   /** Frase de contexto — a sentença do mestre que pediu o teste. */
   motivo: string;

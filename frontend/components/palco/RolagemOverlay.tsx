@@ -11,7 +11,7 @@
  *     1. o d20 cai e gira (o natural ainda escondido);
  *     2. pousa no natural (crítico dourado, 1 natural vermelho);
  *     3. quando a ENGINE devolve o `check_resolvido`, os bônus sobem como
- *        lascas ("+2 SAB", "+3 prof"), o total aparece grande e o veredito
+ *        lascas ("+2 WIS", "+3 prof"), o total aparece grande e o veredito
  *        contra a CD fecha a cena.
  *   Engine-first: o overlay NÃO calcula nada — o natural é o que foi enviado,
  *   bônus/total/CD/veredito são exatamente os do `CheckResolvido`.
@@ -129,7 +129,7 @@ function Icosaedro({ valor, tom }: { valor: number | null; tom: "normal" | "crit
   );
 }
 
-/** "SAB +2, prof +3" → [{rotulo:"SAB", valor:"+2"}, ...]. Sem padrão = bônus total. */
+/** "WIS +2, prof +3" → [{rotulo:"WIS", valor:"+2"}, ...]. Sem padrão = bônus total. */
 export function lascasDeBonus(check: CheckResolvido): { rotulo: string; valor: string }[] {
   const achados = [...(check.detalhe ?? "").matchAll(/([A-Za-zÀ-ÿ.]+)\s*([+−-]\s*\d+)/g)].map((m) => ({
     rotulo: m[1],
@@ -243,7 +243,7 @@ export function RolagemOverlay({ rolagem, pericia, checkResolvido, onConsumiuChe
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
                   <div className="text-sm uppercase tracking-[0.42em] text-vox-text-secondary">{cabecalho}</div>
                   {typeof cd === "number" && (
-                    <div className="mt-1 text-[11px] uppercase tracking-[0.3em] text-vox-gold/80">CD {cd}</div>
+                    <div className="mt-1 text-[11px] uppercase tracking-[0.3em] text-vox-gold/80">DC {cd}</div>
                   )}
                 </motion.div>
               )}

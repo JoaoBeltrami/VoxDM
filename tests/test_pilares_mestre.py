@@ -882,10 +882,10 @@ def test_chargen_atributos_por_classe():
 def test_chargen_normalizar_classe():
     from engine.chargen import normalizar_classe
 
-    assert normalizar_classe("guerreira") == "Guerreiro"
-    assert normalizar_classe("LADRÃO") == "Ladino"
+    assert normalizar_classe("guerreira") == "Fighter"
+    assert normalizar_classe("LADRÃO") == "Rogue"
     assert normalizar_classe("patrulheiro") == "Ranger"
-    assert normalizar_classe("clerigo") == "Clérigo"
+    assert normalizar_classe("clerigo") == "Cleric"
     assert normalizar_classe("necromante") == ""
 
 
@@ -893,11 +893,11 @@ def test_chargen_hp_nivel():
     from engine.chargen import hp_nivel
 
     # Guerreiro (d10) nv3, CON +2: 10+2 + 2×(6+2) = 28
-    assert hp_nivel("Guerreiro", 3, 2) == 28
+    assert hp_nivel("Fighter", 3, 2) == 28
     # Mago (d6) nv1, CON 0: 6
-    assert hp_nivel("Mago", 1, 0) == 6
+    assert hp_nivel("Wizard", 1, 0) == 6
     # CON muito negativa nunca zera
-    assert hp_nivel("Mago", 3, -5) >= 3
+    assert hp_nivel("Wizard", 3, -5) >= 3
 
 
 def test_regex_ficha_com_e_sem_traco():
@@ -921,7 +921,7 @@ def test_ficha_aplica_personagem_completo_e_desliga_modo():
     assert wm.session_zero_ativa is False
     ch = wm.character
     assert ch.player_name == "Mira"
-    assert ch.player_class == "Mago"          # alias normalizado
+    assert ch.player_class == "Wizard"          # alias normalizado
     assert ch.int_score == 15                  # standard array priorizado
     assert ch.hp_max == ch.hp_current > 0
     assert ch.hit_dice_type == 6               # d6 de Mago

@@ -135,8 +135,8 @@ function generoEn(g?: string): string {
 
 /** Espelho de `montar_prompt_retrato` — mesma ordem, mesmas vírgulas. */
 export function montarPromptRetrato(nome: string, d: DadosRetrato = {}): string {
-  const racaEn = RACAS_EN[norm(d.raca ?? "")] ?? (d.raca ?? "").trim();
-  const classeEn = CLASSES_EN[norm(d.classe ?? "")] ?? (d.classe ?? "").trim();
+  const racaEn = RACAS_EN[norm(d.raca ?? "")] ?? (d.raca ?? "").trim().toLowerCase();
+  const classeEn = CLASSES_EN[norm(d.classe ?? "")] ?? (d.classe ?? "").trim().toLowerCase();
   let quem = [faixaIdade(d.idade), racaEn, generoEn(d.genero)].filter(Boolean).join(" ");
   if (classeEn) quem = `${quem} ${classeEn}`.trim();
   let sujeito = `fantasy RPG portrait of ${nome}`;
