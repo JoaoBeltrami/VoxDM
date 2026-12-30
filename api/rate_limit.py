@@ -7,8 +7,8 @@ Por que existe: slowapi precisa da MESMA instância de Limiter no app.state.limi
 Dependências: slowapi
 Armadilha: storage in-memory — limite reseta a cada restart do server. Em produção
     multi-instância, trocar por Redis: `storage_uri="redis://..."`.
-    Em dev local (DEBUG=True), fallback para DEV_USER_EMAIL como chave — todos os
-    requests compartilham o mesmo bucket, o que é o comportamento desejado em teste.
+    Em dev local (DEBUG=True) o `get_owner` resolve pra DEV_USER_EMAIL, então todos
+    os requests compartilham o mesmo bucket.
 
 Exemplo:
     from api.rate_limit import limiter
@@ -25,29 +25,18 @@ from slowapi.util import get_remote_address
 
 
 def _get_chave_por_usuario(request: Request) -> str:
-    """Chave do rate limiter — usa email autenticado em vez de IP.
+    """Chave do rate limiter — a identidade que `get_owner` já validou.
 
-    Em produção atrás do Cloudflare Tunnel, todos os requests chegam do
-    mesmo IP (o túnel). Usar email previne que um usuário esgote a cota
-    de todos os outros.
+    Atrás do Cloudflare Tunnel todos os requests chegam do mesmo IP, então a
+    chave é o email. Mas o email do JWT, nunca o do header
+    `Cf-Access-Authenticated-User-Email`: ele não é assinado, e quem alcança a API
+    por fora do túnel ganharia um balde novo a cada email inventado.
 
-    Ordem de tentativas:
-    1. Header ``Cf-Access-Authenticated-User-Email`` (injetado pelo Tunnel — não forjável).
-    2. ``DEV_USER_EMAIL`` da config (só em DEBUG=True).
-    3. IP do cliente (fallback de segurança — nunca deve chegar aqui em prod atrás do Tunnel).
+    Funciona porque o slowapi conta DENTRO do decorador da rota, depois de o
+    FastAPI resolver os `Depends`. Rota limitada sem `get_owner` cai no IP.
     """
-    email = request.headers.get("cf-access-authenticated-user-email", "").strip().lower()
-    if email:
-        return email
-
-    try:
-        from config import settings
-        if settings.DEBUG and settings.DEV_USER_EMAIL:
-            return settings.DEV_USER_EMAIL.strip().lower()
-    except Exception:
-        pass  # config ausente/corrompida — cai pro fallback por IP, nunca quebra o rate limit
-
-    return get_remote_address(request)
+    email = getattr(request.state, "owner_email", "")
+    return email or get_remote_address(request)
 
 
 # key_func=_get_chave_por_usuario → 1 contador por usuário autenticado

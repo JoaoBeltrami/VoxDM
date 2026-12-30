@@ -112,6 +112,11 @@ gates de sessão jogada marcados no texto. Não inventar trabalho fora dela.
 - Gerenciador de pacotes: `uv` — nunca `pip` direto
 - Todo código funcional — sem pseudocódigo, sem `# TODO` não explicado
 - Frontend: TypeScript estrito — `npx tsc --noEmit` precisa passar
+- Backend: `uvx mypy@1.18.2` precisa passar (config em `mypy.ini`, bloqueante no CI).
+  Estado que atravessa turno é `TypedDict`/dataclass, nunca `dict[str, Any]`: o `Any`
+  cega o checador, e foi por isso que o crash de 12/08 não seria pego
+- Frame de WebSocket sai por `MensagemWS(...).frame()`; só o `fim` usa
+  `model_dump_json()`, porque é snapshot e o zero precisa chegar
 
 As mesmas convenções, em versão pública para contribuidores externos, estão em
 `CONTRIBUTING.md`. Se mudar uma aqui, mude lá.

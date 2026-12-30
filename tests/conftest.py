@@ -76,12 +76,13 @@ def _isolar_disco_real(tmp_path, monkeypatch):
     → CharacterStore → DB_PATH de produção. Teste que precisa de banco próprio
     continua podendo apontar para outro lugar por cima deste.
     """
-    from api import debug_archive
+    from api import debug_archive, ledger
     from config import settings
     from engine.persistence import character_store
 
     monkeypatch.setattr(character_store, "DB_PATH", tmp_path / "voxdm_teste.db")
     monkeypatch.setattr(debug_archive, "_ARQUIVO_DIR", tmp_path / "playtest_debug")
+    monkeypatch.setattr(ledger, "_LEDGER_DIR", tmp_path / "playtest_ledger")
     monkeypatch.setattr(settings, "SAVES_DIR", str(tmp_path / "saves"))
 
 

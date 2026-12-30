@@ -9,12 +9,12 @@ Rotina de **sessão de jogo monitorada**: o Beltrami joga, o Claude observa o es
 
 ## Pré-requisitos (confirmar no início)
 
-1. Stack no ar: `start.bat` (API `:8000` + frontend `:3000`).
+1. Stack no ar: `playtest.bat` — **não** o `start.bat`, que roda com `--reload` e mata a sessão se algum `.py` for salvo (API `:8000` + frontend `:3000`).
 2. Sanidade via shell local (não precisa de browser):
    - `Invoke-WebRequest http://localhost:8000/health` → `200`, `debug:true`, `warmup_pronto:true`.
    - `Invoke-WebRequest http://localhost:8000/debug/sessoes` → lista de sessões ativas (admin em DEBUG via `DEV_USER_EMAIL`; se der 403, confirmar que `DEV_USER_EMAIL` está em `ADMIN_EMAILS`).
 3. **Bônus (relatório mais fundo):** se o Beltrami subir a API com o log num arquivo
-   (ex: `uv run uvicorn api.main:app --reload *> .internal\playtest.log`), o Claude
+   (ex: `uv run uvicorn api.main:app *> .internal\playtest.log`), o Claude
    lê/`tail`a esse arquivo pro blow-by-blow (todas as chamadas LLM, `neo4j_timeout`,
    `prompt_montado`, etc.). Sem isso, os endpoints `/debug/*` já bastam.
 
@@ -28,6 +28,7 @@ Rotina de **sessão de jogo monitorada**: o Beltrami joga, o Claude observa o es
 ## Coleta no fechamento (quando o Beltrami disser "acabei/fim/relatório")
 
 Puxar do shell local (curl/Invoke-WebRequest), por `session_id`:
+- `uv run python scripts/resumo_playtest.py {id}` — **começar por aqui**: latência, cache, dano da engine × do modelo e o tempo de decisão com HP alto × baixo (o sinal da Camada 2). Dois ids = comparação lado a lado.
 - `GET /debug/historico/{id}` — pacing, HP, provider, task_type, **latência e erros por turno**.
 - `GET /debug/ultimo-turno/{id}` — **prompt completo, scores de RAG, breakdown de latência** do último turno.
 - `GET /debug/working-memory/{id}` — estado final (combate, inimigos, posições, fios, agenda, ancora, pacing, companions…).

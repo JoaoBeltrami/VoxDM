@@ -567,23 +567,32 @@ class ContextBuilder:
                 self.owner, transcricao, top_k=TOP_K_EPISODICO,
             )
 
-        chunks_sem, chunks_ep, chunks_reg = await asyncio.gather(
+        _brutos: list[Any] = await asyncio.gather(
             _talvez_buscar_lore(),
             _talvez_buscar_episodico(),
             _talvez_buscar_regras(),
             return_exceptions=True,
         )
+        _bruto_sem, _bruto_ep, _bruto_reg = _brutos
 
         # Tratar erros de coleção ausente (episodic pode não existir ainda)
-        if isinstance(chunks_sem, Exception):
-            log.warning("qdrant_modulo_falhou", erro=str(chunks_sem))
-            chunks_sem = []
-        if isinstance(chunks_ep, Exception):
-            log.info("qdrant_episodico_ausente", motivo=str(chunks_ep))
-            chunks_ep = []
-        if isinstance(chunks_reg, Exception):
-            log.warning("qdrant_regras_falhou", erro=str(chunks_reg))
-            chunks_reg = []
+        chunks_sem: list[dict[str, Any]] = []
+        chunks_ep: list[dict[str, Any]] = []
+        chunks_reg: list[dict[str, Any]] = []
+        # BaseException (não Exception): `return_exceptions=True` também devolve
+        # CancelledError como VALOR, e ela não herda de Exception.
+        if isinstance(_bruto_sem, BaseException):
+            log.warning("qdrant_modulo_falhou", erro=str(_bruto_sem))
+        else:
+            chunks_sem = _bruto_sem
+        if isinstance(_bruto_ep, BaseException):
+            log.info("qdrant_episodico_ausente", motivo=str(_bruto_ep))
+        else:
+            chunks_ep = _bruto_ep
+        if isinstance(_bruto_reg, BaseException):
+            log.warning("qdrant_regras_falhou", erro=str(_bruto_reg))
+        else:
+            chunks_reg = _bruto_reg
 
         # ── Dedup por source_id + re-rank de precisão (corta cauda marginal) ──
         # Antes: dedup e pega top-5 cegamente. Agora: dedup, depois descarta

@@ -128,6 +128,8 @@ async def get_owner(
             )
 
     owner = Owner(email=email, is_admin=is_admin(email, settings.ADMIN_EMAILS))
+    # Identidade já VALIDADA, pra chave do rate limiter (api/rate_limit.py).
+    request.state.owner_email = owner.email
     return owner
 
 

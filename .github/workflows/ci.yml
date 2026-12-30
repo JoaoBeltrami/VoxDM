@@ -37,6 +37,10 @@ jobs:
         # 0.15.16 pra CI reprodutivel (versao nova nao quebra o build de surpresa).
         run: uvx ruff@0.15.16 check .
 
+      - name: Tipos (mypy)
+        # Bloqueante, baseline zerado em dez/26. Config e motivo em mypy.ini.
+        run: uvx mypy@1.18.2
+
       - name: Criar venv
         run: uv venv
 

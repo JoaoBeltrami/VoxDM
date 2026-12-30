@@ -90,6 +90,13 @@ class CombatState:
     # Cada item: {"alvo", "nome", "dano", "estado", "hp", "hp_max", "morreu"}.
     golpes_turno: list[dict[str, Any]] = field(default_factory=list)
 
+    # Ledger de playtest: quem tirou HP do jogador neste turno — a engine (com
+    # rolagem) ou o modelo (`[DANO:]` / extractor). Em 10/08, 4 de 5 danos eram do
+    # modelo e só se descobriu lendo log. `init=False` mantém os dois FORA do save
+    # (o codec grava só campos de `__init__`): é telemetria, não estado de jogo.
+    dano_engine_turno: int = field(default=0, init=False)
+    dano_modelo_turno: int = field(default=0, init=False)
+
     # ── Lifecycle ────────────────────────────────────────────────────────────
 
     def entrar(self) -> None:

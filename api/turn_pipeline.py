@@ -1392,7 +1392,7 @@ def aplicar_pos_turno(
         working_mem.ajustar_pacing(
             em_combate=working_mem.em_combate,
             saiu_combate_recentemente=working_mem.saiu_combate_recentemente,
-            trust_mudou=mudancas_trust,
+            trust_mudou=bool(mudancas_trust),
             eventos=_eventos_pacing,
         )
         log.debug("pacing_atualizado", nivel=round(working_mem.pacing_nivel, 1))
@@ -1420,10 +1420,10 @@ def aplicar_pos_turno(
 
     # 11. Cliffhanger (Feat 2) — captura [CLIFFHANGER: ...] da resposta do LLM
     for m in _RE_CLIFFHANGER.finditer(resposta_completa):
-        ch = m.group(1).strip()
-        if ch:
-            working_mem.cliffhanger_pendente = ch
-            log.info("cliffhanger_registrado", texto=ch[:80])
+        gancho = m.group(1).strip()
+        if gancho:
+            working_mem.cliffhanger_pendente = gancho
+            log.info("cliffhanger_registrado", texto=gancho[:80])
             break  # Máx 1 cliffhanger por turno — o último vence
 
     # 12. Agenda NPC (Feat 3) — coleta [AGENDA: npc-id → plano]
@@ -1693,6 +1693,7 @@ def aplicar_pos_turno(
                 dano = teto_improvisado
             antes = working_mem.player_hp
             depois = working_mem.character.aplicar_dano(dano)
+            working_mem.combat.dano_modelo_turno += dano
             _motivo = m.group(2).strip()[:80]
             log.info(
                 "dano_jogador", dano=dano, hp=f"{antes}->{depois}",

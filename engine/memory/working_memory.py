@@ -211,9 +211,9 @@ class WorkingMemory:
     def iniciativa_jogador(self, v: int | None) -> None: self.combat.iniciativa_jogador = v
 
     @property
-    def inimigos_combate(self) -> dict[str, dict[str, str]]: return self.combat.inimigos_combate
+    def inimigos_combate(self) -> dict[str, dict[str, Any]]: return self.combat.inimigos_combate
     @inimigos_combate.setter
-    def inimigos_combate(self, v: dict[str, dict[str, str]]) -> None: self.combat.inimigos_combate = v
+    def inimigos_combate(self, v: dict[str, dict[str, Any]]) -> None: self.combat.inimigos_combate = v
 
     @property
     def iniciativa_cache(self) -> dict[str, int]: return self.combat.iniciativa_cache

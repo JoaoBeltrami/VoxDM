@@ -125,7 +125,11 @@ def test_o_corpo_do_turno_esta_sob_o_lock():
     # e vem logo depois do `while True:` — o corpo INTEIRO, não um pedaço
     i_while = fonte.index("        while True:")
     i_lock = fonte.index("async with sessao.lock_turno:")
-    assert 0 < i_lock - i_while < 900, "o lock precisa envolver o corpo do while"
+    # Entre os dois só cabe receber e barrar frame grande: nada que leia ou mexa
+    # na sessão. (Era uma janela de 900 chars, que quebrava com comentário novo.)
+    antes = fonte[i_while:i_lock]
+    assert i_while < i_lock, "o lock precisa envolver o corpo do while"
+    assert "json.loads" not in antes and "working_mem." not in antes
 
 
 def test_conexao_ociosa_nao_segura_o_lock():

@@ -7,6 +7,23 @@ projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/) (0.x = ea
 
 ## [Não lançado]
 
+### Canal do jogo, tipos e medição de playtest (30/12/2026)
+
+- **Token de 1.194 para 38 bytes.** Cada palavra do streaming viajava com os 60+
+  campos do `fim` zerados. O `fim` continua inteiro: ele é snapshot.
+- **O WebSocket não cai mais com payload torto.** JSON válido que não é objeto (`[]`)
+  derrubava a conexão; frame acima de 64 mil caracteres é descartado; mais de 30
+  turnos por minuto na mesma sessão é barrado antes de gastar cota de LLM.
+- **Rate limit pela identidade validada.** A chave era um header sem assinatura:
+  bastava inventar um email por request pra ganhar um balde novo.
+- **`playtest.bat` sem `--reload`** e `make play` novo. Salvar um `.py` durante o jogo
+  reiniciava a API e matava a sessão, que vive em memória.
+- **mypy no CI, bloqueante e zerado** (eram 33 erros). `check_pendente` virou
+  `TypedDict`: com `dict` solto, o crash de 12/08 passaria batido pelo checador.
+- **Ledger de playtest** (`.internal/playtest_ledger/`, uma linha por turno, sem texto
+  do jogador) e `make resumo`: latência, cache, dano da engine × do modelo e o tempo
+  de decisão com HP alto × baixo, que é o sinal da Camada 2.
+
 Validação ao vivo do pacote 0.1.0 em andamento. As mudanças abaixo saíram de dois
 playtests (58 e 36 turnos, 01/08 e 07/08) e seguem a mesma tese: **tirar decisão de
 consequência das mãos do modelo**.

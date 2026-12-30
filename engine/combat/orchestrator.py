@@ -101,6 +101,8 @@ def executar_turno_inimigos(wm: Any, rng: random.Random | None = None) -> dict[s
         return res
     if res.get("dano_total", 0) > 0:
         wm.character.aplicar_dano(res["dano_total"])
+        if (_combat := getattr(wm, "combat", None)) is not None:
+            _combat.dano_engine_turno += int(res["dano_total"])
     res["hp_jogador"] = wm.player_hp
     res["estado_morte"] = estado_de_morte(wm)
     return res

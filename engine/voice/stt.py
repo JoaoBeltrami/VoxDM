@@ -324,7 +324,7 @@ class STTEngine:
         # Fila de transcrições — ponte entre thread STT e event loop
         self._fila: asyncio.Queue[str] = asyncio.Queue()
 
-        self._recorder = None
+        self._recorder: Any = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
         self._rodando: bool = False

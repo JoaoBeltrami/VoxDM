@@ -392,7 +392,7 @@ def _abertura_do_turno(wm: Any, ritmo: str) -> str:
     return formas[_turnos_totais(wm) % len(formas)]
 
 
-def _blocos_de_cena(contexto: Any) -> list[str]:
+def _blocos_de_cena(contexto: Any) -> tuple[list[str], list[str]]:
     """Estado + protocolo + nudges que o rolling summary NÃO consegue codificar.
 
     NUDGES/COMBATE/MESMICE-BRIEF (auditoria 22/07): o caminho do brief (produção,

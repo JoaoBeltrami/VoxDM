@@ -51,10 +51,12 @@ if not exist "%ROOT%\frontend\node_modules" (
 :: ── API (com log em arquivo) ──────────────────────────────────────────────────
 :: O ">" trunca o log a cada run (sempre fresco). "2>&1" junta stdout+stderr.
 :: ATENCAO: a janela da API fica EM BRANCO de proposito -- tudo vai pro arquivo.
+:: SEM --reload, ao contrario do start.bat: a sessao vive em memoria, e salvar
+:: qualquer .py no meio do jogo reiniciava a API e matava a partida.
 :: O ROOT nao tem espacos, entao o caminho do log dispensa aspas (evita conflito
 :: com as aspas do cmd /k).
 echo Iniciando API ^(porta 8000^) -- log em .internal\playtest.log ^(janela fica em branco^)...
-start "VoxDM API [PLAYTEST LOG]" /d "%ROOT%" cmd /k "%ROOT%\.venv\Scripts\python.exe -m uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload > %ROOT%\.internal\playtest.log 2>&1"
+start "VoxDM API [PLAYTEST LOG]" /d "%ROOT%" cmd /k "%ROOT%\.venv\Scripts\python.exe -m uvicorn api.main:app --host 0.0.0.0 --port 8000 > %ROOT%\.internal\playtest.log 2>&1"
 
 :: ── Limpa cache do Next.js (evita 404 por cache corrompido apos hot-reload) ───
 if exist "%ROOT%\frontend\.next" (

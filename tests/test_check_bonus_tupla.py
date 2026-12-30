@@ -21,7 +21,7 @@ Exemplo:
 
 from pathlib import Path
 
-from engine.authority.checks import bonus_de_check
+from engine.authority.checks import bonus_de_check, valor_do_bonus
 from engine.memory.working_memory import WorkingMemory
 
 _WS = (Path(__file__).resolve().parents[1] / "api/websocket.py").read_text(encoding="utf-8")
@@ -38,34 +38,17 @@ def test_bonus_de_check_devolve_TUPLA():
     assert isinstance(r[0], int) and isinstance(r[1], str)
 
 
-def test_a_cobranca_desempacota_em_vez_de_converter():
+def test_a_cobranca_usa_a_conversao_segura():
     i = _WS.index("CHECK-BONUS-TUPLA-1")
-    bloco = _WS[i:i + 900]
-    assert "isinstance(_bruto, (tuple, list))" in bloco, (
-        "a pendência guarda a tupla; converter direto derruba o turno"
-    )
-
-
-def test_a_conversao_nao_pode_levantar():
-    """Formato inesperado não pode matar o turno — o pior caso é bônus 0."""
-    i = _WS.index("CHECK-BONUS-TUPLA-1")
-    bloco = _WS[i:i + 1400]
-    assert "except (TypeError, ValueError)" in bloco
+    assert "valor_do_bonus(" in _WS[i:i + 1400]
 
 
 def test_o_desempacotamento_cobre_as_formas_que_circulam():
-    """Reproduz a linha do crash com os quatro formatos possíveis."""
-    def _extrair(bruto):
-        if isinstance(bruto, (tuple, list)):
-            bruto = bruto[0] if bruto else 0
-        try:
-            return int(bruto or 0)
-        except (TypeError, ValueError):
-            return 0
-
-    assert _extrair((1, "INT +1")) == 1      # o caso REAL do playtest
-    assert _extrair([5, "DES +5"]) == 5
-    assert _extrair(3) == 3                  # se algum dia guardarem só o número
-    assert _extrair(None) == 0
-    assert _extrair(()) == 0
-    assert _extrair("abacaxi") == 0          # nunca levanta
+    """Até dez/26 isto testava uma CÓPIA da linha, colada aqui dentro. Agora é a
+    função que o turno usa de verdade. Formato inesperado = bônus 0, nunca exceção."""
+    assert valor_do_bonus((1, "INT +1")) == 1      # o caso REAL do playtest
+    assert valor_do_bonus([5, "DES +5"]) == 5
+    assert valor_do_bonus(3) == 3                  # se algum dia guardarem só o número
+    assert valor_do_bonus(None) == 0
+    assert valor_do_bonus(()) == 0
+    assert valor_do_bonus("abacaxi") == 0          # nunca levanta
